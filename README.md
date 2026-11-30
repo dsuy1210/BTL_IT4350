@@ -79,12 +79,12 @@ BTL_IT4350/
 │   └── pull_request_template.md        # Mẫu PR bắt buộc có checklist Hợp đồng chung
 ├── docs/
 │   ├── 00_universal_contract.md        # Bước 0: Hợp đồng chung (Quy chuẩn danh pháp bất biến)
-│   ├── 01_tv1_governance_togaf/        # Thư mục làm việc của Thành viên 1 (Note đầu việc)
+│   ├── 01_tv1_governance_togaf/        # Thư mục làm việc của Thành viên 1
 │   │   ├── README.md
-│   │   ├── 01_vision_motivation.md     # Note công việc: Bối cảnh, Stakeholders, Motivation, Baseline
-│   │   ├── 02_gap_roadmap.md           # Note công việc: Gap Analysis, Roadmap, Migration
-│   │   ├── 03_risks_traceability.md    # Note công việc: 06-08 Rủi ro & Ma trận truy vết REQ-01..03
-│   │   └── diagrams/                   # Thư mục lưu ảnh/file nguồn sơ đồ của TV1
+│   │   ├── 01_vision_motivation.md     # Bối cảnh, Giả định, Stakeholders, Motivation, Baseline
+│   │   ├── 02_gap_roadmap.md           # Gap Analysis, Roadmap 3 Phase, ArchiMate Migration
+│   │   ├── 03_risks_traceability.md    # Danh mục 07 Rủi ro & Ma trận truy vết REQ-01..03
+│   │   └── diagrams/                   # File nguồn Archi (.archimate / .xml) & ảnh PNG xuất từ Archi
 │   ├── 02_tv2_core_student360/         # Thư mục làm việc của Thành viên 2
 │   │   ├── README.md
 │   │   ├── 01_fr_bpmn_core.md          # Yêu cầu chức năng FR, BPMN 1 Luồng chính End-to-End
