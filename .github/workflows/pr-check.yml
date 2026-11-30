@@ -30,10 +30,13 @@ jobs:
 
       - name: Validate Python scripts syntax
         run: |
-          echo "🔍 Checking Python files syntax in mock-api..."
-          if [ -d "mock-api" ]; then
-            python -m py_compile mock-api/*.py
-            echo "✅ Python mock scripts compiled successfully!"
+          echo "🔍 Checking Python files syntax..."
+          PY_FILES=$(find . -name "*.py" -not -path "*/.*")
+          if [ -n "$PY_FILES" ]; then
+            echo "$PY_FILES" | xargs python -m py_compile
+            echo "✅ Python scripts compiled successfully!"
+          else
+            echo "ℹ️ No Python files found to validate."
           fi
 
       - name: Check Branch Naming Convention

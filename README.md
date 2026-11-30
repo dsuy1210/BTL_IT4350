@@ -79,26 +79,26 @@ BTL_IT4350/
 │   └── pull_request_template.md        # Mẫu PR bắt buộc có checklist Hợp đồng chung
 ├── docs/
 │   ├── 00_universal_contract.md        # Bước 0: Hợp đồng chung (Quy chuẩn danh pháp bất biến)
-│   ├── 01_tv1_governance_togaf/        # Thư mục làm việc của Thành viên 1
+│   ├── 01_tv1_governance_togaf/        # Thư mục làm việc của Thành viên 1 (Note đầu việc)
 │   │   ├── README.md
-│   │   ├── 01_vision_motivation.md     # Bối cảnh, Stakeholders, ArchiMate Motivation, Baseline
-│   │   ├── 02_gap_roadmap.md           # Gap Analysis, Roadmap 3 Phase, ArchiMate Migration
-│   │   ├── 03_risks_traceability.md    # Danh mục 7 Rủi ro & Ma trận truy vết REQ-01..03
+│   │   ├── 01_vision_motivation.md     # Note công việc: Bối cảnh, Stakeholders, Motivation, Baseline
+│   │   ├── 02_gap_roadmap.md           # Note công việc: Gap Analysis, Roadmap, Migration
+│   │   ├── 03_risks_traceability.md    # Note công việc: 06-08 Rủi ro & Ma trận truy vết REQ-01..03
 │   │   └── diagrams/                   # Thư mục lưu ảnh/file nguồn sơ đồ của TV1
 │   ├── 02_tv2_core_student360/         # Thư mục làm việc của Thành viên 2
 │   │   ├── README.md
 │   │   ├── 01_fr_bpmn_core.md          # Yêu cầu chức năng FR, BPMN 1 Luồng chính End-to-End
 │   │   ├── 02_archimate_c4_schema.md   # ArchiMate Business/App, Cấu trúc Dữ liệu, Sơ đồ C4
 │   │   ├── 03_adr_01_integration.md    # Quyết định ADR 01 (Batch ETL vs Hybrid Integration)
-│   │   ├── schemas/                    # JSON Schema hồ sơ Student 360
+│   │   ├── schemas/                    # JSON Schema & dữ liệu mẫu hồ sơ Student 360
 │   │   └── diagrams/                   # Sơ đồ BPMN 1, ArchiMate App, C4 Container
-│   ├── 03_tv3_realtime_alerting/       # Thư mục làm việc của Thành viên 3
+│   ├── 03_tv3_realtime_alerting/       # Thư mục làm việc của Thành viên 3 (Note đầu việc)
 │   │   ├── README.md
-│   │   ├── 01_nfr_bpmn_exception.md    # Yêu cầu phi chức năng NFR, BPMN 2 Luồng ngoại lệ
-│   │   ├── 02_archimate_tech_infra.md  # ArchiMate Technology, Kỹ thuật Low-Latency
-│   │   ├── 03_adr_02_rule_engine.md    # Quyết định ADR 02 (Cronjob vs Stream Rule Engine)
-│   │   ├── test_scenarios/             # Các kịch bản JSON kiểm chứng ngoại lệ
-│   │   └── diagrams/                   # Sơ đồ BPMN 2, ArchiMate Technology
+│   │   ├── 01_nfr_bpmn_exception.md    # Note công việc: Yêu cầu phi chức năng NFR, BPMN 2 Ngoại lệ
+│   │   ├── 02_archimate_tech_infra.md  # Note công việc: ArchiMate Technology, Kỹ thuật Low-Latency
+│   │   ├── 03_adr_02_rule_engine.md    # Note công việc: ADR 02 & Kiểm chứng tình huống bất thường
+│   │   ├── test_scenarios/             # Thư mục lưu kịch bản kiểm chứng ngoại lệ
+│   │   └── diagrams/                   # Thư mục lưu ảnh/file nguồn sơ đồ của TV3
 │   └── report/
 │       └── REPORT_OUTLINE.md           # Dàn ý chi tiết ghép Báo cáo 5 Chương (25-35 trang)
 ├── mock-ui/                            # Prototype Web Dashboard & Fast Alerting (TV2)
@@ -106,11 +106,8 @@ BTL_IT4350/
 │   ├── style.css
 │   ├── app.js                          # Xử lý tương tác, giả lập điểm kém & thu hồi
 │   └── README.md
-├── mock-api/                           # Prototype Mock API Server & Test Suite (TV3)
-│   ├── server.py                       # HTTP Server thuần Python (không cần pip install)
-│   ├── test_api.py                     # Kịch bản tự động test REQ-02, REQ-03A, REQ-03B
-│   ├── test_requests.http              # HTTP Client payloads
-│   └── README.md
+├── mock-api/                           # Thư mục Prototype Mock API / Luồng ngoại lệ (TV3)
+│   └── README.md                       # Note công việc thiết kế Mock API & test ngoại lệ cho TV3
 ├── .gitignore
 ├── CONTRIBUTING.md                     # Quy định nhánh Git, Pull Request & Phê duyệt
 └── README.md                           # Tài liệu tổng quan dự án
@@ -118,7 +115,7 @@ BTL_IT4350/
 
 ---
 
-## ⚡ HƯỚNG DẪN KHỞI CHẠY NHANH CÁC PROTOTYPE
+## ⚡ HƯỚNG DẪN KHỞI CHẠY PROTOTYPE
 
 ### 1. Trải nghiệm Prototype Mock UI (TV2)
 Không cần cài đặt bất cứ thư viện nào:
@@ -130,14 +127,5 @@ Không cần cài đặt bất cứ thư viện nào:
   ```
   Truy cập: `http://localhost:8080`
 
-### 2. Khởi chạy & Kiểm thử Mock API (TV3)
-Chạy bằng Python 3 thuần túy:
-- **Khởi động server:**
-  ```bash
-  python mock-api/server.py
-  ```
-- **Chạy kiểm thử tự động 3 kịch bản:**
-  ```bash
-  python mock-api/test_api.py
-  ```
-  *(Kiểm chứng luồng chính phát cảnh báo SLA < 30s, chống trùng lặp sự kiện và tự động thu hồi khi giảng viên sửa điểm!)*
+### 2. Prototype Mock API / Luồng ngoại lệ (TV3)
+- Xem note hướng dẫn các kịch bản cần thực hiện tại [mock-api/README.md](mock-api/README.md).
