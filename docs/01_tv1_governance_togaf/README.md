@@ -9,8 +9,8 @@
 
 | Hạng mục | Nội dung công việc | File bàn giao |
 |:---:|:---|:---|
-| **Hạng mục 1** | Bối cảnh tổ chức, 06 Giả định bảo toàn Biến thể B, Phân tích 05 Stakeholders, Baseline & Architecture Vision, 05 Nguyên tắc kiến trúc, ArchiMate Motivation Layer. | [`01_vision_motivation.md`](01_vision_motivation.md)<br>`diagrams/archimate_motivation.png` / `.svg`<br>`diagrams/student360_tv1_togaf.archimate` |
-| **Hạng mục 2** | Đối chiếu Baseline/Target trên 4 miền TOGAF, Gap Analysis (`GAP-01..05`), Roadmap 3 Giai đoạn khớp `ADR-01`, ArchiMate Implementation & Migration. | [`02_gap_roadmap.md`](02_gap_roadmap.md)<br>`diagrams/archimate_migration.png` / `.svg`<br>`diagrams/student360_tv1_togaf.archimate` |
+| **Hạng mục 1** | Bối cảnh tổ chức, 06 Giả định bảo toàn Biến thể B, Phân tích 05 Stakeholders, Baseline & Architecture Vision, 05 Nguyên tắc kiến trúc, ArchiMate Motivation Layer. | [`01_vision_motivation.md`](01_vision_motivation.md)<br>`diagrams/archimate_motivation.png`<br>`diagrams/student360_tv1_togaf.archimate` |
+| **Hạng mục 2** | Đối chiếu Baseline/Target trên 4 miền TOGAF, Gap Analysis (`GAP-01..05`), Roadmap 3 Giai đoạn khớp `ADR-01`, ArchiMate Implementation & Migration. | [`02_gap_roadmap.md`](02_gap_roadmap.md)<br>`diagrams/archimate_migration.png`<br>`diagrams/student360_tv1_togaf.archimate` |
 | **Hạng mục 3** | Danh mục 07 Rủi ro & Đối sách (`RSK-01..07`), Ma trận Truy vết xuyên mô hình (`REQ-01..03`), Phân tích tác động thay đổi giả định khi bảo vệ. | [`03_risks_traceability.md`](03_risks_traceability.md) |
 | **Hạng mục 4** | Ghép bài của TV1, TV2, TV3 theo [`docs/report/REPORT_OUTLINE.md`](../report/REPORT_OUTLINE.md) thành Báo cáo hoàn chỉnh (25–35 trang) sau khi TV3 hoàn tất phần 3 & 4. | `../report/REPORT_OUTLINE.md` |
 
@@ -26,19 +26,16 @@ docs/01_tv1_governance_togaf/
 └── diagrams/
     ├── student360_tv1_togaf.archimate       # File nguồn Archi 5.x (mở trực tiếp trong Archi: Motivation, Migration, Bus/App)
     ├── student360_tv1_togaf_exchange.xml    # File Open Group ArchiMate 3.1 XML Exchange
-    ├── archimate_motivation.png / .svg
-    ├── archimate_migration.png / .svg
-    └── src/                                 # Mã nguồn Python sinh .archimate & SVG
-        ├── svgkit.py
-        ├── generate_archi_model.py
-        ├── archimate_motivation.py
-        └── archimate_migration.py
+    ├── archimate_motivation.png             # Ảnh xuất trực tiếp từ Archi 5.10 (View 1)
+    ├── archimate_migration.png              # Ảnh xuất trực tiếp từ Archi 5.10 (View 2)
+    └── src/
+        └── generate_archi_model.py          # Mã nguồn Python sinh .archimate
 ```
 
-## 🔁 Mở trong Archi & Vẽ lại sơ đồ
+## 🔁 Mở trong Archi & Sinh lại mô hình
 - **Mở trực tiếp bằng phần mềm Archi:** File $\rightarrow$ Open $\rightarrow$ `docs/01_tv1_governance_togaf/diagrams/student360_tv1_togaf.archimate` (gồm 3 View: *01 - Motivation Layer*, *02 - Implementation & Migration Layer*, *03 - Business & Application Layer (Đồng bộ TV2)*).
-- **Chạy lại script sinh file:**
+- **Sinh lại file `.archimate` từ mã nguồn:**
 ```bash
 cd docs/01_tv1_governance_togaf/diagrams/src
-python generate_archi_model.py && python archimate_motivation.py && python archimate_migration.py
+python generate_archi_model.py
 ```

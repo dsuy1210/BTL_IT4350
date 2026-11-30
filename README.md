@@ -84,7 +84,7 @@ BTL_IT4350/
 │   │   ├── 01_vision_motivation.md     # Bối cảnh, Giả định, Stakeholders, Motivation, Baseline
 │   │   ├── 02_gap_roadmap.md           # Gap Analysis, Roadmap 3 Phase, ArchiMate Migration
 │   │   ├── 03_risks_traceability.md    # Danh mục 07 Rủi ro & Ma trận truy vết REQ-01..03
-│   │   └── diagrams/                   # File nguồn Archi (.archimate / .xml) & PNG/SVG Motivation, Migration
+│   │   └── diagrams/                   # File nguồn Archi (.archimate / .xml) & ảnh PNG xuất từ Archi
 │   ├── 02_tv2_core_student360/         # Thư mục làm việc của Thành viên 2
 │   │   ├── README.md
 │   │   ├── 01_fr_bpmn_core.md          # Yêu cầu chức năng FR, BPMN 1 Luồng chính End-to-End

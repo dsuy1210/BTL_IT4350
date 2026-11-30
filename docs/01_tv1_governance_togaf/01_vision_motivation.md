@@ -88,7 +88,7 @@ Chuyển đổi mô hình giám sát học vụ từ **Bị động cuối kỳ 
 
 ![ArchiMate Motivation Layer](diagrams/archimate_motivation.png)
 
-*File nguồn Archi (mở trực tiếp trong phần mềm Archi 5.x): [`diagrams/student360_tv1_togaf.archimate`](diagrams/student360_tv1_togaf.archimate) (View `01 - Motivation Layer (TV1)`) và [`diagrams/student360_tv1_togaf_exchange.xml`](diagrams/student360_tv1_togaf_exchange.xml). Mã sinh SVG: [`diagrams/src/archimate_motivation.py`](diagrams/src/archimate_motivation.py).*
+*Ảnh xuất trực tiếp từ Archi 5.10. File nguồn mở trong Archi: [`diagrams/student360_tv1_togaf.archimate`](diagrams/student360_tv1_togaf.archimate) (View `01 - Motivation Layer (TV1)`) và [`diagrams/student360_tv1_togaf_exchange.xml`](diagrams/student360_tv1_togaf_exchange.xml).*
 
 ### Diễn giải chuỗi truy vết động lực (Motivation Chain)
 1. **Stakeholders (`STK-01..05`) $\rightarrow$ Drivers (`DRV-01..03`):** Yêu cầu nâng cao chất lượng đào tạo, giảm tỷ lệ thôi học và nhu cầu cảnh báo sớm tức thì xuất phát trực tiếp từ Ban Giám hiệu, Phòng Đào tạo, Cố vấn học tập, Giảng viên và Sinh viên.

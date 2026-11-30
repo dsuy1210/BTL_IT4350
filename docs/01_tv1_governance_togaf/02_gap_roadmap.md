@@ -71,7 +71,7 @@ Ma trận Gap Analysis đối chiếu trực tiếp trạng thái Baseline và T
 
 ![ArchiMate Implementation & Migration Layer](diagrams/archimate_migration.png)
 
-*File nguồn Archi (mở trực tiếp trong phần mềm Archi 5.x): [`diagrams/student360_tv1_togaf.archimate`](diagrams/student360_tv1_togaf.archimate) (View `02 - Implementation & Migration Layer (TV1)`) và [`diagrams/student360_tv1_togaf_exchange.xml`](diagrams/student360_tv1_togaf_exchange.xml). Mã sinh SVG: [`diagrams/src/archimate_migration.py`](diagrams/src/archimate_migration.py).*
+*Ảnh xuất trực tiếp từ Archi 5.10. File nguồn mở trong Archi: [`diagrams/student360_tv1_togaf.archimate`](diagrams/student360_tv1_togaf.archimate) (View `02 - Implementation & Migration Layer (TV1)`) và [`diagrams/student360_tv1_togaf_exchange.xml`](diagrams/student360_tv1_togaf_exchange.xml).*
 
 ### Liên kết với các quyết định kiến trúc của nhóm
 - **Khớp `ADR-01` (TV2):** Gói `WP-01` và `WP-06` xây dựng nhánh Batch (`SVC-01`) trước ở Phase 1 & Phase 3, tách biệt rạch ròi với gói `WP-03` triển khai nhánh Stream (`SVC-02`) ở Phase 2; rủi ro sự kiện Stream đến trước lô Batch được xử lý bằng placeholder profile tại `WP-02`.
