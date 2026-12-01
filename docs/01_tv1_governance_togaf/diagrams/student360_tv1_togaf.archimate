@@ -1,0 +1,587 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="Student 360 &amp; Data Hub (Biến thể B - IT4350)" id="m_student360_btl" version="5.0.0">
+  <folder name="Strategy" id="f_strat" type="strategy"/>
+  <folder name="Business" id="f_bus" type="business">
+    <element xsi:type="archimate:BusinessActor" name="Ban Giám hiệu" id="ba_bgh"/>
+    <element xsi:type="archimate:BusinessActor" name="Giảng viên" id="ba_gv"/>
+    <element xsi:type="archimate:BusinessActor" name="Cố vấn học tập" id="ba_cv"/>
+    <element xsi:type="archimate:BusinessActor" name="Sinh viên" id="ba_sv"/>
+    <element xsi:type="archimate:BusinessService" name="Dịch vụ Báo cáo Đào tạo" id="bs_rep"/>
+    <element xsi:type="archimate:BusinessService" name="Dịch vụ Cảnh báo Tức thì" id="bs_alt"/>
+    <element xsi:type="archimate:BusinessService" name="Dịch vụ Tra cứu Hồ sơ Sinh viên 360" id="bs_360"/>
+    <element xsi:type="archimate:BusinessProcess" name="Đồng bộ Dữ liệu Tuyển sinh &amp; Cựu sinh viên" id="bp_sync"/>
+    <element xsi:type="archimate:BusinessProcess" name="Giám sát Học vụ &amp; Cảnh báo Sớm (Early Warning)" id="bp_mon"/>
+    <element xsi:type="archimate:BusinessProcess" name="Tư vấn Học tập &amp; Can thiệp Cá nhân hóa" id="bp_adv"/>
+  </folder>
+  <folder name="Application" id="f_app" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="SVC-01: Batch Ingestion Service" id="svc_1"/>
+    <element xsi:type="archimate:ApplicationComponent" name="SVC-02: Stream Ingestion Gateway" id="svc_2"/>
+    <element xsi:type="archimate:ApplicationComponent" name="SVC-03: Student 360 Profile Service" id="svc_3"/>
+    <element xsi:type="archimate:ApplicationComponent" name="SVC-04: Fast Alerting Engine" id="svc_4"/>
+    <element xsi:type="archimate:ApplicationComponent" name="SVC-05: Academic Portal &amp; Notification Service" id="svc_5"/>
+    <element xsi:type="archimate:ApplicationComponent" name="EXT-01: Admission System (Batch)" id="ext_1"/>
+    <element xsi:type="archimate:ApplicationComponent" name="EXT-02: Career &amp; Alumni System (Batch)" id="ext_2"/>
+    <element xsi:type="archimate:ApplicationComponent" name="EXT-03: LMS System (Real-time Event)" id="ext_3"/>
+    <element xsi:type="archimate:ApplicationComponent" name="EXT-04: Grading System (Real-time CDC)" id="ext_4"/>
+    <element xsi:type="archimate:DataObject" name="DO-01: Admission Record" id="do_1"/>
+    <element xsi:type="archimate:DataObject" name="DO-02: LMS Activity Log" id="do_2"/>
+    <element xsi:type="archimate:DataObject" name="DO-03: Grade Event" id="do_3"/>
+    <element xsi:type="archimate:DataObject" name="DO-04: Employment Record" id="do_4"/>
+    <element xsi:type="archimate:DataObject" name="DO-05: Student 360 Profile" id="do_5"/>
+    <element xsi:type="archimate:DataObject" name="DO-06: Academic Alert" id="do_6"/>
+  </folder>
+  <folder name="Technology &amp; Physical" id="f_tech" type="technology"/>
+  <folder name="Motivation" id="f_mot" type="motivation">
+    <element xsi:type="archimate:Stakeholder" name="STK-01: Ban Giám hiệu&#xA;(Executive Board)" id="stk_01"/>
+    <element xsi:type="archimate:Stakeholder" name="STK-02: Phòng Đào tạo&#xA;(Academic Affairs)" id="stk_02"/>
+    <element xsi:type="archimate:Stakeholder" name="STK-03: Cố vấn học tập&#xA;(Academic Advisor)" id="stk_03"/>
+    <element xsi:type="archimate:Stakeholder" name="STK-04: Giảng viên&#xA;(Lecturer)" id="stk_04"/>
+    <element xsi:type="archimate:Stakeholder" name="STK-05: Sinh viên&#xA;(Student)" id="stk_05"/>
+    <element xsi:type="archimate:Driver" name="DRV-01: Chuyển đổi số quản trị đại học &amp; nâng cao chất lượng đào tạo" id="drv_01"/>
+    <element xsi:type="archimate:Driver" name="DRV-02: Giảm tỷ lệ cảnh báo học vụ, nợ tín chỉ &amp; thôi học" id="drv_02"/>
+    <element xsi:type="archimate:Driver" name="DRV-03: Nhu cầu giám sát toàn diện &amp; cảnh báo sớm tức thì (Biến thể B)" id="drv_03"/>
+    <element xsi:type="archimate:Assessment" name="ASM-01: Dữ liệu phân mảnh 4 nguồn (EXT-01..04); đồng bộ Excel cuối kỳ, sai lệch định danh" id="asm_01"/>
+    <element xsi:type="archimate:Assessment" name="ASM-02: Phát hiện nguy cơ quá muộn; dễ phát cảnh báo trùng hoặc sai khi giảng viên sửa điểm" id="asm_02"/>
+    <element xsi:type="archimate:Goal" name="GOL-01: Hợp nhất hồ sơ Student 360 (Single Source of Truth) từ 4 nguồn dữ liệu" id="gol_01"/>
+    <element xsi:type="archimate:Goal" name="GOL-02: Chủ động phát hiện nguy cơ học vụ tức thì với độ trễ cảnh báo &lt; 30 giây" id="gol_02"/>
+    <element xsi:type="archimate:Goal" name="GOL-03: Bảo đảm độ tin cậy cảnh báo (lọc trùng/thu hồi) &amp; an toàn dữ liệu theo vai trò" id="gol_03"/>
+    <element xsi:type="archimate:Outcome" name="OUT-01: Hồ sơ 360 duy nhất theo student_id &amp; Dashboard toàn trường (SVC-01,03,05)" id="out_01"/>
+    <element xsi:type="archimate:Outcome" name="OUT-02: Giảm độ trễ phát hiện điểm kém / bỏ LMS từ cuối kỳ xuống &lt; 30 giây (SVC-02,04,05)" id="out_02"/>
+    <element xsi:type="archimate:Outcome" name="OUT-03: 100% lọc trùng Idempotency, thu hồi cảnh báo khi sửa điểm &amp; RBAC (FR-15)" id="out_03"/>
+    <element xsi:type="archimate:Principle" name="PRN-01: Single Source of Truth theo student_id" id="prn_01"/>
+    <element xsi:type="archimate:Principle" name="PRN-02: Fit-for-Purpose Ingestion (Batch &amp; Stream)" id="prn_02"/>
+    <element xsi:type="archimate:Principle" name="PRN-03: Event-Driven &amp; In-Memory cho Luồng Nóng" id="prn_03"/>
+    <element xsi:type="archimate:Principle" name="PRN-04: Idempotency &amp; Event Versioning bắt buộc" id="prn_04"/>
+    <element xsi:type="archimate:Principle" name="PRN-05: Privacy &amp; Least Privilege by Design (RBAC)" id="prn_05"/>
+    <element xsi:type="archimate:Requirement" name="REQ-01: Tích hợp đa nguồn (EXT-01..04) tạo Student 360 Profile &amp; Dashboard (FR-01..06, FR-13, FR-15)" id="req_01"/>
+    <element xsi:type="archimate:Requirement" name="REQ-02 (Biến thể B - Chính): Phát hiện điểm kém / bỏ LMS &amp; phát Academic Alert &lt; 30s (BR-01..04, FR-07..11)" id="req_02"/>
+    <element xsi:type="archimate:Requirement" name="REQ-03 (Biến thể B - Ngoại lệ): Chống trùng lặp (Idempotency) &amp; tự động thu hồi khi sửa điểm (FR-12)" id="req_03"/>
+  </folder>
+  <folder name="Implementation &amp; Migration" id="f_mig" type="implementation_migration">
+    <element xsi:type="archimate:Plateau" name="PLT-0 Baseline: 4 nguồn rời rạc (EXT-01..04), Excel cuối kỳ thủ công" id="plt_0"/>
+    <element xsi:type="archimate:Plateau" name="PLT-1 Transition 1 (Phase 1): Batch Data Hub (SVC-01, SVC-03, SVC-05 v1)" id="plt_1"/>
+    <element xsi:type="archimate:Plateau" name="PLT-2 Transition 2 (Phase 2): Real-time Fast Alerting (SVC-02, SVC-04 &lt; 30s)" id="plt_2"/>
+    <element xsi:type="archimate:Plateau" name="PLT-3 Target (Phase 3): Full Student 360 Hub (4 nguồn, đối soát &amp; tối ưu)" id="plt_3"/>
+    <element xsi:type="archimate:Gap" name="GAP-01: Thiếu nạp lô tự động &amp; chuẩn hóa student_id" id="gap_1"/>
+    <element xsi:type="archimate:Gap" name="GAP-02: Thiếu kho tổng hợp &amp; API Student 360 (DO-05)" id="gap_2"/>
+    <element xsi:type="archimate:Gap" name="GAP-03: Thiếu Stream Gateway &amp; lọc trùng Idempotency" id="gap_3"/>
+    <element xsi:type="archimate:Gap" name="GAP-04: Thiếu Engine luật &lt; 30s &amp; thu hồi sửa điểm" id="gap_4"/>
+    <element xsi:type="archimate:Gap" name="GAP-05: Thiếu Portal realtime, thông báo &amp; RBAC" id="gap_5"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-01: Xây dựng SVC-01 Batch Ingestion &amp; chuẩn hóa student_id (EXT-01)" id="wp_1"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-02: Xây dựng SVC-03 Student 360 Hub &amp; Portal v1 (RBAC FR-15)" id="wp_2"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-03: Triển khai SVC-02 Stream Gateway (Kafka, CDC/Webhook, Redis)" id="wp_3"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-04: Xây dựng SVC-04 Fast Alerting Engine (BR-01..04, &lt; 30s, REVOKED)" id="wp_4"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-05: Hoàn thiện SVC-05 WebSocket Push, Pop-up &amp; gom nhóm cảnh báo" id="wp_5"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-06: Tích hợp EXT-02 Career &amp; Alumni &amp; đối soát Batch-Stream" id="wp_6"/>
+    <element xsi:type="archimate:WorkPackage" name="WP-07: Kiểm thử tải 5.000 điểm, Audit bảo mật &amp; chuyển giao vận hành" id="wp_7"/>
+    <element xsi:type="archimate:Deliverable" name="DEL-01: Schema DO-05, Pipeline Batch &amp; Portal tra cứu cơ bản (REQ-01)" id="del_1"/>
+    <element xsi:type="archimate:Deliverable" name="DEL-02: BPMN 1 &amp; 2, Mock UI (TV2) &amp; Mock API kiểm chứng ngoại lệ (TV3)" id="del_2"/>
+    <element xsi:type="archimate:Deliverable" name="DEL-03: Hồ sơ 360 đủ 4 nguồn, Báo cáo kiểm tải &amp; Danh mục Rủi ro (RSK-01..07)" id="del_3"/>
+  </folder>
+  <folder name="Other" id="f_oth" type="other"/>
+  <folder name="Relations" id="f_rel" type="relations">
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0101" source="stk_01" target="drv_01"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0102" source="stk_02" target="drv_01"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0103" source="stk_03" target="drv_02"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0104" source="stk_04" target="drv_03"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0105" source="stk_05" target="drv_03"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0106" source="drv_01" target="asm_01" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0107" source="drv_02" target="asm_01" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0108" source="drv_02" target="asm_02" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0109" source="drv_03" target="asm_02" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0110" source="asm_01" target="gol_01" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0111" source="asm_02" target="gol_02" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0112" source="asm_02" target="gol_03" strength="+"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0113" source="out_01" target="gol_01"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0114" source="out_02" target="gol_02"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0115" source="out_03" target="gol_03"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0116" source="req_01" target="out_01"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0117" source="req_02" target="out_02"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0118" source="req_03" target="out_03"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0119" source="prn_01" target="req_01" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0120" source="prn_02" target="req_01" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0121" source="prn_03" target="req_02" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0122" source="prn_04" target="req_03" strength="+"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel_0123" source="prn_05" target="req_01" strength="+"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel_0124" source="plt_0" target="plt_1"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel_0125" source="plt_1" target="plt_2"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel_0126" source="plt_2" target="plt_3"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0127" source="gap_1" target="plt_0"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0128" source="gap_2" target="plt_1"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0129" source="gap_3" target="plt_2"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0130" source="gap_4" target="plt_2"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel_0131" source="gap_5" target="plt_3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0132" source="wp_1" target="del_1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0133" source="wp_2" target="del_1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0134" source="wp_3" target="del_2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0135" source="wp_4" target="del_2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0136" source="wp_5" target="del_2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0137" source="wp_6" target="del_3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0138" source="wp_7" target="del_3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0139" source="del_1" target="plt_1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0140" source="del_2" target="plt_2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0141" source="del_3" target="plt_3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0142" source="wp_1" target="svc_1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0143" source="wp_2" target="svc_3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0144" source="wp_3" target="svc_2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0145" source="wp_4" target="svc_4"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0146" source="wp_5" target="svc_5"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0147" source="wp_6" target="svc_1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0148" source="svc_1" target="req_01"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0149" source="svc_3" target="req_01"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0150" source="svc_4" target="req_02"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0151" source="svc_2" target="req_03"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0152" source="svc_5" target="req_02"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0153" source="bs_rep" target="ba_bgh"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0154" source="bs_alt" target="ba_cv"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0155" source="bs_360" target="ba_cv"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0156" source="bs_360" target="ba_sv"/>
+    <element xsi:type="archimate:TriggeringRelationship" name="nhập điểm / giao bài" id="rel_0157" source="ba_gv" target="bp_mon"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0158" source="bp_sync" target="bs_rep"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0159" source="bp_mon" target="bs_alt"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel_0160" source="bp_adv" target="bs_360"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0161" source="svc_1" target="bp_sync"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0162" source="svc_3" target="bp_mon"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0163" source="svc_4" target="bp_mon"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0164" source="svc_5" target="bp_mon"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel_0165" source="svc_5" target="bp_adv"/>
+    <element xsi:type="archimate:FlowRelationship" name="Batch" id="rel_0166" source="ext_1" target="svc_1"/>
+    <element xsi:type="archimate:FlowRelationship" name="Batch" id="rel_0167" source="ext_2" target="svc_1"/>
+    <element xsi:type="archimate:FlowRelationship" name="Webhook" id="rel_0168" source="ext_3" target="svc_2"/>
+    <element xsi:type="archimate:FlowRelationship" name="CDC" id="rel_0169" source="ext_4" target="svc_2"/>
+    <element xsi:type="archimate:FlowRelationship" name="1" id="rel_0170" source="svc_1" target="svc_3"/>
+    <element xsi:type="archimate:FlowRelationship" name="2" id="rel_0171" source="svc_2" target="svc_3"/>
+    <element xsi:type="archimate:FlowRelationship" name="3" id="rel_0172" source="svc_3" target="svc_4"/>
+    <element xsi:type="archimate:FlowRelationship" name="4" id="rel_0173" source="svc_4" target="svc_5"/>
+    <element xsi:type="archimate:FlowRelationship" name="5" id="rel_0174" source="svc_2" target="svc_4"/>
+    <element xsi:type="archimate:FlowRelationship" name="6" id="rel_0175" source="svc_3" target="svc_5"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0176" source="svc_1" target="do_1"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0177" source="svc_1" target="do_4"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0178" source="svc_2" target="do_2"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0179" source="svc_2" target="do_3"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0180" source="svc_3" target="do_5" accessType="3"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0181" source="svc_4" target="do_6"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0182" source="svc_5" target="do_5" accessType="1"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel_0183" source="svc_5" target="do_6" accessType="1"/>
+  </folder>
+  <folder name="Views" id="f_views" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="01 - Motivation Layer (TV1)" id="view_motivation">
+      <child xsi:type="archimate:Group" id="grp_0184" name="MOTIVATION LAYER — TOGAF Architecture Vision &amp; Stakeholders (TV1)" lineColor="#7c3aed" textAlignment="1" fillColor="#faf8ff">
+        <bounds x="20" y="20" width="1520" height="885"/>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0185" archimateElement="stk_01">
+          <bounds x="40" y="45" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0210" source="dobj_0185" target="dobj_0190" archimateRelationship="rel_0101">
+            <bendpoint startY="47" endX="-100" endY="-51"/>
+            <bendpoint startX="70" startY="47" endX="-30" endY="-51"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0186" archimateElement="stk_02">
+          <bounds x="335" y="45" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0211" source="dobj_0186" target="dobj_0190" archimateRelationship="rel_0102">
+            <bendpoint startY="47" endX="195" endY="-51"/>
+            <bendpoint startX="-105" startY="47" endX="90" endY="-51"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0187" archimateElement="stk_03">
+          <bounds x="630" y="45" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0212" source="dobj_0187" target="dobj_0191" archimateRelationship="rel_0103"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0188" archimateElement="stk_04">
+          <bounds x="925" y="45" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0213" source="dobj_0188" target="dobj_0192" archimateRelationship="rel_0104">
+            <bendpoint startY="47" endX="-195" endY="-51"/>
+            <bendpoint startX="125" startY="47" endX="-70" endY="-51"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0189" archimateElement="stk_05">
+          <bounds x="1220" y="45" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0214" source="dobj_0189" target="dobj_0192" archimateRelationship="rel_0105">
+            <bendpoint startY="47" endX="100" endY="-51"/>
+            <bendpoint startX="-40" startY="47" endX="60" endY="-51"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0190" targetConnections="conn_0210 conn_0211" archimateElement="drv_01">
+          <bounds x="60" y="140" width="420" height="62"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0215" source="dobj_0190" target="dobj_0193" archimateRelationship="rel_0106"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0191" targetConnections="conn_0212" archimateElement="drv_02">
+          <bounds x="550" y="140" width="420" height="62"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0216" source="dobj_0191" target="dobj_0193" archimateRelationship="rel_0107"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0217" source="dobj_0191" target="dobj_0194" archimateRelationship="rel_0108"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0192" targetConnections="conn_0213 conn_0214" archimateElement="drv_03">
+          <bounds x="1040" y="140" width="420" height="62"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0218" source="dobj_0192" target="dobj_0194" archimateRelationship="rel_0109"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0193" targetConnections="conn_0215 conn_0216" lineColor="#b91c1c" fillColor="#fee2e2" archimateElement="asm_01">
+          <bounds x="160" y="242" width="540" height="62"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0219" source="dobj_0193" target="dobj_0195" archimateRelationship="rel_0110"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0194" targetConnections="conn_0217 conn_0218" lineColor="#b91c1c" fillColor="#fee2e2" archimateElement="asm_02">
+          <bounds x="820" y="242" width="540" height="62"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0220" source="dobj_0194" target="dobj_0196" archimateRelationship="rel_0111"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0221" source="dobj_0194" target="dobj_0197" archimateRelationship="rel_0112"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0195" targetConnections="conn_0219 conn_0222" archimateElement="gol_01">
+          <bounds x="60" y="346" width="420" height="64"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0196" targetConnections="conn_0220 conn_0223" archimateElement="gol_02">
+          <bounds x="550" y="346" width="420" height="64"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0197" targetConnections="conn_0221 conn_0224" archimateElement="gol_03">
+          <bounds x="1040" y="346" width="420" height="64"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0198" targetConnections="conn_0225" lineColor="#047857" fillColor="#d1fae5" archimateElement="out_01">
+          <bounds x="60" y="450" width="420" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0222" source="dobj_0198" target="dobj_0195" archimateRelationship="rel_0113"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0199" targetConnections="conn_0226" lineColor="#047857" fillColor="#d1fae5" archimateElement="out_02">
+          <bounds x="550" y="450" width="420" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0223" source="dobj_0199" target="dobj_0196" archimateRelationship="rel_0114"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0200" targetConnections="conn_0227" lineColor="#047857" fillColor="#d1fae5" archimateElement="out_03">
+          <bounds x="1040" y="450" width="420" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0224" source="dobj_0200" target="dobj_0197" archimateRelationship="rel_0115"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0201" targetConnections="conn_0228 conn_0229 conn_0230" lineColor="#0369a1" fillColor="#e0f2fe" archimateElement="req_01">
+          <bounds x="60" y="556" width="420" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0225" source="dobj_0201" target="dobj_0198" archimateRelationship="rel_0116"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0202" targetConnections="conn_0231" lineColor="#0369a1" fillColor="#e0f2fe" archimateElement="req_02">
+          <bounds x="550" y="556" width="420" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0226" source="dobj_0202" target="dobj_0199" archimateRelationship="rel_0117"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0203" targetConnections="conn_0232" lineColor="#0369a1" fillColor="#e0f2fe" archimateElement="req_03">
+          <bounds x="1040" y="556" width="420" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0227" source="dobj_0203" target="dobj_0200" archimateRelationship="rel_0118"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0204" archimateElement="prn_01">
+          <bounds x="40" y="710" width="260" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0228" source="dobj_0204" target="dobj_0201" archimateRelationship="rel_0119">
+            <bendpoint startY="-72" endX="-100" endY="77"/>
+            <bendpoint startX="50" startY="-72" endX="-50" endY="77"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0205" archimateElement="prn_02">
+          <bounds x="335" y="710" width="260" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0229" source="dobj_0205" target="dobj_0201" archimateRelationship="rel_0120">
+            <bendpoint startY="-72" endX="195" endY="77"/>
+            <bendpoint startX="-135" startY="-72" endX="60" endY="77"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0206" archimateElement="prn_05">
+          <bounds x="630" y="710" width="260" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0230" source="dobj_0206" target="dobj_0201" archimateRelationship="rel_0123">
+            <bendpoint startY="-72" endX="490" endY="77"/>
+            <bendpoint startX="-330" startY="-72" endX="160" endY="77"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0207" archimateElement="prn_03">
+          <bounds x="925" y="710" width="260" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0231" source="dobj_0207" target="dobj_0202" archimateRelationship="rel_0121">
+            <bendpoint startY="-72" endX="295" endY="77"/>
+            <bendpoint startX="-295" startY="-72" endY="77"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0208" archimateElement="prn_04">
+          <bounds x="1220" y="710" width="260" height="64"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0232" source="dobj_0208" target="dobj_0203" archimateRelationship="rel_0122">
+            <bendpoint startY="-72" endX="100" endY="77"/>
+            <bendpoint startX="-100" startY="-72" endY="77"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:Note" id="note_0209" lineColor="#ca8a04" textAlignment="1" fillColor="#fefce8">
+          <bounds x="40" y="810" width="1440" height="52"/>
+          <content>Ghi chú TOGAF (TV1): Các giả định ASP-01..06 bảo toàn SLA cảnh báo &lt; 30 giây của Biến thể B. REQ-01..03 được truy vết xuống SVC-01..05 (Business/Application TV2) và Technology (TV3).</content>
+        </child>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="02 - Implementation &amp; Migration Layer (TV1)" id="view_migration">
+      <child xsi:type="archimate:Group" id="grp_0233" name="IMPLEMENTATION &amp; MIGRATION LAYER — Gap Analysis &amp; Lộ trình Chuyển đổi 3 Phase (TV1)" lineColor="#0f766e" textAlignment="1" fillColor="#f8fafc">
+        <bounds x="20" y="20" width="1550" height="860"/>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0234" targetConnections="conn_0246" lineColor="#4b5563" fillColor="#f3f4f6" archimateElement="plt_0">
+          <bounds x="35" y="50" width="330" height="88"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0238" source="dobj_0234" target="dobj_0235" archimateRelationship="rel_0124"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0235" targetConnections="conn_0238 conn_0247 conn_0271" lineColor="#047857" fillColor="#d1fae5" archimateElement="plt_1">
+          <bounds x="415" y="50" width="345" height="88"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0239" source="dobj_0235" target="dobj_0236" archimateRelationship="rel_0125"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0236" targetConnections="conn_0239 conn_0248 conn_0249 conn_0272" lineColor="#047857" fillColor="#d1fae5" archimateElement="plt_2">
+          <bounds x="810" y="50" width="355" height="88"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0240" source="dobj_0236" target="dobj_0237" archimateRelationship="rel_0126"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0237" targetConnections="conn_0240 conn_0250 conn_0273" lineColor="#047857" fillColor="#d1fae5" archimateElement="plt_3">
+          <bounds x="1215" y="50" width="305" height="88"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0241" lineColor="#dc2626" fillColor="#fee2e2" archimateElement="gap_1">
+          <bounds x="35" y="185" width="260" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0246" source="dobj_0241" target="dobj_0234" archimateRelationship="rel_0127"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0242" lineColor="#dc2626" fillColor="#fee2e2" archimateElement="gap_2">
+          <bounds x="330" y="185" width="255" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0247" source="dobj_0242" target="dobj_0235" archimateRelationship="rel_0128"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0243" lineColor="#dc2626" fillColor="#fee2e2" archimateElement="gap_3">
+          <bounds x="620" y="185" width="255" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0248" source="dobj_0243" target="dobj_0236" archimateRelationship="rel_0129">
+            <bendpoint startY="-56" endX="-240" endY="68"/>
+            <bendpoint startX="152" startY="-56" endX="-87" endY="68"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0244" lineColor="#dc2626" fillColor="#fee2e2" archimateElement="gap_4">
+          <bounds x="910" y="185" width="255" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0249" source="dobj_0244" target="dobj_0236" archimateRelationship="rel_0130"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0245" lineColor="#dc2626" fillColor="#fee2e2" archimateElement="gap_5">
+          <bounds x="1200" y="185" width="260" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0250" source="dobj_0245" target="dobj_0237" archimateRelationship="rel_0131"/>
+        </child>
+        <child xsi:type="archimate:Group" id="grp_0251" name="PHASE 1: Nền tảng Batch &amp; Student 360 (REQ-01)" lineColor="#ea580c" textAlignment="1" fillColor="#fff7ed">
+          <bounds x="35" y="290" width="455" height="455"/>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0252" archimateElement="wp_1">
+            <bounds x="45" y="50" width="365" height="72"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0264" source="dobj_0252" target="dobj_0254" archimateRelationship="rel_0132">
+              <bendpoint startX="-207" endX="-207" endY="-285"/>
+              <bendpoint startX="-207" startY="285" endX="-207"/>
+            </sourceConnection>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0253" archimateElement="wp_2">
+            <bounds x="45" y="155" width="365" height="72"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0265" source="dobj_0253" target="dobj_0254" archimateRelationship="rel_0133"/>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0254" targetConnections="conn_0264 conn_0265" archimateElement="del_1">
+            <bounds x="45" y="330" width="365" height="82"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0271" source="dobj_0254" target="dobj_0235" archimateRelationship="rel_0139">
+              <bendpoint startX="222" endX="-102" endY="567"/>
+              <bendpoint startX="222" startY="-391" endX="-102" endY="176"/>
+              <bendpoint startX="339" startY="-391" endX="14" endY="176"/>
+              <bendpoint startX="339" startY="-516" endX="14" endY="51"/>
+            </sourceConnection>
+          </child>
+        </child>
+        <child xsi:type="archimate:Group" id="grp_0255" name="PHASE 2: Real-time &amp; Cảnh báo nhanh — Biến thể B (REQ-02, REQ-03)" lineColor="#ea580c" textAlignment="1" fillColor="#fff7ed">
+          <bounds x="525" y="290" width="500" height="455"/>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0256" archimateElement="wp_3">
+            <bounds x="45" y="45" width="410" height="68"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0266" source="dobj_0256" target="dobj_0259" archimateRelationship="rel_0134">
+              <bendpoint startX="-230" endX="-230" endY="-296"/>
+              <bendpoint startX="-230" startY="296" endX="-230"/>
+            </sourceConnection>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0257" archimateElement="wp_4">
+            <bounds x="45" y="138" width="410" height="68"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0267" source="dobj_0257" target="dobj_0259" archimateRelationship="rel_0135">
+              <bendpoint startX="-220" endX="-220" endY="-203"/>
+              <bendpoint startX="-220" startY="193" endX="-220" endY="-10"/>
+            </sourceConnection>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0258" archimateElement="wp_5">
+            <bounds x="45" y="232" width="410" height="68"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0268" source="dobj_0258" target="dobj_0259" archimateRelationship="rel_0136"/>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0259" targetConnections="conn_0266 conn_0267 conn_0268" archimateElement="del_2">
+            <bounds x="45" y="335" width="410" height="80"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0272" source="dobj_0259" target="dobj_0236" archimateRelationship="rel_0140">
+              <bendpoint startX="235" endX="22" endY="571"/>
+              <bendpoint startX="235" startY="-395" endX="22" endY="176"/>
+              <bendpoint startX="117" startY="-395" endX="-95" endY="176"/>
+              <bendpoint startX="117" startY="-520" endX="-95" endY="51"/>
+            </sourceConnection>
+          </child>
+        </child>
+        <child xsi:type="archimate:Group" id="grp_0260" name="PHASE 3: Tích hợp Việc làm &amp; Tối ưu vận hành" lineColor="#ea580c" textAlignment="1" fillColor="#fff7ed">
+          <bounds x="1060" y="290" width="460" height="455"/>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0261" archimateElement="wp_6">
+            <bounds x="45" y="50" width="370" height="72"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0269" source="dobj_0261" target="dobj_0263" archimateRelationship="rel_0137">
+              <bendpoint startX="-210" endX="-210" endY="-285"/>
+              <bendpoint startX="-210" startY="285" endX="-210"/>
+            </sourceConnection>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0262" archimateElement="wp_7">
+            <bounds x="45" y="155" width="370" height="72"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0270" source="dobj_0262" target="dobj_0263" archimateRelationship="rel_0138"/>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="dobj_0263" targetConnections="conn_0269 conn_0270" archimateElement="del_3">
+            <bounds x="45" y="330" width="370" height="82"/>
+            <sourceConnection xsi:type="archimate:Connection" id="conn_0273" source="dobj_0263" target="dobj_0237" archimateRelationship="rel_0141">
+              <bendpoint startX="210" endX="132" endY="567"/>
+              <bendpoint startX="210" startY="-506" endX="132" endY="61"/>
+              <bendpoint startX="150" startY="-506" endX="72" endY="61"/>
+            </sourceConnection>
+          </child>
+        </child>
+        <child xsi:type="archimate:Note" id="note_0274" lineColor="#ca8a04" textAlignment="1" fillColor="#fefce8">
+          <bounds x="35" y="775" width="1485" height="52"/>
+          <content>Đồng bộ ADR-01 (TV2) &amp; ADR-02 (TV3): Phase 1 triển khai nhánh Batch (SVC-01, SVC-03); Phase 2 triển khai nhánh Stream &amp; In-memory Rule Engine (SVC-02, SVC-04); Phase 3 hoàn thiện EXT-02 &amp; kiểm thử tải.</content>
+        </child>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="03 - Business &amp; Application Layer (Đồng bộ TV2)" id="view_bus_app">
+      <child xsi:type="archimate:Group" id="grp_0275" name="BUSINESS LAYER" lineColor="#a8a000" textAlignment="1" fillColor="#ffffe6">
+        <bounds x="20" y="20" width="1540" height="360"/>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0276" targetConnections="conn_0303" archimateElement="ba_bgh">
+          <bounds x="40" y="45" width="220" height="52"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0277" archimateElement="ba_gv">
+          <bounds x="360" y="45" width="220" height="52"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0307" source="dobj_0277" target="dobj_0284" archimateRelationship="rel_0157">
+            <bendpoint startY="216" endX="-390"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0278" targetConnections="conn_0304 conn_0305" archimateElement="ba_cv">
+          <bounds x="840" y="45" width="240" height="52"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0279" targetConnections="conn_0306" archimateElement="ba_sv">
+          <bounds x="1250" y="45" width="220" height="52"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0280" targetConnections="conn_0308" archimateElement="bs_rep">
+          <bounds x="40" y="138" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0303" source="dobj_0280" target="dobj_0276" archimateRelationship="rel_0153"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0281" targetConnections="conn_0309" archimateElement="bs_alt">
+          <bounds x="750" y="138" width="260" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0304" source="dobj_0281" target="dobj_0278" archimateRelationship="rel_0154"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0282" targetConnections="conn_0310" archimateElement="bs_360">
+          <bounds x="1210" y="138" width="280" height="56"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0305" source="dobj_0282" target="dobj_0278" archimateRelationship="rel_0155">
+            <bendpoint startX="-90" startY="-56" endX="300" endY="39"/>
+            <bendpoint startX="-320" startY="-56" endX="70" endY="39"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0306" source="dobj_0282" target="dobj_0279" archimateRelationship="rel_0156"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0283" targetConnections="conn_0311" archimateElement="bp_sync">
+          <bounds x="40" y="252" width="300" height="70"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0308" source="dobj_0283" target="dobj_0280" archimateRelationship="rel_0158"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0284" targetConnections="conn_0307 conn_0312 conn_0313 conn_0314" archimateElement="bp_mon">
+          <bounds x="680" y="252" width="360" height="70"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0309" source="dobj_0284" target="dobj_0281" archimateRelationship="rel_0159"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0285" targetConnections="conn_0315" archimateElement="bp_adv">
+          <bounds x="1190" y="252" width="300" height="70"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0310" source="dobj_0285" target="dobj_0282" archimateRelationship="rel_0160"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:Group" id="grp_0286" name="APPLICATION LAYER — 5 Core Services (SVC-01..05) &amp; 6 Data Objects (DO-01..06)" lineColor="#008c8c" textAlignment="1" fillColor="#eaffff">
+        <bounds x="20" y="410" width="1540" height="520"/>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0287" targetConnections="conn_0316 conn_0317" archimateElement="svc_1">
+          <bounds x="30" y="100" width="270" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0311" source="dobj_0287" target="dobj_0283" archimateRelationship="rel_0161"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0320" source="dobj_0287" target="dobj_0289" archimateRelationship="rel_0170">
+            <bendpoint startY="-67" endX="-610" endY="-67"/>
+            <bendpoint startX="575" startY="-67" endX="-35" endY="-67"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0326" source="dobj_0287" target="dobj_0292" archimateRelationship="rel_0176"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0327" source="dobj_0287" target="dobj_0293" archimateRelationship="rel_0177">
+            <bendpoint startX="-107" startY="48" endX="-107" endY="-128"/>
+            <bendpoint startX="-107" startY="176" endX="-107"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0288" targetConnections="conn_0318 conn_0319" archimateElement="svc_2">
+          <bounds x="335" y="100" width="270" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0321" source="dobj_0288" target="dobj_0289" archimateRelationship="rel_0171"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0324" source="dobj_0288" target="dobj_0290" archimateRelationship="rel_0174">
+            <bendpoint startY="-92" endX="-610" endY="-92"/>
+            <bendpoint startX="590" startY="-92" endX="-20" endY="-92"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0328" source="dobj_0288" target="dobj_0294" archimateRelationship="rel_0178"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0329" source="dobj_0288" target="dobj_0295" archimateRelationship="rel_0179">
+            <bendpoint startX="-108" startY="48" endX="-108" endY="-128"/>
+            <bendpoint startX="-108" startY="176" endX="-108"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0289" targetConnections="conn_0320 conn_0321" archimateElement="svc_3">
+          <bounds x="640" y="100" width="270" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0312" source="dobj_0289" target="dobj_0284" archimateRelationship="rel_0162"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0322" source="dobj_0289" target="dobj_0290" archimateRelationship="rel_0172"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0325" source="dobj_0289" target="dobj_0291" archimateRelationship="rel_0175">
+            <bendpoint startX="25" startY="-112" endX="-585" endY="-112"/>
+            <bendpoint startX="585" startY="-112" endX="-25" endY="-112"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0330" source="dobj_0289" target="dobj_0296" archimateRelationship="rel_0180"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0290" targetConnections="conn_0322 conn_0324" archimateElement="svc_4">
+          <bounds x="945" y="100" width="270" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0313" source="dobj_0290" target="dobj_0284" archimateRelationship="rel_0163"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0323" source="dobj_0290" target="dobj_0291" archimateRelationship="rel_0173"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0331" source="dobj_0290" target="dobj_0297" archimateRelationship="rel_0181"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0291" targetConnections="conn_0323 conn_0325" archimateElement="svc_5">
+          <bounds x="1250" y="100" width="270" height="74"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0314" source="dobj_0291" target="dobj_0284" archimateRelationship="rel_0164">
+            <bendpoint startX="-95" startY="-142" endX="430" endY="98"/>
+            <bendpoint startX="-415" startY="-142" endX="110" endY="98"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0315" source="dobj_0291" target="dobj_0285" archimateRelationship="rel_0165"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0332" source="dobj_0291" target="dobj_0296" archimateRelationship="rel_0182">
+            <bendpoint startX="-55" startY="223" endX="555" endY="98"/>
+            <bendpoint startX="-610" startY="223" endY="98"/>
+          </sourceConnection>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0333" source="dobj_0291" target="dobj_0297" archimateRelationship="rel_0183">
+            <bendpoint startX="-95" startY="198" endX="210" endY="73"/>
+            <bendpoint startX="-305" startY="198" endY="73"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0292" targetConnections="conn_0326" archimateElement="do_1">
+          <bounds x="75" y="225" width="180" height="46"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0293" targetConnections="conn_0327" archimateElement="do_4">
+          <bounds x="75" y="290" width="180" height="46"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0294" targetConnections="conn_0328" archimateElement="do_2">
+          <bounds x="380" y="225" width="180" height="46"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0295" targetConnections="conn_0329" archimateElement="do_3">
+          <bounds x="380" y="290" width="180" height="46"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0296" targetConnections="conn_0330 conn_0332" archimateElement="do_5">
+          <bounds x="680" y="235" width="190" height="54"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0297" targetConnections="conn_0331 conn_0333" archimateElement="do_6">
+          <bounds x="985" y="235" width="190" height="54"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0298" lineColor="#6b7280" fillColor="#e5e7eb" archimateElement="ext_1">
+          <bounds x="30" y="415" width="185" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0316" source="dobj_0298" target="dobj_0287" archimateRelationship="rel_0166">
+            <bendpoint startX="-82" startY="-63" endX="-125" endY="248"/>
+            <bendpoint startX="-82" startY="-250" endX="-125" endY="61"/>
+            <bendpoint startX="-2" startY="-250" endX="-45" endY="61"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0299" lineColor="#6b7280" fillColor="#e5e7eb" archimateElement="ext_2">
+          <bounds x="235" y="415" width="185" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0317" source="dobj_0299" target="dobj_0287" archimateRelationship="rel_0167">
+            <bendpoint startX="-35" startY="-63" endX="127" endY="248"/>
+            <bendpoint startX="-35" startY="-250" endX="127" endY="61"/>
+            <bendpoint startX="-107" startY="-250" endX="55" endY="61"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0300" lineColor="#6b7280" fillColor="#e5e7eb" archimateElement="ext_3">
+          <bounds x="455" y="415" width="185" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0318" source="dobj_0300" target="dobj_0288" archimateRelationship="rel_0168">
+            <bendpoint startX="-205" startY="-63" endX="-128" endY="248"/>
+            <bendpoint startX="-205" startY="-250" endX="-128" endY="61"/>
+            <bendpoint startX="-127" startY="-250" endX="-50" endY="61"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="dobj_0301" lineColor="#6b7280" fillColor="#e5e7eb" archimateElement="ext_4">
+          <bounds x="660" y="415" width="185" height="66"/>
+          <sourceConnection xsi:type="archimate:Connection" id="conn_0319" source="dobj_0301" target="dobj_0288" archimateRelationship="rel_0169">
+            <bendpoint startX="-154" startY="-63" endX="128" endY="248"/>
+            <bendpoint startX="-154" startY="-250" endX="128" endY="61"/>
+            <bendpoint startX="-227" startY="-250" endX="55" endY="61"/>
+          </sourceConnection>
+        </child>
+        <child xsi:type="archimate:Note" id="note_0302" lineColor="#ca8a04" textAlignment="1" fillColor="#fefce8">
+          <bounds x="885" y="392" width="635" height="96"/>
+          <content>Chú giải luồng dữ liệu (1-6) đồng bộ TV2:
+1. SVC-01 -> SVC-03 (Batch upsert)  |  2. SVC-02 -> SVC-03 (Cập nhật 360)  |  3. SVC-03 -> SVC-04 (Chỉ số)
+4. SVC-04 -> SVC-05 (Alert)         |  5. SVC-02 -> SVC-04 (Event luồng)  |  6. SVC-03 -> SVC-05 (Hồ sơ 360)</content>
+        </child>
+      </child>
+    </element>
+  </folder>
+</archimate:model>

@@ -1,0 +1,1695 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd" identifier="m_student360_btl">
+  <name>Student 360 &amp; Data Hub (Biến thể B - IT4350)</name>
+  <elements>
+    <element identifier="ba_bgh" xsi:type="BusinessActor">
+      <name>Ban Giám hiệu</name>
+    </element>
+    <element identifier="ba_gv" xsi:type="BusinessActor">
+      <name>Giảng viên</name>
+    </element>
+    <element identifier="ba_cv" xsi:type="BusinessActor">
+      <name>Cố vấn học tập</name>
+    </element>
+    <element identifier="ba_sv" xsi:type="BusinessActor">
+      <name>Sinh viên</name>
+    </element>
+    <element identifier="bs_rep" xsi:type="BusinessService">
+      <name>Dịch vụ Báo cáo Đào tạo</name>
+    </element>
+    <element identifier="bs_alt" xsi:type="BusinessService">
+      <name>Dịch vụ Cảnh báo Tức thì</name>
+    </element>
+    <element identifier="bs_360" xsi:type="BusinessService">
+      <name>Dịch vụ Tra cứu Hồ sơ Sinh viên 360</name>
+    </element>
+    <element identifier="bp_sync" xsi:type="BusinessProcess">
+      <name>Đồng bộ Dữ liệu Tuyển sinh &amp; Cựu sinh viên</name>
+    </element>
+    <element identifier="bp_mon" xsi:type="BusinessProcess">
+      <name>Giám sát Học vụ &amp; Cảnh báo Sớm (Early Warning)</name>
+    </element>
+    <element identifier="bp_adv" xsi:type="BusinessProcess">
+      <name>Tư vấn Học tập &amp; Can thiệp Cá nhân hóa</name>
+    </element>
+    <element identifier="svc_1" xsi:type="ApplicationComponent">
+      <name>SVC-01: Batch Ingestion Service</name>
+    </element>
+    <element identifier="svc_2" xsi:type="ApplicationComponent">
+      <name>SVC-02: Stream Ingestion Gateway</name>
+    </element>
+    <element identifier="svc_3" xsi:type="ApplicationComponent">
+      <name>SVC-03: Student 360 Profile Service</name>
+    </element>
+    <element identifier="svc_4" xsi:type="ApplicationComponent">
+      <name>SVC-04: Fast Alerting Engine</name>
+    </element>
+    <element identifier="svc_5" xsi:type="ApplicationComponent">
+      <name>SVC-05: Academic Portal &amp; Notification Service</name>
+    </element>
+    <element identifier="ext_1" xsi:type="ApplicationComponent">
+      <name>EXT-01: Admission System (Batch)</name>
+    </element>
+    <element identifier="ext_2" xsi:type="ApplicationComponent">
+      <name>EXT-02: Career &amp; Alumni System (Batch)</name>
+    </element>
+    <element identifier="ext_3" xsi:type="ApplicationComponent">
+      <name>EXT-03: LMS System (Real-time Event)</name>
+    </element>
+    <element identifier="ext_4" xsi:type="ApplicationComponent">
+      <name>EXT-04: Grading System (Real-time CDC)</name>
+    </element>
+    <element identifier="do_1" xsi:type="DataObject">
+      <name>DO-01: Admission Record</name>
+    </element>
+    <element identifier="do_2" xsi:type="DataObject">
+      <name>DO-02: LMS Activity Log</name>
+    </element>
+    <element identifier="do_3" xsi:type="DataObject">
+      <name>DO-03: Grade Event</name>
+    </element>
+    <element identifier="do_4" xsi:type="DataObject">
+      <name>DO-04: Employment Record</name>
+    </element>
+    <element identifier="do_5" xsi:type="DataObject">
+      <name>DO-05: Student 360 Profile</name>
+    </element>
+    <element identifier="do_6" xsi:type="DataObject">
+      <name>DO-06: Academic Alert</name>
+    </element>
+    <element identifier="stk_01" xsi:type="Stakeholder">
+      <name>STK-01: Ban Giám hiệu
+(Executive Board)</name>
+    </element>
+    <element identifier="stk_02" xsi:type="Stakeholder">
+      <name>STK-02: Phòng Đào tạo
+(Academic Affairs)</name>
+    </element>
+    <element identifier="stk_03" xsi:type="Stakeholder">
+      <name>STK-03: Cố vấn học tập
+(Academic Advisor)</name>
+    </element>
+    <element identifier="stk_04" xsi:type="Stakeholder">
+      <name>STK-04: Giảng viên
+(Lecturer)</name>
+    </element>
+    <element identifier="stk_05" xsi:type="Stakeholder">
+      <name>STK-05: Sinh viên
+(Student)</name>
+    </element>
+    <element identifier="drv_01" xsi:type="Driver">
+      <name>DRV-01: Chuyển đổi số quản trị đại học &amp; nâng cao chất lượng đào tạo</name>
+    </element>
+    <element identifier="drv_02" xsi:type="Driver">
+      <name>DRV-02: Giảm tỷ lệ cảnh báo học vụ, nợ tín chỉ &amp; thôi học</name>
+    </element>
+    <element identifier="drv_03" xsi:type="Driver">
+      <name>DRV-03: Nhu cầu giám sát toàn diện &amp; cảnh báo sớm tức thì (Biến thể B)</name>
+    </element>
+    <element identifier="asm_01" xsi:type="Assessment">
+      <name>ASM-01: Dữ liệu phân mảnh 4 nguồn (EXT-01..04); đồng bộ Excel cuối kỳ, sai lệch định danh</name>
+    </element>
+    <element identifier="asm_02" xsi:type="Assessment">
+      <name>ASM-02: Phát hiện nguy cơ quá muộn; dễ phát cảnh báo trùng hoặc sai khi giảng viên sửa điểm</name>
+    </element>
+    <element identifier="gol_01" xsi:type="Goal">
+      <name>GOL-01: Hợp nhất hồ sơ Student 360 (Single Source of Truth) từ 4 nguồn dữ liệu</name>
+    </element>
+    <element identifier="gol_02" xsi:type="Goal">
+      <name>GOL-02: Chủ động phát hiện nguy cơ học vụ tức thì với độ trễ cảnh báo &lt; 30 giây</name>
+    </element>
+    <element identifier="gol_03" xsi:type="Goal">
+      <name>GOL-03: Bảo đảm độ tin cậy cảnh báo (lọc trùng/thu hồi) &amp; an toàn dữ liệu theo vai trò</name>
+    </element>
+    <element identifier="out_01" xsi:type="Outcome">
+      <name>OUT-01: Hồ sơ 360 duy nhất theo student_id &amp; Dashboard toàn trường (SVC-01,03,05)</name>
+    </element>
+    <element identifier="out_02" xsi:type="Outcome">
+      <name>OUT-02: Giảm độ trễ phát hiện điểm kém / bỏ LMS từ cuối kỳ xuống &lt; 30 giây (SVC-02,04,05)</name>
+    </element>
+    <element identifier="out_03" xsi:type="Outcome">
+      <name>OUT-03: 100% lọc trùng Idempotency, thu hồi cảnh báo khi sửa điểm &amp; RBAC (FR-15)</name>
+    </element>
+    <element identifier="prn_01" xsi:type="Principle">
+      <name>PRN-01: Single Source of Truth theo student_id</name>
+    </element>
+    <element identifier="prn_02" xsi:type="Principle">
+      <name>PRN-02: Fit-for-Purpose Ingestion (Batch &amp; Stream)</name>
+    </element>
+    <element identifier="prn_03" xsi:type="Principle">
+      <name>PRN-03: Event-Driven &amp; In-Memory cho Luồng Nóng</name>
+    </element>
+    <element identifier="prn_04" xsi:type="Principle">
+      <name>PRN-04: Idempotency &amp; Event Versioning bắt buộc</name>
+    </element>
+    <element identifier="prn_05" xsi:type="Principle">
+      <name>PRN-05: Privacy &amp; Least Privilege by Design (RBAC)</name>
+    </element>
+    <element identifier="req_01" xsi:type="Requirement">
+      <name>REQ-01: Tích hợp đa nguồn (EXT-01..04) tạo Student 360 Profile &amp; Dashboard (FR-01..06, FR-13, FR-15)</name>
+    </element>
+    <element identifier="req_02" xsi:type="Requirement">
+      <name>REQ-02 (Biến thể B - Chính): Phát hiện điểm kém / bỏ LMS &amp; phát Academic Alert &lt; 30s (BR-01..04, FR-07..11)</name>
+    </element>
+    <element identifier="req_03" xsi:type="Requirement">
+      <name>REQ-03 (Biến thể B - Ngoại lệ): Chống trùng lặp (Idempotency) &amp; tự động thu hồi khi sửa điểm (FR-12)</name>
+    </element>
+    <element identifier="plt_0" xsi:type="Plateau">
+      <name>PLT-0 Baseline: 4 nguồn rời rạc (EXT-01..04), Excel cuối kỳ thủ công</name>
+    </element>
+    <element identifier="plt_1" xsi:type="Plateau">
+      <name>PLT-1 Transition 1 (Phase 1): Batch Data Hub (SVC-01, SVC-03, SVC-05 v1)</name>
+    </element>
+    <element identifier="plt_2" xsi:type="Plateau">
+      <name>PLT-2 Transition 2 (Phase 2): Real-time Fast Alerting (SVC-02, SVC-04 &lt; 30s)</name>
+    </element>
+    <element identifier="plt_3" xsi:type="Plateau">
+      <name>PLT-3 Target (Phase 3): Full Student 360 Hub (4 nguồn, đối soát &amp; tối ưu)</name>
+    </element>
+    <element identifier="gap_1" xsi:type="Gap">
+      <name>GAP-01: Thiếu nạp lô tự động &amp; chuẩn hóa student_id</name>
+    </element>
+    <element identifier="gap_2" xsi:type="Gap">
+      <name>GAP-02: Thiếu kho tổng hợp &amp; API Student 360 (DO-05)</name>
+    </element>
+    <element identifier="gap_3" xsi:type="Gap">
+      <name>GAP-03: Thiếu Stream Gateway &amp; lọc trùng Idempotency</name>
+    </element>
+    <element identifier="gap_4" xsi:type="Gap">
+      <name>GAP-04: Thiếu Engine luật &lt; 30s &amp; thu hồi sửa điểm</name>
+    </element>
+    <element identifier="gap_5" xsi:type="Gap">
+      <name>GAP-05: Thiếu Portal realtime, thông báo &amp; RBAC</name>
+    </element>
+    <element identifier="wp_1" xsi:type="WorkPackage">
+      <name>WP-01: Xây dựng SVC-01 Batch Ingestion &amp; chuẩn hóa student_id (EXT-01)</name>
+    </element>
+    <element identifier="wp_2" xsi:type="WorkPackage">
+      <name>WP-02: Xây dựng SVC-03 Student 360 Hub &amp; Portal v1 (RBAC FR-15)</name>
+    </element>
+    <element identifier="wp_3" xsi:type="WorkPackage">
+      <name>WP-03: Triển khai SVC-02 Stream Gateway (Kafka, CDC/Webhook, Redis)</name>
+    </element>
+    <element identifier="wp_4" xsi:type="WorkPackage">
+      <name>WP-04: Xây dựng SVC-04 Fast Alerting Engine (BR-01..04, &lt; 30s, REVOKED)</name>
+    </element>
+    <element identifier="wp_5" xsi:type="WorkPackage">
+      <name>WP-05: Hoàn thiện SVC-05 WebSocket Push, Pop-up &amp; gom nhóm cảnh báo</name>
+    </element>
+    <element identifier="wp_6" xsi:type="WorkPackage">
+      <name>WP-06: Tích hợp EXT-02 Career &amp; Alumni &amp; đối soát Batch-Stream</name>
+    </element>
+    <element identifier="wp_7" xsi:type="WorkPackage">
+      <name>WP-07: Kiểm thử tải 5.000 điểm, Audit bảo mật &amp; chuyển giao vận hành</name>
+    </element>
+    <element identifier="del_1" xsi:type="Deliverable">
+      <name>DEL-01: Schema DO-05, Pipeline Batch &amp; Portal tra cứu cơ bản (REQ-01)</name>
+    </element>
+    <element identifier="del_2" xsi:type="Deliverable">
+      <name>DEL-02: BPMN 1 &amp; 2, Mock UI (TV2) &amp; Mock API kiểm chứng ngoại lệ (TV3)</name>
+    </element>
+    <element identifier="del_3" xsi:type="Deliverable">
+      <name>DEL-03: Hồ sơ 360 đủ 4 nguồn, Báo cáo kiểm tải &amp; Danh mục Rủi ro (RSK-01..07)</name>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="rel_0101" source="stk_01" target="drv_01" xsi:type="Association" />
+    <relationship identifier="rel_0102" source="stk_02" target="drv_01" xsi:type="Association" />
+    <relationship identifier="rel_0103" source="stk_03" target="drv_02" xsi:type="Association" />
+    <relationship identifier="rel_0104" source="stk_04" target="drv_03" xsi:type="Association" />
+    <relationship identifier="rel_0105" source="stk_05" target="drv_03" xsi:type="Association" />
+    <relationship identifier="rel_0106" source="drv_01" target="asm_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0107" source="drv_02" target="asm_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0108" source="drv_02" target="asm_02" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0109" source="drv_03" target="asm_02" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0110" source="asm_01" target="gol_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0111" source="asm_02" target="gol_02" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0112" source="asm_02" target="gol_03" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0113" source="out_01" target="gol_01" xsi:type="Realization" />
+    <relationship identifier="rel_0114" source="out_02" target="gol_02" xsi:type="Realization" />
+    <relationship identifier="rel_0115" source="out_03" target="gol_03" xsi:type="Realization" />
+    <relationship identifier="rel_0116" source="req_01" target="out_01" xsi:type="Realization" />
+    <relationship identifier="rel_0117" source="req_02" target="out_02" xsi:type="Realization" />
+    <relationship identifier="rel_0118" source="req_03" target="out_03" xsi:type="Realization" />
+    <relationship identifier="rel_0119" source="prn_01" target="req_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0120" source="prn_02" target="req_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0121" source="prn_03" target="req_02" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0122" source="prn_04" target="req_03" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0123" source="prn_05" target="req_01" xsi:type="Influence" modifier="+" />
+    <relationship identifier="rel_0124" source="plt_0" target="plt_1" xsi:type="Triggering" />
+    <relationship identifier="rel_0125" source="plt_1" target="plt_2" xsi:type="Triggering" />
+    <relationship identifier="rel_0126" source="plt_2" target="plt_3" xsi:type="Triggering" />
+    <relationship identifier="rel_0127" source="gap_1" target="plt_0" xsi:type="Association" />
+    <relationship identifier="rel_0128" source="gap_2" target="plt_1" xsi:type="Association" />
+    <relationship identifier="rel_0129" source="gap_3" target="plt_2" xsi:type="Association" />
+    <relationship identifier="rel_0130" source="gap_4" target="plt_2" xsi:type="Association" />
+    <relationship identifier="rel_0131" source="gap_5" target="plt_3" xsi:type="Association" />
+    <relationship identifier="rel_0132" source="wp_1" target="del_1" xsi:type="Realization" />
+    <relationship identifier="rel_0133" source="wp_2" target="del_1" xsi:type="Realization" />
+    <relationship identifier="rel_0134" source="wp_3" target="del_2" xsi:type="Realization" />
+    <relationship identifier="rel_0135" source="wp_4" target="del_2" xsi:type="Realization" />
+    <relationship identifier="rel_0136" source="wp_5" target="del_2" xsi:type="Realization" />
+    <relationship identifier="rel_0137" source="wp_6" target="del_3" xsi:type="Realization" />
+    <relationship identifier="rel_0138" source="wp_7" target="del_3" xsi:type="Realization" />
+    <relationship identifier="rel_0139" source="del_1" target="plt_1" xsi:type="Realization" />
+    <relationship identifier="rel_0140" source="del_2" target="plt_2" xsi:type="Realization" />
+    <relationship identifier="rel_0141" source="del_3" target="plt_3" xsi:type="Realization" />
+    <relationship identifier="rel_0142" source="wp_1" target="svc_1" xsi:type="Realization" />
+    <relationship identifier="rel_0143" source="wp_2" target="svc_3" xsi:type="Realization" />
+    <relationship identifier="rel_0144" source="wp_3" target="svc_2" xsi:type="Realization" />
+    <relationship identifier="rel_0145" source="wp_4" target="svc_4" xsi:type="Realization" />
+    <relationship identifier="rel_0146" source="wp_5" target="svc_5" xsi:type="Realization" />
+    <relationship identifier="rel_0147" source="wp_6" target="svc_1" xsi:type="Realization" />
+    <relationship identifier="rel_0148" source="svc_1" target="req_01" xsi:type="Realization" />
+    <relationship identifier="rel_0149" source="svc_3" target="req_01" xsi:type="Realization" />
+    <relationship identifier="rel_0150" source="svc_4" target="req_02" xsi:type="Realization" />
+    <relationship identifier="rel_0151" source="svc_2" target="req_03" xsi:type="Realization" />
+    <relationship identifier="rel_0152" source="svc_5" target="req_02" xsi:type="Realization" />
+    <relationship identifier="rel_0153" source="bs_rep" target="ba_bgh" xsi:type="Serving" />
+    <relationship identifier="rel_0154" source="bs_alt" target="ba_cv" xsi:type="Serving" />
+    <relationship identifier="rel_0155" source="bs_360" target="ba_cv" xsi:type="Serving" />
+    <relationship identifier="rel_0156" source="bs_360" target="ba_sv" xsi:type="Serving" />
+    <relationship identifier="rel_0157" source="ba_gv" target="bp_mon" xsi:type="Triggering">
+      <name>nhập điểm / giao bài</name>
+    </relationship>
+    <relationship identifier="rel_0158" source="bp_sync" target="bs_rep" xsi:type="Realization" />
+    <relationship identifier="rel_0159" source="bp_mon" target="bs_alt" xsi:type="Realization" />
+    <relationship identifier="rel_0160" source="bp_adv" target="bs_360" xsi:type="Realization" />
+    <relationship identifier="rel_0161" source="svc_1" target="bp_sync" xsi:type="Serving" />
+    <relationship identifier="rel_0162" source="svc_3" target="bp_mon" xsi:type="Serving" />
+    <relationship identifier="rel_0163" source="svc_4" target="bp_mon" xsi:type="Serving" />
+    <relationship identifier="rel_0164" source="svc_5" target="bp_mon" xsi:type="Serving" />
+    <relationship identifier="rel_0165" source="svc_5" target="bp_adv" xsi:type="Serving" />
+    <relationship identifier="rel_0166" source="ext_1" target="svc_1" xsi:type="Flow">
+      <name>Batch</name>
+    </relationship>
+    <relationship identifier="rel_0167" source="ext_2" target="svc_1" xsi:type="Flow">
+      <name>Batch</name>
+    </relationship>
+    <relationship identifier="rel_0168" source="ext_3" target="svc_2" xsi:type="Flow">
+      <name>Webhook</name>
+    </relationship>
+    <relationship identifier="rel_0169" source="ext_4" target="svc_2" xsi:type="Flow">
+      <name>CDC</name>
+    </relationship>
+    <relationship identifier="rel_0170" source="svc_1" target="svc_3" xsi:type="Flow">
+      <name>1</name>
+    </relationship>
+    <relationship identifier="rel_0171" source="svc_2" target="svc_3" xsi:type="Flow">
+      <name>2</name>
+    </relationship>
+    <relationship identifier="rel_0172" source="svc_3" target="svc_4" xsi:type="Flow">
+      <name>3</name>
+    </relationship>
+    <relationship identifier="rel_0173" source="svc_4" target="svc_5" xsi:type="Flow">
+      <name>4</name>
+    </relationship>
+    <relationship identifier="rel_0174" source="svc_2" target="svc_4" xsi:type="Flow">
+      <name>5</name>
+    </relationship>
+    <relationship identifier="rel_0175" source="svc_3" target="svc_5" xsi:type="Flow">
+      <name>6</name>
+    </relationship>
+    <relationship identifier="rel_0176" source="svc_1" target="do_1" xsi:type="Access" accessType="Write" />
+    <relationship identifier="rel_0177" source="svc_1" target="do_4" xsi:type="Access" accessType="Write" />
+    <relationship identifier="rel_0178" source="svc_2" target="do_2" xsi:type="Access" accessType="Write" />
+    <relationship identifier="rel_0179" source="svc_2" target="do_3" xsi:type="Access" accessType="Write" />
+    <relationship identifier="rel_0180" source="svc_3" target="do_5" xsi:type="Access" accessType="ReadWrite" />
+    <relationship identifier="rel_0181" source="svc_4" target="do_6" xsi:type="Access" accessType="Write" />
+    <relationship identifier="rel_0182" source="svc_5" target="do_5" xsi:type="Access" accessType="Read" />
+    <relationship identifier="rel_0183" source="svc_5" target="do_6" xsi:type="Access" accessType="Read" />
+  </relationships>
+  <views>
+    <diagrams>
+      <view identifier="view_motivation" xsi:type="Diagram">
+        <name>01 - Motivation Layer (TV1)</name>
+        <node identifier="grp_0184" x="20" y="20" w="1520" h="885" xsi:type="Container">
+          <label>MOTIVATION LAYER — TOGAF Architecture Vision &amp; Stakeholders (TV1)</label>
+          <style>
+            <fillColor r="250" g="248" b="255" a="100" />
+            <lineColor r="124" g="58" b="237" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_0185" elementRef="stk_01" xsi:type="Element" x="60" y="65" w="260" h="56">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0186" elementRef="stk_02" xsi:type="Element" x="355" y="65" w="260" h="56">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0187" elementRef="stk_03" xsi:type="Element" x="650" y="65" w="260" h="56">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0188" elementRef="stk_04" xsi:type="Element" x="945" y="65" w="260" h="56">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0189" elementRef="stk_05" xsi:type="Element" x="1240" y="65" w="260" h="56">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0190" elementRef="drv_01" xsi:type="Element" x="80" y="160" w="420" h="62">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0191" elementRef="drv_02" xsi:type="Element" x="570" y="160" w="420" h="62">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0192" elementRef="drv_03" xsi:type="Element" x="1060" y="160" w="420" h="62">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0193" elementRef="asm_01" xsi:type="Element" x="180" y="262" w="540" h="62">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="185" g="28" b="28" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0194" elementRef="asm_02" xsi:type="Element" x="840" y="262" w="540" h="62">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="185" g="28" b="28" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0195" elementRef="gol_01" xsi:type="Element" x="80" y="366" w="420" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0196" elementRef="gol_02" xsi:type="Element" x="570" y="366" w="420" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0197" elementRef="gol_03" xsi:type="Element" x="1060" y="366" w="420" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0198" elementRef="out_01" xsi:type="Element" x="80" y="470" w="420" h="64">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0199" elementRef="out_02" xsi:type="Element" x="570" y="470" w="420" h="64">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0200" elementRef="out_03" xsi:type="Element" x="1060" y="470" w="420" h="64">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0201" elementRef="req_01" xsi:type="Element" x="80" y="576" w="420" h="74">
+            <style>
+              <fillColor r="224" g="242" b="254" a="100" />
+              <lineColor r="3" g="105" b="161" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0202" elementRef="req_02" xsi:type="Element" x="570" y="576" w="420" h="74">
+            <style>
+              <fillColor r="224" g="242" b="254" a="100" />
+              <lineColor r="3" g="105" b="161" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0203" elementRef="req_03" xsi:type="Element" x="1060" y="576" w="420" h="74">
+            <style>
+              <fillColor r="224" g="242" b="254" a="100" />
+              <lineColor r="3" g="105" b="161" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0204" elementRef="prn_01" xsi:type="Element" x="60" y="730" w="260" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0205" elementRef="prn_02" xsi:type="Element" x="355" y="730" w="260" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0206" elementRef="prn_05" xsi:type="Element" x="650" y="730" w="260" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0207" elementRef="prn_03" xsi:type="Element" x="945" y="730" w="260" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0208" elementRef="prn_04" xsi:type="Element" x="1240" y="730" w="260" h="64">
+            <style>
+              <fillColor r="204" g="204" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="note_0209" xsi:type="Label" x="60" y="830" w="1440" h="52">
+            <label>Ghi chú TOGAF (TV1): Các giả định ASP-01..06 bảo toàn SLA cảnh báo &lt; 30 giây của Biến thể B. REQ-01..03 được truy vết xuống SVC-01..05 (Business/Application TV2) và Technology (TV3).</label>
+            <style>
+              <fillColor r="254" g="252" b="232" a="100" />
+              <lineColor r="202" g="138" b="4" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <connection identifier="conn_0210" relationshipRef="rel_0101" xsi:type="Relationship" source="dobj_0185" target="dobj_0190">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="190" y="140" />
+          <bendpoint x="260" y="140" />
+        </connection>
+        <connection identifier="conn_0211" relationshipRef="rel_0102" xsi:type="Relationship" source="dobj_0186" target="dobj_0190">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="485" y="140" />
+          <bendpoint x="380" y="140" />
+        </connection>
+        <connection identifier="conn_0212" relationshipRef="rel_0103" xsi:type="Relationship" source="dobj_0187" target="dobj_0191">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0213" relationshipRef="rel_0104" xsi:type="Relationship" source="dobj_0188" target="dobj_0192">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1075" y="140" />
+          <bendpoint x="1200" y="140" />
+        </connection>
+        <connection identifier="conn_0214" relationshipRef="rel_0105" xsi:type="Relationship" source="dobj_0189" target="dobj_0192">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1370" y="140" />
+          <bendpoint x="1330" y="140" />
+        </connection>
+        <connection identifier="conn_0215" relationshipRef="rel_0106" xsi:type="Relationship" source="dobj_0190" target="dobj_0193">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0216" relationshipRef="rel_0107" xsi:type="Relationship" source="dobj_0191" target="dobj_0193">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0217" relationshipRef="rel_0108" xsi:type="Relationship" source="dobj_0191" target="dobj_0194">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0218" relationshipRef="rel_0109" xsi:type="Relationship" source="dobj_0192" target="dobj_0194">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0219" relationshipRef="rel_0110" xsi:type="Relationship" source="dobj_0193" target="dobj_0195">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0220" relationshipRef="rel_0111" xsi:type="Relationship" source="dobj_0194" target="dobj_0196">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0221" relationshipRef="rel_0112" xsi:type="Relationship" source="dobj_0194" target="dobj_0197">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0222" relationshipRef="rel_0113" xsi:type="Relationship" source="dobj_0198" target="dobj_0195">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0223" relationshipRef="rel_0114" xsi:type="Relationship" source="dobj_0199" target="dobj_0196">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0224" relationshipRef="rel_0115" xsi:type="Relationship" source="dobj_0200" target="dobj_0197">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0225" relationshipRef="rel_0116" xsi:type="Relationship" source="dobj_0201" target="dobj_0198">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0226" relationshipRef="rel_0117" xsi:type="Relationship" source="dobj_0202" target="dobj_0199">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0227" relationshipRef="rel_0118" xsi:type="Relationship" source="dobj_0203" target="dobj_0200">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0228" relationshipRef="rel_0119" xsi:type="Relationship" source="dobj_0204" target="dobj_0201">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="190" y="690" />
+          <bendpoint x="240" y="690" />
+        </connection>
+        <connection identifier="conn_0229" relationshipRef="rel_0120" xsi:type="Relationship" source="dobj_0205" target="dobj_0201">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="485" y="690" />
+          <bendpoint x="350" y="690" />
+        </connection>
+        <connection identifier="conn_0230" relationshipRef="rel_0123" xsi:type="Relationship" source="dobj_0206" target="dobj_0201">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="780" y="690" />
+          <bendpoint x="450" y="690" />
+        </connection>
+        <connection identifier="conn_0231" relationshipRef="rel_0121" xsi:type="Relationship" source="dobj_0207" target="dobj_0202">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1075" y="690" />
+          <bendpoint x="780" y="690" />
+        </connection>
+        <connection identifier="conn_0232" relationshipRef="rel_0122" xsi:type="Relationship" source="dobj_0208" target="dobj_0203">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1370" y="690" />
+          <bendpoint x="1270" y="690" />
+        </connection>
+      </view>
+      <view identifier="view_migration" xsi:type="Diagram">
+        <name>02 - Implementation &amp; Migration Layer (TV1)</name>
+        <node identifier="grp_0233" x="20" y="20" w="1550" h="860" xsi:type="Container">
+          <label>IMPLEMENTATION &amp; MIGRATION LAYER — Gap Analysis &amp; Lộ trình Chuyển đổi 3 Phase (TV1)</label>
+          <style>
+            <fillColor r="248" g="250" b="252" a="100" />
+            <lineColor r="15" g="118" b="110" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_0234" elementRef="plt_0" xsi:type="Element" x="55" y="70" w="330" h="88">
+            <style>
+              <fillColor r="243" g="244" b="246" a="100" />
+              <lineColor r="75" g="85" b="99" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0235" elementRef="plt_1" xsi:type="Element" x="435" y="70" w="345" h="88">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0236" elementRef="plt_2" xsi:type="Element" x="830" y="70" w="355" h="88">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0237" elementRef="plt_3" xsi:type="Element" x="1235" y="70" w="305" h="88">
+            <style>
+              <fillColor r="209" g="250" b="229" a="100" />
+              <lineColor r="4" g="120" b="87" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0241" elementRef="gap_1" xsi:type="Element" x="55" y="205" w="260" h="66">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="220" g="38" b="38" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0242" elementRef="gap_2" xsi:type="Element" x="350" y="205" w="255" h="66">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="220" g="38" b="38" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0243" elementRef="gap_3" xsi:type="Element" x="640" y="205" w="255" h="66">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="220" g="38" b="38" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0244" elementRef="gap_4" xsi:type="Element" x="930" y="205" w="255" h="66">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="220" g="38" b="38" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0245" elementRef="gap_5" xsi:type="Element" x="1220" y="205" w="260" h="66">
+            <style>
+              <fillColor r="254" g="226" b="226" a="100" />
+              <lineColor r="220" g="38" b="38" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="grp_0251" x="55" y="310" w="455" h="455" xsi:type="Container">
+            <label>PHASE 1: Nền tảng Batch &amp; Student 360 (REQ-01)</label>
+            <style>
+              <fillColor r="255" g="247" b="237" a="100" />
+              <lineColor r="234" g="88" b="12" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_0252" elementRef="wp_1" xsi:type="Element" x="100" y="360" w="365" h="72">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0253" elementRef="wp_2" xsi:type="Element" x="100" y="465" w="365" h="72">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0254" elementRef="del_1" xsi:type="Element" x="100" y="640" w="365" h="82">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="grp_0255" x="545" y="310" w="500" h="455" xsi:type="Container">
+            <label>PHASE 2: Real-time &amp; Cảnh báo nhanh — Biến thể B (REQ-02, REQ-03)</label>
+            <style>
+              <fillColor r="255" g="247" b="237" a="100" />
+              <lineColor r="234" g="88" b="12" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_0256" elementRef="wp_3" xsi:type="Element" x="590" y="355" w="410" h="68">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0257" elementRef="wp_4" xsi:type="Element" x="590" y="448" w="410" h="68">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0258" elementRef="wp_5" xsi:type="Element" x="590" y="542" w="410" h="68">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0259" elementRef="del_2" xsi:type="Element" x="590" y="645" w="410" h="80">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="grp_0260" x="1080" y="310" w="460" h="455" xsi:type="Container">
+            <label>PHASE 3: Tích hợp Việc làm &amp; Tối ưu vận hành</label>
+            <style>
+              <fillColor r="255" g="247" b="237" a="100" />
+              <lineColor r="234" g="88" b="12" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_0261" elementRef="wp_6" xsi:type="Element" x="1125" y="360" w="370" h="72">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0262" elementRef="wp_7" xsi:type="Element" x="1125" y="465" w="370" h="72">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+            <node identifier="dobj_0263" elementRef="del_3" xsi:type="Element" x="1125" y="640" w="370" h="82">
+              <style>
+                <fillColor r="255" g="224" b="224" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="note_0274" xsi:type="Label" x="55" y="795" w="1485" h="52">
+            <label>Đồng bộ ADR-01 (TV2) &amp; ADR-02 (TV3): Phase 1 triển khai nhánh Batch (SVC-01, SVC-03); Phase 2 triển khai nhánh Stream &amp; In-memory Rule Engine (SVC-02, SVC-04); Phase 3 hoàn thiện EXT-02 &amp; kiểm thử tải.</label>
+            <style>
+              <fillColor r="254" g="252" b="232" a="100" />
+              <lineColor r="202" g="138" b="4" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <connection identifier="conn_0238" relationshipRef="rel_0124" xsi:type="Relationship" source="dobj_0234" target="dobj_0235">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0239" relationshipRef="rel_0125" xsi:type="Relationship" source="dobj_0235" target="dobj_0236">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0240" relationshipRef="rel_0126" xsi:type="Relationship" source="dobj_0236" target="dobj_0237">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0246" relationshipRef="rel_0127" xsi:type="Relationship" source="dobj_0241" target="dobj_0234">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0247" relationshipRef="rel_0128" xsi:type="Relationship" source="dobj_0242" target="dobj_0235">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0248" relationshipRef="rel_0129" xsi:type="Relationship" source="dobj_0243" target="dobj_0236">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="767" y="182" />
+          <bendpoint x="919" y="182" />
+        </connection>
+        <connection identifier="conn_0249" relationshipRef="rel_0130" xsi:type="Relationship" source="dobj_0244" target="dobj_0236">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0250" relationshipRef="rel_0131" xsi:type="Relationship" source="dobj_0245" target="dobj_0237">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0264" relationshipRef="rel_0132" xsi:type="Relationship" source="dobj_0252" target="dobj_0254">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="75" y="396" />
+          <bendpoint x="75" y="681" />
+        </connection>
+        <connection identifier="conn_0265" relationshipRef="rel_0133" xsi:type="Relationship" source="dobj_0253" target="dobj_0254">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0271" relationshipRef="rel_0139" xsi:type="Relationship" source="dobj_0254" target="dobj_0235">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="504" y="681" />
+          <bendpoint x="504" y="290" />
+          <bendpoint x="621" y="290" />
+          <bendpoint x="621" y="165" />
+        </connection>
+        <connection identifier="conn_0266" relationshipRef="rel_0134" xsi:type="Relationship" source="dobj_0256" target="dobj_0259">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="565" y="389" />
+          <bendpoint x="565" y="685" />
+        </connection>
+        <connection identifier="conn_0267" relationshipRef="rel_0135" xsi:type="Relationship" source="dobj_0257" target="dobj_0259">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="575" y="482" />
+          <bendpoint x="575" y="675" />
+        </connection>
+        <connection identifier="conn_0268" relationshipRef="rel_0136" xsi:type="Relationship" source="dobj_0258" target="dobj_0259">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0272" relationshipRef="rel_0140" xsi:type="Relationship" source="dobj_0259" target="dobj_0236">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1029" y="685" />
+          <bendpoint x="1029" y="290" />
+          <bendpoint x="912" y="290" />
+          <bendpoint x="912" y="165" />
+        </connection>
+        <connection identifier="conn_0269" relationshipRef="rel_0137" xsi:type="Relationship" source="dobj_0261" target="dobj_0263">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1100" y="396" />
+          <bendpoint x="1100" y="681" />
+        </connection>
+        <connection identifier="conn_0270" relationshipRef="rel_0138" xsi:type="Relationship" source="dobj_0262" target="dobj_0263">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0273" relationshipRef="rel_0141" xsi:type="Relationship" source="dobj_0263" target="dobj_0237">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1519" y="681" />
+          <bendpoint x="1519" y="175" />
+          <bendpoint x="1459" y="175" />
+        </connection>
+      </view>
+      <view identifier="view_bus_app" xsi:type="Diagram">
+        <name>03 - Business &amp; Application Layer (Đồng bộ TV2)</name>
+        <node identifier="grp_0275" x="20" y="20" w="1540" h="360" xsi:type="Container">
+          <label>BUSINESS LAYER</label>
+          <style>
+            <fillColor r="255" g="255" b="230" a="100" />
+            <lineColor r="168" g="160" b="0" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_0276" elementRef="ba_bgh" xsi:type="Element" x="60" y="65" w="220" h="52">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0277" elementRef="ba_gv" xsi:type="Element" x="380" y="65" w="220" h="52">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0278" elementRef="ba_cv" xsi:type="Element" x="860" y="65" w="240" h="52">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0279" elementRef="ba_sv" xsi:type="Element" x="1270" y="65" w="220" h="52">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0280" elementRef="bs_rep" xsi:type="Element" x="60" y="158" w="260" h="56">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0281" elementRef="bs_alt" xsi:type="Element" x="770" y="158" w="260" h="56">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0282" elementRef="bs_360" xsi:type="Element" x="1230" y="158" w="280" h="56">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0283" elementRef="bp_sync" xsi:type="Element" x="60" y="272" w="300" h="70">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0284" elementRef="bp_mon" xsi:type="Element" x="700" y="272" w="360" h="70">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0285" elementRef="bp_adv" xsi:type="Element" x="1210" y="272" w="300" h="70">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <node identifier="grp_0286" x="20" y="410" w="1540" h="520" xsi:type="Container">
+          <label>APPLICATION LAYER — 5 Core Services (SVC-01..05) &amp; 6 Data Objects (DO-01..06)</label>
+          <style>
+            <fillColor r="234" g="255" b="255" a="100" />
+            <lineColor r="0" g="140" b="140" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_0287" elementRef="svc_1" xsi:type="Element" x="50" y="510" w="270" h="74">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0288" elementRef="svc_2" xsi:type="Element" x="355" y="510" w="270" h="74">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0289" elementRef="svc_3" xsi:type="Element" x="660" y="510" w="270" h="74">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0290" elementRef="svc_4" xsi:type="Element" x="965" y="510" w="270" h="74">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0291" elementRef="svc_5" xsi:type="Element" x="1270" y="510" w="270" h="74">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0292" elementRef="do_1" xsi:type="Element" x="95" y="635" w="180" h="46">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0293" elementRef="do_4" xsi:type="Element" x="95" y="700" w="180" h="46">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0294" elementRef="do_2" xsi:type="Element" x="400" y="635" w="180" h="46">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0295" elementRef="do_3" xsi:type="Element" x="400" y="700" w="180" h="46">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0296" elementRef="do_5" xsi:type="Element" x="700" y="645" w="190" h="54">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0297" elementRef="do_6" xsi:type="Element" x="1005" y="645" w="190" h="54">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0298" elementRef="ext_1" xsi:type="Element" x="50" y="825" w="185" h="66">
+            <style>
+              <fillColor r="229" g="231" b="235" a="100" />
+              <lineColor r="107" g="114" b="128" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0299" elementRef="ext_2" xsi:type="Element" x="255" y="825" w="185" h="66">
+            <style>
+              <fillColor r="229" g="231" b="235" a="100" />
+              <lineColor r="107" g="114" b="128" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0300" elementRef="ext_3" xsi:type="Element" x="475" y="825" w="185" h="66">
+            <style>
+              <fillColor r="229" g="231" b="235" a="100" />
+              <lineColor r="107" g="114" b="128" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_0301" elementRef="ext_4" xsi:type="Element" x="680" y="825" w="185" h="66">
+            <style>
+              <fillColor r="229" g="231" b="235" a="100" />
+              <lineColor r="107" g="114" b="128" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="note_0302" xsi:type="Label" x="905" y="802" w="635" h="96">
+            <label>Chú giải luồng dữ liệu (1-6) đồng bộ TV2:
+1. SVC-01 -&gt; SVC-03 (Batch upsert)  |  2. SVC-02 -&gt; SVC-03 (Cập nhật 360)  |  3. SVC-03 -&gt; SVC-04 (Chỉ số)
+4. SVC-04 -&gt; SVC-05 (Alert)         |  5. SVC-02 -&gt; SVC-04 (Event luồng)  |  6. SVC-03 -&gt; SVC-05 (Hồ sơ 360)</label>
+            <style>
+              <fillColor r="254" g="252" b="232" a="100" />
+              <lineColor r="202" g="138" b="4" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <connection identifier="conn_0307" relationshipRef="rel_0157" xsi:type="Relationship" source="dobj_0277" target="dobj_0284">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="490" y="307" />
+        </connection>
+        <connection identifier="conn_0303" relationshipRef="rel_0153" xsi:type="Relationship" source="dobj_0280" target="dobj_0276">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0304" relationshipRef="rel_0154" xsi:type="Relationship" source="dobj_0281" target="dobj_0278">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0305" relationshipRef="rel_0155" xsi:type="Relationship" source="dobj_0282" target="dobj_0278">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1280" y="130" />
+          <bendpoint x="1050" y="130" />
+        </connection>
+        <connection identifier="conn_0306" relationshipRef="rel_0156" xsi:type="Relationship" source="dobj_0282" target="dobj_0279">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0308" relationshipRef="rel_0158" xsi:type="Relationship" source="dobj_0283" target="dobj_0280">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0309" relationshipRef="rel_0159" xsi:type="Relationship" source="dobj_0284" target="dobj_0281">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0310" relationshipRef="rel_0160" xsi:type="Relationship" source="dobj_0285" target="dobj_0282">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0311" relationshipRef="rel_0161" xsi:type="Relationship" source="dobj_0287" target="dobj_0283">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0320" relationshipRef="rel_0170" xsi:type="Relationship" source="dobj_0287" target="dobj_0289">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="185" y="480" />
+          <bendpoint x="760" y="480" />
+        </connection>
+        <connection identifier="conn_0326" relationshipRef="rel_0176" xsi:type="Relationship" source="dobj_0287" target="dobj_0292">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0327" relationshipRef="rel_0177" xsi:type="Relationship" source="dobj_0287" target="dobj_0293">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="78" y="595" />
+          <bendpoint x="78" y="723" />
+        </connection>
+        <connection identifier="conn_0321" relationshipRef="rel_0171" xsi:type="Relationship" source="dobj_0288" target="dobj_0289">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0324" relationshipRef="rel_0174" xsi:type="Relationship" source="dobj_0288" target="dobj_0290">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="490" y="455" />
+          <bendpoint x="1080" y="455" />
+        </connection>
+        <connection identifier="conn_0328" relationshipRef="rel_0178" xsi:type="Relationship" source="dobj_0288" target="dobj_0294">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0329" relationshipRef="rel_0179" xsi:type="Relationship" source="dobj_0288" target="dobj_0295">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="382" y="595" />
+          <bendpoint x="382" y="723" />
+        </connection>
+        <connection identifier="conn_0312" relationshipRef="rel_0162" xsi:type="Relationship" source="dobj_0289" target="dobj_0284">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0322" relationshipRef="rel_0172" xsi:type="Relationship" source="dobj_0289" target="dobj_0290">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0325" relationshipRef="rel_0175" xsi:type="Relationship" source="dobj_0289" target="dobj_0291">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="820" y="435" />
+          <bendpoint x="1380" y="435" />
+        </connection>
+        <connection identifier="conn_0330" relationshipRef="rel_0180" xsi:type="Relationship" source="dobj_0289" target="dobj_0296">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0313" relationshipRef="rel_0163" xsi:type="Relationship" source="dobj_0290" target="dobj_0284">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0323" relationshipRef="rel_0173" xsi:type="Relationship" source="dobj_0290" target="dobj_0291">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0331" relationshipRef="rel_0181" xsi:type="Relationship" source="dobj_0290" target="dobj_0297">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0314" relationshipRef="rel_0164" xsi:type="Relationship" source="dobj_0291" target="dobj_0284">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1310" y="405" />
+          <bendpoint x="990" y="405" />
+        </connection>
+        <connection identifier="conn_0315" relationshipRef="rel_0165" xsi:type="Relationship" source="dobj_0291" target="dobj_0285">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_0332" relationshipRef="rel_0182" xsi:type="Relationship" source="dobj_0291" target="dobj_0296">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1350" y="770" />
+          <bendpoint x="795" y="770" />
+        </connection>
+        <connection identifier="conn_0333" relationshipRef="rel_0183" xsi:type="Relationship" source="dobj_0291" target="dobj_0297">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1310" y="745" />
+          <bendpoint x="1100" y="745" />
+        </connection>
+        <connection identifier="conn_0316" relationshipRef="rel_0166" xsi:type="Relationship" source="dobj_0298" target="dobj_0287">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="60" y="795" />
+          <bendpoint x="60" y="608" />
+          <bendpoint x="140" y="608" />
+        </connection>
+        <connection identifier="conn_0317" relationshipRef="rel_0167" xsi:type="Relationship" source="dobj_0299" target="dobj_0287">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="312" y="795" />
+          <bendpoint x="312" y="608" />
+          <bendpoint x="240" y="608" />
+        </connection>
+        <connection identifier="conn_0318" relationshipRef="rel_0168" xsi:type="Relationship" source="dobj_0300" target="dobj_0288">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="362" y="795" />
+          <bendpoint x="362" y="608" />
+          <bendpoint x="440" y="608" />
+        </connection>
+        <connection identifier="conn_0319" relationshipRef="rel_0169" xsi:type="Relationship" source="dobj_0301" target="dobj_0288">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="618" y="795" />
+          <bendpoint x="618" y="608" />
+          <bendpoint x="545" y="608" />
+        </connection>
+      </view>
+    </diagrams>
+  </views>
+</model>
