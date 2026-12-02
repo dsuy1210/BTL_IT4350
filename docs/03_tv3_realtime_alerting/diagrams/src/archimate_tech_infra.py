@@ -120,7 +120,7 @@ st = tnode(660, Y, "Stream Node ×2 (JVM)", "Kafka Streams", "alerting-engine.ja
 po = tnode(970, Y, "Portal Node ×2", "Node.js REST + WebSocket", "portal-api, web-spa",
            "Web SPA: Dashboard cố vấn", "SMTP client: email sinh viên")
 s3 = tnode(1280, Y, "Student 360 Node ×2", "Spring Boot REST API", "student360-service.jar",
-           "Hợp nhất 4 nguồn theo student_id", "Redis client: cache hồ sơ nóng")
+           "Hợp nhất 4 nguồn theo student_id", "Ghi chỉ số hiện tại vào Redis")
 ba = tnode(1590, Y, "Batch Node", "Airflow + Python ETL", "batch-etl-dags",
            "Staging & Raw Store (MinIO / PostgreSQL)", "Nạp lô từ Admission, Career")
 
@@ -146,7 +146,7 @@ flow([(1240, 500), (1280, 500)], "REST", (1260, 490))
 node(40, 620, 270, 170, "Cache Node: Redis")
 sysw(55, 654, 240, 34, "Redis 7 (Primary + Replica + Sentinel)")
 tsvc(55, 696, 240, 28, "Idempotency & Cache Service")
-s.text(175, 750, "SETNX idem:{event_id}, TTL 7 ngày · cache hồ sơ · pub/sub WebSocket", size=10, fill="#374151", max_chars=44)
+s.text(175, 750, "SETNX idem:{event_id}, TTL 7 ngày · chỉ số hiện tại (CPA, ngày không hoạt động LMS) · pub/sub WebSocket", size=10, fill="#374151", max_chars=44)
 
 node(350, 620, 980, 170, "Message Broker Cluster: Apache Kafka (3 broker, KRaft, RF = 3, min.insync.replicas = 2, acks = all)")
 for i in range(3):
@@ -169,7 +169,9 @@ flow([(1310, 620), (1310, 546)], "consume", (1300, 604), anchor="end")
 # Redis dung chung (mau cam)
 flow([(230, 620), (230, 574), (1020, 574), (1020, 546)], color=ORG)
 flow([(1020, 574), (1380, 574), (1380, 546)], color=ORG)
-s.text(1395, 566, "Redis dùng chung: cache hồ sơ (SVC-03), pub/sub WebSocket (SVC-05)", size=10.5, weight="600", fill=ORG, anchor="start")
+flow([(700, 574), (700, 546)], color=ORG)
+s.text(690, 566, "đọc chỉ số", size=10.5, weight="600", fill=ORG, anchor="end")
+s.text(1395, 566, "Redis dùng chung: chỉ số hiện tại (SVC-03 ghi, SVC-04 đọc), pub/sub (SVC-05)", size=10.5, weight="600", fill=ORG, anchor="start")
 
 # ---------------- Row D: PostgreSQL + Monitoring
 node(350, 830, 1200, 170, "Database Node: PostgreSQL (Primary + Streaming Replica)")

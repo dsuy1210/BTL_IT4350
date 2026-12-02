@@ -39,11 +39,11 @@ Sơ đồ có hai tầng và dùng các phần tử ArchiMate sau:
 |:---:|:---|:---|:---|:---|
 | `SVC-01 Batch Ingestion Service` | Batch Node | Apache Airflow + Python; Staging & Raw Store (MinIO / PostgreSQL) | `batch-etl-dags` | Lô từ `EXT-01`, `EXT-02`; đẩy vào `SVC-03` bằng REST upsert |
 | `SVC-02 Stream Ingestion Gateway` | API Gateway Node (DMZ), Connect Node, Cache Node | Kong / NGINX, Schema Registry, Kafka Connect + Debezium, Redis | `stream-ingestion-gw.jar`, cấu hình `cdc-connector` | Webhook từ `EXT-03`, CDC từ `EXT-04`; lọc trùng bằng Redis; publish lên Kafka |
-| `SVC-03 Student 360 Profile Service` | Student 360 App Node ×2 | Spring Boot; PostgreSQL JSONB; Redis (cache hồ sơ nóng) | `student360-service.jar` | Consume Kafka để cập nhật hồ sơ; nhận upsert từ `SVC-01` |
-| `SVC-04 Fast Alerting Engine` | Stream Processing Node ×2 | Kafka Streams (hoặc Flink) với state store trong bộ nhớ | `alerting-engine.jar` | Đánh giá `BR-01..BR-04` trên luồng; ghi Alert lên Kafka và (bất đồng bộ) lên CSDL |
+| `SVC-03 Student 360 Profile Service` | Student 360 App Node ×2 | Spring Boot; PostgreSQL JSONB; Redis (cache hồ sơ nóng) | `student360-service.jar` | Consume Kafka để cập nhật hồ sơ; ghi chỉ số hiện tại vào Redis; nhận upsert từ `SVC-01` |
+| `SVC-04 Fast Alerting Engine` | Stream Processing Node ×2 | Kafka Streams (hoặc Flink) với state store trong bộ nhớ; Redis (đọc chỉ số) | `alerting-engine.jar` | Đánh giá `BR-01..BR-04` trên luồng, đọc chỉ số hiện tại từ Redis; ghi Alert lên Kafka và (bất đồng bộ) lên CSDL |
 | `SVC-05 Academic Portal & Notification Service` | Portal Node ×2 | Node.js REST + WebSocket; Web SPA; SMTP client | `portal-api`, `web-spa` | Consume `alert.academic.v1` và đẩy WebSocket; gửi email sinh viên |
 
-`SVC-02` chỉ là **một** phần tử trên sơ đồ, được hiện thực hóa bởi hai Artifact (`stream-ingestion-gw.jar` ở API Gateway Node và cấu hình `cdc-connector` ở Connect Node) nên nhận hai mũi tên Realization. Redis được dùng chung bởi `SVC-02` (idempotency), `SVC-03` (cache hồ sơ) và `SVC-05` (pub/sub WebSocket). Portal dựng danh sách Alert từ topic compacted `alert.academic.v1` và gọi REST của `SVC-03` để lấy hồ sơ 360, nên không đọc PostgreSQL trên đường nóng.
+`SVC-02` chỉ là **một** phần tử trên sơ đồ, được hiện thực hóa bởi hai Artifact (`stream-ingestion-gw.jar` ở API Gateway Node và cấu hình `cdc-connector` ở Connect Node) nên nhận hai mũi tên Realization. Redis được dùng chung bởi `SVC-02` (khóa idempotency), `SVC-03` (ghi **chỉ số hiện tại**: CPA, số ngày không hoạt động LMS), `SVC-04` (đọc các chỉ số đó khi đánh giá luật) và `SVC-05` (pub/sub WebSocket). Khớp với C4 và ArchiMate Application của TV2. Portal dựng danh sách Alert từ topic compacted `alert.academic.v1` và gọi REST của `SVC-03` để lấy hồ sơ 360, nên không đọc PostgreSQL trên đường nóng.
 
 Các node dùng chung: **Message Broker Cluster (Kafka)**, **Cache Node (Redis)**, **Database Node (PostgreSQL)**, **Monitoring Node (Prometheus + Grafana + Alertmanager)**.
 
@@ -110,7 +110,7 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 | **M2** | Lọc trùng nhanh | `SET idem:{event_id} NX EX 604800` (7 ngày) | Tốn bộ nhớ Redis; nếu Redis lỗi thì bỏ qua lớp này (xem mục 6) |
 | **M3** | Tinh chỉnh Kafka | `acks=all`, `enable.idempotence=true`, `linger.ms=5`, `compression.type=lz4` | `acks=all` chậm hơn vài ms nhưng bảo đảm không mất sự kiện đã ack (NFR-08) |
 | **M4** | Phân vùng theo sinh viên | 12 phân vùng, khóa `student_id` | Đẩy 5.000 điểm của một sinh viên vào một phân vùng sẽ tuần tự, nhưng tình huống đó hiếm |
-| **M5** | Luật trong bộ nhớ | Kafka Streams, state store (RocksDB, phần nóng ở RAM) lưu `version` đã áp dụng và cờ Alert đang `ACTIVE` theo `(student_id, course_id, mã luật)` | Mất state khi instance chết; khôi phục từ changelog topic và `num.standby.replicas=1` |
+| **M5** | Luật trong bộ nhớ | Kafka Streams, state store (RocksDB, phần nóng ở RAM) lưu `version` đã áp dụng và cờ Alert đang `ACTIVE` theo `(student_id, course_id, mã luật)`; các chỉ số tổng hợp (CPA, số ngày không hoạt động LMS) do `SVC-03` ghi vào Redis và engine đọc bằng một lệnh O(1) trong bộ nhớ, không truy vấn CSDL | Mất state khi instance chết; khôi phục từ changelog topic và `num.standby.replicas=1` |
 | **M6** | Ghi CSDL bất đồng bộ | Alert vào `alert.academic.v1` trước; sink ghi vào Alerts & Audit Store | CSDL có thể chậm hơn Portal vài giây; chấp nhận vì Kafka là nguồn sự thật tạm thời |
 | **M7** | Đẩy WebSocket gom lô | Gộp các Alert trong ≈ 1 s thành một lượt cập nhật | Thêm tối đa ≈ 1 s độ trễ hiển thị (đã nằm trong ngân sách) |
 | **M8** | Nhiều instance Portal | Sticky session + pub/sub Redis chuyển tin giữa các instance | Thêm một thành phần phụ thuộc Redis |
@@ -136,7 +136,7 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 | 1 Kafka broker chết | Không mất dữ liệu | RF = 3 và `min.insync.replicas = 2`; leader mới được bầu | NFR-03, 08 |
 | 1 Stream Processing instance chết | Cảnh báo chậm trong lúc cân bằng lại | Phân vùng chuyển sang instance còn lại; standby replica giữ state nên không phải dựng lại từ đầu | NFR-03 |
 | Cả `SVC-04` ngừng | Alert tạm dừng, sự kiện **không mất** | `SVC-02` vẫn nhận và lưu trong Kafka; xử lý bù khi chạy lại, hiển thị đúng `latency_seconds` thực tế | NFR-03, 08 |
-| Redis chết | Mất lớp lọc trùng nhanh | Fail-open: vẫn publish, L2 và L3 chặn trùng; Portal chuyển sang 1 instance không dùng pub/sub tạm thời | NFR-03, 04 |
+| Redis chết | Mất lớp lọc trùng nhanh và không đọc được chỉ số hiện tại | Fail-open: vẫn publish, L2 và L3 chặn trùng; luật chỉ dựa vào dữ liệu trong chính sự kiện (ví dụ điểm < 3.0) vẫn chạy, luật cần chỉ số tổng hợp (ví dụ > 14 ngày không tương tác LMS) tạm hoãn đến khi Redis hồi phục; Portal chuyển sang 1 instance không dùng pub/sub | NFR-03, 04 |
 | PostgreSQL chậm hoặc chết | Không ghi được hồ sơ / lịch sử | Cảnh báo vẫn phát (đường nóng không phụ thuộc CSDL); phần ghi chờ trong Kafka rồi bù lại | NFR-03 |
 | `LMS` / `Grading` mất kết nối | Không có sự kiện mới | Giám sát độ im lặng của nguồn (không có sự kiện quá ngưỡng) để báo vận hành; quét bù theo lô | `RSK-03` |
 | Đợt nhập điểm 5.000 sự kiện | Độ trễ tăng tạm thời | Kafka đệm; 12 phân vùng xử lý song song; gom lô Alert ở Portal; Alertmanager báo khi lag > 10 s | NFR-02, 07 |
