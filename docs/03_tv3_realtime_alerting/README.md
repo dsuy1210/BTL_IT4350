@@ -9,5 +9,5 @@
 
 - [x] **Hạng mục 1 — Yêu cầu phi chức năng (NFR) & BPMN 2 (Luồng ngoại lệ):** Điền vào [`01_nfr_bpmn_exception.md`](01_nfr_bpmn_exception.md) + vẽ sơ đồ BPMN 2 lưu vào `diagrams/`.
 - [x] **Hạng mục 2 — ArchiMate Technology & Cơ chế Low-Latency:** Điền vào [`02_archimate_tech_infra.md`](02_archimate_tech_infra.md) + lưu sơ đồ ArchiMate Technology vào `diagrams/`.
-- [ ] **Hạng mục 3 — Quyết định kiến trúc ADR 02 & Kiểm chứng tình huống bất thường:** Điền trọn vẹn vào [`03_adr_02_rule_engine.md`](03_adr_02_rule_engine.md) + lưu kịch bản kiểm thử mẫu vào `test_scenarios/`.
+- [x] **Hạng mục 3 — Quyết định kiến trúc ADR 02 & Kiểm chứng tình huống bất thường:** Điền trọn vẹn vào [`03_adr_02_rule_engine.md`](03_adr_02_rule_engine.md) + lưu kịch bản kiểm thử mẫu vào `test_scenarios/`.
 - [ ] **Hạng mục 4 — Prototype Mock API / Luồng ngoại lệ:** Xây dựng mock API / Postman / script kiểm chứng kịch bản điểm lỗi, trùng lặp và thu hồi cảnh báo tại thư mục [`mock-api/`](../../mock-api/README.md).

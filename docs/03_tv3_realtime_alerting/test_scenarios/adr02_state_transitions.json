@@ -1,0 +1,225 @@
+{
+  "scenario_id": "ADR02-5.4",
+  "name": "Bảng chuyển trạng thái khi sửa điểm",
+  "description": "Kiểm chứng từng hàng của bảng ở ADR-02 mục 5.4. Mỗi case bắt đầu bằng reset.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-06"
+    ],
+    "adr": "ADR-02 mục 5.4"
+  },
+  "cases": [
+    {
+      "case": "A",
+      "title": "2.0 -> 8.0, không luật nào đúng: thu hồi",
+      "setup": [
+        {
+          "event_id": "EVT-A1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-A2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 8.0,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "alerts_count": 1,
+        "alert": {
+          "status": "REVOKED"
+        },
+        "response": {
+          "alert_revoked": true
+        }
+      }
+    },
+    {
+      "case": "B",
+      "title": "2.0 -> 3.5, BR-04 đúng: hạ mức WARNING xuống INFO",
+      "setup": [
+        {
+          "event_id": "EVT-B1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-B2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 3.5,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "alerts_count": 1,
+        "alert": {
+          "status": "ACTIVE",
+          "severity": "INFO",
+          "rule": "BR-04"
+        }
+      }
+    },
+    {
+      "case": "C",
+      "title": "2.0 -> 8.0 khi BR-02 vẫn đúng: hạ mức CRITICAL xuống WARNING",
+      "setup": [
+        {
+          "endpoint": "/api/v1/stream/lms",
+          "body": {
+            "event_id": "LMS-C1",
+            "event_type": "LMS_INACTIVITY",
+            "student_id": "20210001",
+            "days_inactive": 17
+          }
+        },
+        {
+          "event_id": "EVT-C1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-C2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 8.0,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "before": {
+          "severity": "CRITICAL"
+        },
+        "alerts_count": 1,
+        "alert": {
+          "status": "ACTIVE",
+          "severity": "WARNING",
+          "rule": "BR-02"
+        }
+      },
+      "requires_extension": [
+        "POST /api/v1/stream/lms"
+      ]
+    },
+    {
+      "case": "D",
+      "title": "8.0 -> 2.0, chưa có Alert: tạo mới",
+      "setup": [
+        {
+          "event_id": "EVT-D1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 8.0,
+          "version": 1
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-D2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 2.0,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "alerts_count": 1,
+        "alert": {
+          "status": "ACTIVE",
+          "severity": "WARNING",
+          "rule": "BR-01"
+        },
+        "response": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "case": "E",
+      "title": "2.0 -> 2.5, vẫn BR-01: giữ nguyên Alert, không tạo thêm",
+      "setup": [
+        {
+          "event_id": "EVT-E1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-E2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 2.5,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "alerts_count": 1,
+        "alert": {
+          "status": "ACTIVE",
+          "severity": "WARNING"
+        },
+        "response": {
+          "alert_created": false,
+          "alert_revoked": false
+        }
+      }
+    },
+    {
+      "case": "F",
+      "title": "Alert đã RESOLVED rồi mới sửa điểm: giữ RESOLVED, chỉ ghi audit",
+      "setup": [
+        {
+          "event_id": "EVT-F1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        },
+        {
+          "endpoint": "/api/v1/alerts/{alert_id}/resolve",
+          "method": "POST",
+          "body": {}
+        }
+      ],
+      "correction": {
+        "event_id": "EVT-F2",
+        "event_type": "GRADE_UPDATED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 8.0,
+        "version": 2
+      },
+      "expect_after_correction": {
+        "alerts_count": 1,
+        "alert": {
+          "status": "RESOLVED"
+        },
+        "audit_entries_min": 1
+      },
+      "requires_extension": [
+        "POST /api/v1/alerts/{id}/resolve"
+      ]
+    }
+  ]
+}

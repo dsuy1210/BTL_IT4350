@@ -1,0 +1,112 @@
+{
+  "scenario_id": "TC-03",
+  "name": "Sửa điểm thu hồi cảnh báo",
+  "description": "Giảng viên sửa điểm 2.5 thành 8.5 (version 2): Alert chuyển ACTIVE sang REVOKED, hồ sơ 360 cập nhật điểm mới.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-06"
+    ],
+    "adr": "ADR-02 mục 5.4"
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm gốc 2.5",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Giảng viên sửa thành 8.5 (version 2)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-002",
+          "event_type": "GRADE_UPDATED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 8.5,
+          "version": 2
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "alert_revoked": true,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Alert đã REVOKED",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "REVOKED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Hồ sơ 360 có điểm mới",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/students/20210001/profile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "student_id": "20210001",
+          "grades": [
+            {
+              "course_id": "IT4350",
+              "score": 8.5,
+              "version": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
