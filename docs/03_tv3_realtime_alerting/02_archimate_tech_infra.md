@@ -20,13 +20,18 @@
 
 ---
 
-## 2. Sơ đồ ArchiMate Technology
+## 2. Sơ đồ ArchiMate Application & Technology
 
-![ArchiMate Technology - Hạ tầng triển khai](diagrams/archimate_tech_infra.png)
+![ArchiMate Application & Technology - Hạ tầng triển khai](diagrams/archimate_tech_infra.png)
 
 *File nguồn: `diagrams/src/archimate_tech_infra.py` (sinh ra `archimate_tech_infra.svg` / `.png`). Dựng lại: chạy `python archimate_tech_infra.py` rồi `python render_png.py ../archimate_tech_infra.svg` trong thư mục `diagrams/src/`.*
 
-Sơ đồ dùng các phần tử ArchiMate: **Node** (khối ba chiều), **System Software**, **Artifact**, **Technology Service**, **Application Component** (các `SVC`), quan hệ **Realization** (Artifact hiện thực hóa Application Component) và luồng dữ liệu giữa các Node.
+Sơ đồ có hai tầng và dùng các phần tử ArchiMate sau:
+
+- **Tầng Application:** 5 **Application Component** `SVC-01..05` (đúng tên ở Hợp đồng chung), đặt thành một band riêng phía trên.
+- **Tầng Technology:** **Node** (khối ba chiều), **System Software**, **Artifact** (tệp triển khai, topic, kho dữ liệu), **Technology Service**.
+- **Quan hệ:** **Realization** (nét đứt, tam giác rỗng) từ Artifact lên Application Component; **Flow** (nét đứt, mũi tên đặc) cho luồng dữ liệu giữa các Node; Flow màu cam là các kết nối tới Redis dùng chung.
+- **Grouping:** nhóm **vùng DMZ** bao quanh API Gateway Node. Chỉ node này mở ra bên ngoài; mọi node còn lại nằm trong mạng máy chủ nội bộ (Server VLAN), kết nối bằng TLS. Sơ đồ không vẽ phần tử *Communication Network* riêng mà thể hiện phân vùng mạng bằng Grouping và ghi chú.
 
 ### 2.1 Bảng ánh xạ Core Service → hạ tầng
 
@@ -37,6 +42,8 @@ Sơ đồ dùng các phần tử ArchiMate: **Node** (khối ba chiều), **Syst
 | `SVC-03 Student 360 Profile Service` | Student 360 App Node ×2 | Spring Boot; PostgreSQL JSONB; Redis (cache hồ sơ nóng) | `student360-service.jar` | Consume Kafka để cập nhật hồ sơ; nhận upsert từ `SVC-01` |
 | `SVC-04 Fast Alerting Engine` | Stream Processing Node ×2 | Kafka Streams (hoặc Flink) với state store trong bộ nhớ | `alerting-engine.jar` | Đánh giá `BR-01..BR-04` trên luồng; ghi Alert lên Kafka và (bất đồng bộ) lên CSDL |
 | `SVC-05 Academic Portal & Notification Service` | Portal Node ×2 | Node.js REST + WebSocket; Web SPA; SMTP client | `portal-api`, `web-spa` | Consume `alert.academic.v1` và đẩy WebSocket; gửi email sinh viên |
+
+`SVC-02` chỉ là **một** phần tử trên sơ đồ, được hiện thực hóa bởi hai Artifact (`stream-ingestion-gw.jar` ở API Gateway Node và cấu hình `cdc-connector` ở Connect Node) nên nhận hai mũi tên Realization. Redis được dùng chung bởi `SVC-02` (idempotency), `SVC-03` (cache hồ sơ) và `SVC-05` (pub/sub WebSocket). Portal dựng danh sách Alert từ topic compacted `alert.academic.v1` và gọi REST của `SVC-03` để lấy hồ sơ 360, nên không đọc PostgreSQL trên đường nóng.
 
 Các node dùng chung: **Message Broker Cluster (Kafka)**, **Cache Node (Redis)**, **Database Node (PostgreSQL)**, **Monitoring Node (Prometheus + Grafana + Alertmanager)**.
 
