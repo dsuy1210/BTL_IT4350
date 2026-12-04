@@ -118,7 +118,7 @@ Chọn **Phương án 2: In-memory Stream Rule Engine** cho `Fast Alerting Engin
 - **State store theo `(student_id, course_id)`:** `version` cao nhất đã áp dụng, điểm hiện tại, mức độ Alert đang `ACTIVE` (nếu có).
 - **Chỉ số tổng hợp** (số ngày không hoạt động LMS, CPA): do `SVC-03` ghi vào Redis, engine đọc bằng một lệnh O(1) trong bộ nhớ (khớp C4 của TV2).
 - **Mỗi sự kiện** qua ba bước: (1) so sánh `version` và bỏ bản cũ (`NFR-05`); (2) đánh giá `BR-01`, `BR-04`, và `BR-03` nếu `BR-02` đang đúng; (3) so kết quả với Alert đang `ACTIVE`, rồi tạo mới, nâng mức, hạ mức hoặc thu hồi.
-- **Khóa Alert:** `alert_key = student_id + course_id + mã luật` (khớp ràng buộc UNIQUE ở `02_archimate_tech_infra.md`); Alert chỉ do `BR-02` gây ra là cấp sinh viên nên dùng `course_id = *`. Mỗi `alert_key` có tối đa một Alert `ACTIVE`. `BR-03` không tạo bản ghi riêng mà **nâng mức** Alert đang `ACTIVE` lên `CRITICAL` (đúng `FR-09` của TV2: không tạo bản ghi trùng). Đây là mô hình TV3 đề xuất, cần TV2 xác nhận.
+- **Khóa Alert:** `alert_key = student_id`, tức **mỗi sinh viên có tối đa một Alert `ACTIVE`** (đúng `FR-09` của TV2 và màn hình Alert của TV2, nơi một Alert gộp nhiều lý do, ví dụ "điểm 2.5 và vắng LMS 17 ngày"). Alert lưu danh sách `triggers` (luật và môn đang vi phạm); luật chính và mức độ được tính lại sau mỗi sự kiện: `BR-03` (`CRITICAL`) khi cả `BR-01` và `BR-02` đúng, nếu không thì `BR-01` hoặc `BR-02` (`WARNING`), rồi `BR-04` (`INFO`). Alert chỉ bị thu hồi khi **không còn** trigger nào. Mô hình này cần TV2 xác nhận.
 
 ### 5.2 Bảng luật cấu hình được
 
@@ -147,6 +147,8 @@ Kết quả khi nhận `GRADE_UPDATED` có `version` cao hơn, giả sử trư�
 | 8.0 → 2.0 | `BR-01` đúng | Không | Không có | **Tạo mới** `WARNING` (đi theo luồng chính BPMN 1) |
 | Điểm không đổi mức (2.0 → 2.5) | `BR-01` vẫn đúng | Không | `WARNING` | Giữ nguyên Alert, cập nhật điểm trong lịch sử |
 | Bất kỳ | Bất kỳ | Bất kỳ | `RESOLVED` | Giữ `RESOLVED`, chỉ ghi mục audit về việc đính chính |
+
+Bảng trên giả định sinh viên chỉ có một môn vi phạm. Nếu sinh viên còn môn khác vi phạm thì Alert vẫn `ACTIVE` sau khi sửa điểm một môn, vì chỉ thu hồi khi hết `triggers`.
 
 ---
 
@@ -263,6 +265,8 @@ Trường theo đúng Mock API sẽ xây ở Hạng mục 4 (`event_id`, `event_
 ```
 *Bản `version` 1 đến muộn với `event_id` mới (T0 + 62 s). Kết quả: bị bỏ qua ở lớp L2.*
 
+Bộ kịch bản đầy đủ dạng JSON (kể cả TC-01..TC-07, 6 case của bảng 5.4 và kịch bản cuối kỳ ở mục 7) nằm trong `test_scenarios/`; xem `test_scenarios/README.md` để biết cấu trúc và các endpoint mở rộng cần có.
+
 ---
 
 ## 9. Liên kết
@@ -271,4 +275,5 @@ Trường theo đúng Mock API sẽ xây ở Hạng mục 4 (`event_id`, `event_
 - Hạ tầng triển khai và cơ chế M1..M10: `02_archimate_tech_infra.md`.
 - Luật `BR-01..BR-04` và `FR-07..FR-09`: `../02_tv2_core_student360/01_fr_bpmn_core.md`.
 - ADR tiền đề: `../02_tv2_core_student360/03_adr_01_integration.md`.
-- Hạng mục kế tiếp: Mock API và bộ kiểm thử (`mock-api/`) để kiểm chứng logic của mục 5.4 và 7.3.
+- Kịch bản kiểm thử mẫu: `test_scenarios/` (xem `test_scenarios/README.md`).
+- Hạng mục kế tiếp: Mock API và bộ kiểm thử (`mock-api/`) để chạy các kịch bản trên và kiểm chứng logic của mục 5.4 và 7.3.

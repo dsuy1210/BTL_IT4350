@@ -110,7 +110,7 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 | **M2** | Lọc trùng nhanh | `SET idem:{event_id} NX EX 604800` (7 ngày) | Tốn bộ nhớ Redis; nếu Redis lỗi thì bỏ qua lớp này (xem mục 6) |
 | **M3** | Tinh chỉnh Kafka | `acks=all`, `enable.idempotence=true`, `linger.ms=5`, `compression.type=lz4` | `acks=all` chậm hơn vài ms nhưng bảo đảm không mất sự kiện đã ack (NFR-08) |
 | **M4** | Phân vùng theo sinh viên | 12 phân vùng, khóa `student_id` | Đẩy 5.000 điểm của một sinh viên vào một phân vùng sẽ tuần tự, nhưng tình huống đó hiếm |
-| **M5** | Luật trong bộ nhớ | Kafka Streams, state store (RocksDB, phần nóng ở RAM) lưu `version` đã áp dụng và cờ Alert đang `ACTIVE` theo `(student_id, course_id, mã luật)`; các chỉ số tổng hợp (CPA, số ngày không hoạt động LMS) do `SVC-03` ghi vào Redis và engine đọc bằng một lệnh O(1) trong bộ nhớ, không truy vấn CSDL | Mất state khi instance chết; khôi phục từ changelog topic và `num.standby.replicas=1` |
+| **M5** | Luật trong bộ nhớ | Kafka Streams, state store (RocksDB, phần nóng ở RAM) lưu `version` đã áp dụng theo `(student_id, course_id)` và Alert đang `ACTIVE` theo `student_id`; các chỉ số tổng hợp (CPA, số ngày không hoạt động LMS) do `SVC-03` ghi vào Redis và engine đọc bằng một lệnh O(1) trong bộ nhớ, không truy vấn CSDL | Mất state khi instance chết; khôi phục từ changelog topic và `num.standby.replicas=1` |
 | **M6** | Ghi CSDL bất đồng bộ | Alert vào `alert.academic.v1` trước; sink ghi vào Alerts & Audit Store | CSDL có thể chậm hơn Portal vài giây; chấp nhận vì Kafka là nguồn sự thật tạm thời |
 | **M7** | Đẩy WebSocket gom lô | Gộp các Alert trong ≈ 1 s thành một lượt cập nhật | Thêm tối đa ≈ 1 s độ trễ hiển thị (đã nằm trong ngân sách) |
 | **M8** | Nhiều instance Portal | Sticky session + pub/sub Redis chuyển tin giữa các instance | Thêm một thành phần phụ thuộc Redis |
@@ -125,7 +125,7 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 |:---:|:---|:---|:---|:---|
 | **L1** | `SVC-02` + Redis | `SETNX event_id` | Gửi lại cùng `event_id` (NFR-04) | Bỏ qua L1 và để L2, L3 xử lý (fail-open), chấp nhận tải xử lý cao hơn |
 | **L2** | `SVC-04` (state store) | So sánh `version` theo `(student_id, course_id)` | Bản tin cũ đến muộn, `event_id` mới nhưng `version` cũ (NFR-05) | Khôi phục state từ changelog topic |
-| **L3** | PostgreSQL | `UNIQUE(event_id, alert_key)` và chỉ mục duy nhất một phần `(alert_key) WHERE status = 'ACTIVE'`, với `alert_key = student_id + course_id + mã luật` | Alert trùng do engine khởi động lại hoặc ghi đôi (NFR-04, NFR-07) | Ghi lại và đối soát |
+| **L3** | PostgreSQL | `UNIQUE(event_id, alert_key)` và chỉ mục duy nhất một phần `(alert_key) WHERE status = 'ACTIVE'`, với `alert_key = student_id` (mỗi sinh viên một Alert `ACTIVE`) | Alert trùng do engine khởi động lại hoặc ghi đôi (NFR-04, NFR-07) | Ghi lại và đối soát |
 
 ---
 

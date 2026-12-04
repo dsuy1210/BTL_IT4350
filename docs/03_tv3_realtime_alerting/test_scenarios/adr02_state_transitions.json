@@ -70,6 +70,11 @@
           "status": "ACTIVE",
           "severity": "INFO",
           "rule": "BR-04"
+        },
+        "response": {
+          "alert_updated": true,
+          "alert_created": false,
+          "alert_revoked": false
         }
       }
     },
@@ -112,6 +117,11 @@
           "status": "ACTIVE",
           "severity": "WARNING",
           "rule": "BR-02"
+        },
+        "response": {
+          "alert_updated": true,
+          "alert_created": false,
+          "alert_revoked": false
         }
       },
       "requires_extension": [
@@ -180,7 +190,8 @@
         },
         "response": {
           "alert_created": false,
-          "alert_revoked": false
+          "alert_revoked": false,
+          "alert_updated": false
         }
       }
     },
