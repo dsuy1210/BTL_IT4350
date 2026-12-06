@@ -35,6 +35,27 @@ python mock-api/test_api.py --url http://localhost:8000
 ```
 Nếu chưa có server nào chạy, `test_api.py` **tự khởi động một server tạm**. Bộ kiểm thử đọc trực tiếp các file JSON trong `docs/03_tv3_realtime_alerting/test_scenarios/`, thoát với mã 0 khi tất cả đạt.
 
+## 🖥️ Chạy cùng giao diện (Student 360 của TV2)
+
+Giao diện của TV2 (`mock-ui/`) vốn chạy độc lập với dữ liệu viết cứng. Để chức năng Cảnh báo nhanh chạy **thật** trong giao diện:
+
+```bash
+python mock-api/server.py
+```
+rồi mở trình duyệt tại **`http://localhost:8000/ui/`**. Server tự phục vụ giao diện của TV2 và chèn thêm file cầu nối `ui_bridge.js`; **không sửa file nào của TV2**. Vào tab **Cảnh Báo Nhanh** sẽ thấy:
+
+| Thành phần | Hành vi |
+|:---|:---|
+| Bảng Academic Alert | Dữ liệu **thật** từ API, cập nhật tức thì qua kênh đẩy SSE (mô phỏng WebSocket của `SVC-05`) |
+| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.5 thu hồi Alert (`ACTIVE → REVOKED`) |
+| Nút "Xử Lý Cảnh Báo" | Gọi `resolve`: `ACTIVE → RESOLVED` |
+| Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi |
+| Chấm trạng thái góc dưới | Cho biết đã kết nối API hay chưa |
+
+Nếu server **không chạy**, `ui_bridge.js` không làm gì và giao diện của TV2 vẫn dùng như cũ. Các tab **Dashboard** và **Hồ sơ Student 360** vẫn là dữ liệu tĩnh của TV2, chưa nối API.
+
+Muốn gắn cố định (mở `mock-ui/index.html` trực tiếp, không qua `/ui/`): thêm một dòng `<script src="../mock-api/ui_bridge.js"></script>` sau `app.js` trong `mock-ui/index.html`. Đó là file của TV2 nên **cần thống nhất với TV2 trước**; nếu API chạy ở cổng khác, đặt `window.MOCK_API_BASE` trước dòng này.
+
 ## 📡 Endpoints
 
 | Method | Endpoint | Mô tả |
@@ -48,6 +69,8 @@ Nếu chưa có server nào chạy, `test_api.py` **tự khởi động một se
 | `POST` | `/api/v1/admin/engine` | `{"state": "PAUSED"}` hoặc `"RUNNING"`: tạm dừng và chạy lại engine (xử lý bù hàng đợi) |
 | `GET` | `/api/v1/dlq` | Bản tin sai schema đã vào Dead Letter Queue |
 | `POST` | `/api/v1/reset` | Xóa trạng thái để chạy lại từ đầu |
+| `GET` | `/api/v1/alerts/stream` | Kênh đẩy sự kiện (SSE): `alert_created`, `alert_updated`, `alert_revoked`, `alert_resolved`, `reset` |
+| `GET` | `/ui/` | Giao diện của TV2 kèm cầu nối `ui_bridge.js` |
 
 Mẫu payload nằm ở `test_requests.http` (dùng được với tiện ích REST Client của VS Code).
 
@@ -94,6 +117,7 @@ Kịch bản đợt nhập điểm (TC-05): 5.000 bản tin gồm 4.750 sự ki�
 mock-api/
 ├── server.py            # HTTP server thuần Python (SVC-02, SVC-03, SVC-04 mô phỏng)
 ├── test_api.py          # Bộ chạy kiểm thử, đọc ../docs/03_tv3_realtime_alerting/test_scenarios/*.json
+├── ui_bridge.js         # Cầu nối giao diện TV2 <-> API (chèn tự động khi mở /ui/)
 ├── test_requests.http   # Payload mẫu cho REST Client
 └── README.md
 ```

@@ -29,6 +29,26 @@ INACTIVE_DAYS = 14        # BR-02: khong hoat dong LMS > 14 ngay
 GRADE_TYPES = ("GRADE_SUBMITTED", "GRADE_UPDATED")
 LMS_TYPES = ("LMS_ACTIVITY", "LMS_INACTIVITY")
 LOCK = threading.RLock()
+HERE = os.path.dirname(os.path.abspath(__file__))
+UI_DIR = os.path.normpath(os.path.join(HERE, "..", "mock-ui"))
+CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
+                 ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+                 ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+
+# Kenh day su kien (Server-Sent Events): gia lap viec SVC-05 day Alert xuong trinh duyet qua WebSocket
+EVENTS = []
+EVENT_SEQ = 0
+COND = threading.Condition()
+
+
+def publish(kind, alert=None):
+    global EVENT_SEQ
+    with COND:
+        EVENT_SEQ += 1
+        EVENTS.append((EVENT_SEQ, kind, json.dumps({"type": kind, "alert": alert}, ensure_ascii=False)))
+        if len(EVENTS) > 2000:
+            del EVENTS[:500]
+        COND.notify_all()
 
 
 def now_iso():
@@ -128,11 +148,11 @@ def evaluate(sid):
         return None
     parts = []
     for c in br01:
-        parts.append("Điểm %s = %s (< 3.0)" % (c, courses[c]["score"]))
+        parts.append("Điểm %s = %.1f (< 3.0)" % (c, courses[c]["score"]))
     if br02:
         parts.append("vắng LMS %s ngày (> 14)" % days)
     for c in br04:
-        parts.append("Điểm %s = %s (sát ngưỡng)" % (c, courses[c]["score"]))
+        parts.append("Điểm %s = %.1f (sát ngưỡng)" % (c, courses[c]["score"]))
     course = (br01 or br04 or ["*"])[0]
     return rule, sev, course, triggers, "; ".join(parts)
 
@@ -159,6 +179,7 @@ def reconcile(sid, t0, ev, correction):
             active["revoked_at"] = now_iso()
             active["revoke_latency_seconds"] = round(time.time() - t0, 4)
             active["history"].append({"at": now_iso(), "change": "REVOKED", "event_id": ev})
+            publish("alert_revoked", active)
             out.update({"alert_revoked": True, "alert_id": active["alert_id"]})
         return out
 
@@ -173,6 +194,7 @@ def reconcile(sid, t0, ev, correction):
              "history": [{"at": now_iso(), "change": "CREATED", "rule": rule, "severity": sev, "event_id": ev}]}
         S.alerts.append(a)
         S.last[sid] = a
+        publish("alert_created", a)
         out.update({"alert_created": True, "alert_id": a["alert_id"], "severity": sev, "rule": rule})
         return out
 
@@ -185,6 +207,7 @@ def reconcile(sid, t0, ev, correction):
             out["alert_updated"] = True
         active.update({"rule": rule, "severity": sev, "course_id": course, "triggers": triggers,
                        "reason": reason, "updated_at": now_iso()})
+        publish("alert_updated", active)
     out.update({"alert_id": active["alert_id"], "severity": active["severity"], "rule": active["rule"]})
     return out
 
@@ -266,8 +289,10 @@ def alerts_payload(query):
             "alerts": items, "audit_entries": S.audit}
 
 
-def profile_payload(sid):
+def profile_payload(sid, optional=False):
     if sid not in S.grades and sid not in S.lms:
+        if optional:      # ?optional=1: tra ve ho so rong thay vi 404 (giao dien dung de kiem tra "da co du lieu chua")
+            return 200, {"student_id": sid, "exists": False, "grades": [], "lms": {"days_inactive": 0}, "alert_ids": []}
         return 404, {"error": "khong tim thay sinh vien " + sid}
     grades = [{"course_id": c, "score": g["score"], "version": g["version"], "event_id": g["event_id"]}
               for c, g in sorted(S.grades.get(sid, {}).items())]
@@ -323,6 +348,53 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             return None, "JSON khong hop le"
 
+    def _send_bytes(self, code, data, ctype):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _serve_ui(self, rel):
+        """Phuc vu giao dien TV2 (thu muc mock-ui) va chen cau noi ui_bridge.js; KHONG sua file nao cua TV2."""
+        rel = (rel or "index.html").lstrip("/") or "index.html"
+        full = os.path.normpath(os.path.join(UI_DIR, rel))
+        if not (full.startswith(UI_DIR + os.sep)) or not os.path.isfile(full):
+            return self._send(404, {"error": "khong tim thay tep giao dien (can thu muc mock-ui canh mock-api)"})
+        with open(full, "rb") as f:
+            data = f.read()
+        if rel == "index.html":
+            data = data.replace(b"</body>", b'<script src="/ui_bridge.js"></script>\n</body>', 1)
+        self._send_bytes(200, data, CONTENT_TYPES.get(os.path.splitext(full)[1].lower(), "application/octet-stream"))
+
+    def _sse(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        with COND:
+            last = EVENT_SEQ
+        try:
+            self.wfile.write(b": connected\n\n")
+            self.wfile.flush()
+            while True:
+                with COND:
+                    COND.wait_for(lambda: EVENT_SEQ > last, timeout=15)
+                    items = [e for e in EVENTS if e[0] > last]
+                if items:
+                    last = items[-1][0]
+                    out = "".join("id: %d\nevent: %s\ndata: %s\n\n" % e for e in items).encode("utf-8")
+                else:
+                    out = b": keep-alive\n\n"
+                self.wfile.write(out)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -334,6 +406,27 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path, _, qs = self.path.partition("?")
         query = dict(p.split("=", 1) for p in qs.split("&") if "=" in p)
+        if path == "/api/v1/alerts/stream":
+            return self._sse()
+        if path == "/favicon.ico":
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path in ("/", "/ui"):
+            self.send_response(302)
+            self.send_header("Location", "/ui/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path.startswith("/ui/"):
+            return self._serve_ui(path[4:])
+        if path == "/ui_bridge.js":
+            bridge = os.path.join(HERE, "ui_bridge.js")
+            if not os.path.isfile(bridge):
+                return self._send(404, {"error": "thieu ui_bridge.js"})
+            with open(bridge, "rb") as f:
+                return self._send_bytes(200, f.read(), CONTENT_TYPES[".js"])
         with LOCK:
             if path == "/health":
                 return self._send(200, health_payload())
@@ -344,7 +437,7 @@ class Handler(BaseHTTPRequestHandler):
                                         "dlq_event_ids": [d["event_id"] for d in S.dlq]})
             m = re.fullmatch(r"/api/v1/students/([^/]+)/profile", path)
             if m:
-                code, obj = profile_payload(m.group(1))
+                code, obj = profile_payload(m.group(1), query.get("optional") == "1")
                 return self._send(code, obj)
         self._send(404, {"error": "khong co endpoint " + path})
 
@@ -355,6 +448,7 @@ class Handler(BaseHTTPRequestHandler):
             t0 = time.time()
             if path == "/api/v1/reset":
                 S.reset()
+                publish("reset")
                 return self._send(200, {"status": "RESET"})
             if path in ("/api/v1/stream/grades", "/api/v1/stream/lms"):
                 kind = "grade" if path.endswith("grades") else "lms"
@@ -377,6 +471,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(409, {"error": "chi alert ACTIVE moi RESOLVE duoc", "status": a["status"]})
                 a["status"] = "RESOLVED"
                 a["history"].append({"at": now_iso(), "change": "RESOLVED"})
+                publish("alert_resolved", a)
                 return self._send(200, {"alert_id": a["alert_id"], "status": "RESOLVED"})
         self._send(404, {"error": "khong co endpoint " + path})
 
@@ -393,6 +488,7 @@ def make_server(port=PORT):
 if __name__ == "__main__":
     srv = make_server()
     print("Mock API dang chay tai http://localhost:%d  (Ctrl+C de dung)" % PORT)
+    print("Giao dien TV2 noi voi API that: http://localhost:%d/ui/" % PORT)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
