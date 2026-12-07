@@ -1,0 +1,166 @@
+{
+  "scenario_id": "ADR02-7",
+  "name": "Đợt nhập điểm cuối kỳ và đính chính điểm",
+  "description": "Kịch bản gộp ở ADR-02 mục 7.1: 5.000 bản tin, 60 giây sau sửa điểm 2.0 -> 8.0, bản version 1 đến muộn lúc T0 + 62 giây.",
+  "traceability": {
+    "req": [
+      "REQ-02",
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-01",
+      "NFR-02",
+      "NFR-04",
+      "NFR-05",
+      "NFR-06",
+      "NFR-07"
+    ],
+    "adr": "ADR-02 mục 7"
+  },
+  "note_scope": "Chỉ kiểm chứng logic trên Mock API; không thay thế đo hiệu năng thật (ADR-02 mục 7.6).",
+  "generator": {
+    "total_messages": 5000,
+    "distinct_events": 4750,
+    "duplicate_messages": 250,
+    "violating_students": 380,
+    "violation_score_range": [
+      0.0,
+      2.9
+    ],
+    "other_score_range": [
+      4.0,
+      10.0
+    ],
+    "burst_duration_seconds": 10,
+    "course_id": "IT4350",
+    "student_id_start": 20210001,
+    "seed": 20261202,
+    "pinned_events": [
+      {
+        "event_id": "EVT-001",
+        "event_type": "GRADE_SUBMITTED",
+        "student_id": "20210001",
+        "course_id": "IT4350",
+        "score": 2.0,
+        "version": 1
+      }
+    ],
+    "pinned_note": "Sinh viên 20210001 là một trong 380 sinh viên vi phạm, điểm 2.0, version 1."
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "T0: đẩy 5.000 bản tin (gồm 250 bản trùng)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "bulk_from_generator": true
+      },
+      "expect": {
+        "messages_sent": 5000,
+        "duplicates_blocked": 250,
+        "events_lost": 0
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Sau đợt nhập: 380 Alert ACTIVE, không trùng khóa",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "alerts_active_count": 380,
+        "duplicate_alert_keys": 0
+      }
+    },
+    {
+      "id": "S3",
+      "note": "T0 + 60 s: giảng viên sửa điểm 2.0 -> 8.0",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-002",
+          "event_type": "GRADE_UPDATED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 8.0,
+          "version": 2
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_revoked": true
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "T0 + 62 s: bản version 1 đến muộn, event_id mới",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-003",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_stale": true,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Kết quả cuối: 379 ACTIVE, 1 REVOKED",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "alerts_active_count": 379,
+        "alerts_revoked_count": 1,
+        "duplicate_alert_keys": 0
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Hồ sơ 360 giữ điểm 8.0 version 2",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/students/20210001/profile"
+      },
+      "expect": {
+        "json": {
+          "grades": [
+            {
+              "course_id": "IT4350",
+              "score": 8.0,
+              "version": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "scenario_id": "TC-01",
+  "name": "Điểm kém kích hoạt Fast Alert",
+  "description": "Một Grade Event điểm 2.5 (< 3.0, luật BR-01) phải sinh Academic Alert ACTIVE trong thời gian ngắn.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-01",
+      "NFR-09"
+    ]
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Giảng viên nhập điểm 2.5",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Kiểm tra danh sách Alert",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "course_id": "IT4350",
+            "rule": "BR-01",
+            "severity": "WARNING",
+            "status": "ACTIVE"
+          }
+        ],
+        "latency_seconds_max": 30
+      }
+    }
+  ]
+}

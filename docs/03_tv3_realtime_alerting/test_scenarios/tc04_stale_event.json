@@ -1,0 +1,134 @@
+{
+  "scenario_id": "TC-04",
+  "name": "Bản tin version cũ đến muộn",
+  "description": "Sau khi đã áp dụng version 2, bản tin version 1 (event_id mới) đến muộn phải bị bỏ qua.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-05"
+    ],
+    "adr": "ADR-02 mục 7.3 bước 7"
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm gốc 2.5, version 1",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Sửa thành 8.5, version 2",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-002",
+          "event_type": "GRADE_UPDATED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 8.5,
+          "version": 2
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_revoked": true
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Bản version 1 đến muộn, event_id khác",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-003",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "is_stale": true,
+          "alert_created": false,
+          "alert_revoked": false
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Alert vẫn REVOKED, không có Alert mới",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "REVOKED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Điểm vẫn là 8.5 version 2",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/students/20210001/profile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "grades": [
+            {
+              "course_id": "IT4350",
+              "score": 8.5,
+              "version": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

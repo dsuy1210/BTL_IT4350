@@ -1,0 +1,115 @@
+{
+  "scenario_id": "TC-07",
+  "name": "Fast Alerting Engine tạm dừng rồi chạy lại",
+  "description": "Khi SVC-04 tạm dừng, SVC-02 vẫn nhận và lưu đệm; sau khi chạy lại, Alert được phát bù và latency_seconds phản ánh đúng thời gian chờ.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-03",
+      "NFR-08"
+    ]
+  },
+  "requires_extension": [
+    "POST /api/v1/admin/engine"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Tạm dừng engine",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/engine",
+        "body": {
+          "state": "PAUSED"
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Vẫn nhận bản tin, chưa sinh Alert",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-020",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Chưa có Alert nào",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 0
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Chạy lại engine, xử lý bù hàng đợi",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/engine",
+        "body": {
+          "state": "RUNNING"
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "backlog_processed": 1
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Alert được phát bù, không mất sự kiện",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "ACTIVE"
+          }
+        ],
+        "latency_seconds_recorded": true
+      }
+    }
+  ]
+}

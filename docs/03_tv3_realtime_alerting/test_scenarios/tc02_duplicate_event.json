@@ -1,0 +1,85 @@
+{
+  "scenario_id": "TC-02",
+  "name": "Chống trùng lặp (Idempotency)",
+  "description": "Gửi lại đúng bản tin (cùng event_id) nhiều lần: chỉ xử lý một lần, không sinh thêm Alert.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-04"
+    ]
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Bản tin gốc",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Gửi lại đúng bản tin đó (2 lần)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": true,
+          "alert_created": false
+        }
+      },
+      "repeat": 2
+    },
+    {
+      "id": "S3",
+      "note": "Vẫn chỉ có 1 Alert",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "scenario_id": "TC-09",
+  "name": "Giới hạn 1 thư nhắc mỗi giờ cho mỗi sinh viên",
+  "description": "Thư nhắc (tạo hoặc nâng mức Alert) tối đa 1 thư/giờ/sinh viên; thư đính chính (hạ mức, thu hồi) không bị giới hạn.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-07"
+    ],
+    "adr": "ADR-02 mục 5.4"
+  },
+  "requires_extension": [
+    "POST /api/v1/stream/lms",
+    "POST /api/v1/admin/clock",
+    "GET /api/v1/notifications"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm 2.5: tạo Alert, gửi thư nhắc #1",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Có 1 thư nhắc",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/notifications"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "notifications_count": 1,
+          "suppressed_count": 0,
+          "notifications": [
+            {
+              "type": "REMINDER"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Vắng LMS 17 ngày: Alert nâng lên CRITICAL, thư nhắc bị chặn (trong 1 giờ)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/lms",
+        "body": {
+          "event_id": "LMS-1",
+          "event_type": "LMS_INACTIVITY",
+          "student_id": "20210001",
+          "days_inactive": 17
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_updated": true
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Vẫn 1 thư, 1 thư bị chặn",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/notifications"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "notifications_count": 1,
+          "suppressed_count": 1
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Tiến đồng hồ ảo 3601 giây (> 1 giờ)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 3601
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Sửa điểm 8.0: CRITICAL hạ WARNING, thư đính chính không bị giới hạn",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-3",
+          "event_type": "GRADE_UPDATED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 8.0,
+          "version": 2
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_updated": true
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Điểm 2.0 lần nữa: nâng CRITICAL, đã quá 1 giờ nên thư nhắc được gửi",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-4",
+          "event_type": "GRADE_UPDATED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 3
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_updated": true
+        }
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Tổng 3 thư (2 nhắc + 1 đính chính), vẫn 1 thư bị chặn",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/notifications"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "notifications_count": 3,
+          "suppressed_count": 1,
+          "notifications": [
+            {
+              "type": "REMINDER"
+            },
+            {
+              "type": "CORRECTION"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

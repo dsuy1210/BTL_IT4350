@@ -1,0 +1,85 @@
+{
+  "scenario_id": "TC-05",
+  "name": "Đợt nhập điểm cuối kỳ: 5.000 bản tin cùng lúc",
+  "description": "5.000 bản tin trong ~10 giây (≈ 500/giây), gồm 4.750 sự kiện duy nhất và 250 bản gửi lại. 380 sinh viên có điểm < 3.0.",
+  "traceability": {
+    "req": [
+      "REQ-02",
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-01",
+      "NFR-02",
+      "NFR-07"
+    ],
+    "adr": "ADR-02 mục 7"
+  },
+  "note_scope": "Mock API chỉ kiểm chứng LOGIC (không mất sự kiện, chặn trùng, không trùng Alert). Số đo độ trễ chỉ mang tính tham khảo, không thay thế đo trên Kafka thật (ADR-02 mục 7.6).",
+  "generator": {
+    "total_messages": 5000,
+    "distinct_events": 4750,
+    "duplicate_messages": 250,
+    "violating_students": 380,
+    "violation_score_range": [
+      0.0,
+      2.9
+    ],
+    "other_score_range": [
+      4.0,
+      10.0
+    ],
+    "burst_duration_seconds": 10,
+    "course_id": "IT4350",
+    "student_id_start": 20210001,
+    "seed": 20261202
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Sinh và đẩy toàn bộ bản tin theo tham số generator (cố định bằng seed để lặp lại được)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "bulk_from_generator": true
+      },
+      "expect": {
+        "messages_sent": 5000,
+        "duplicates_blocked": 250,
+        "events_lost": 0
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Số Alert đúng bằng số sinh viên vi phạm",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_active_count": 380,
+        "duplicate_alert_keys": 0,
+        "all_alerts_match": {
+          "rule": "BR-01",
+          "severity": "WARNING",
+          "status": "ACTIVE"
+        }
+      }
+    }
+  ],
+  "informational_metrics": {
+    "latency_p95_seconds_max": 5,
+    "latency_p99_seconds_max": 30
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "scenario_id": "TC-08",
+  "name": "Khóa chống trùng hết hạn sau 7 ngày, lớp version vẫn chặn",
+  "description": "Trong 7 ngày gửi lại event_id bị chặn ở lớp L1. Sau 7 ngày khóa L1 hết hạn nên không còn là bản trùng, nhưng lớp L2 (version) vẫn bỏ qua nên không sinh Alert thứ hai.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-04",
+      "NFR-05"
+    ],
+    "adr": "ADR-02 mục 5.1, 02_archimate mục 6"
+  },
+  "requires_extension": [
+    "POST /api/v1/admin/clock"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm gốc 2.5",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Tiến đồng hồ ảo 6 ngày",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 518400
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Gửi lại sau 6 ngày: vẫn là bản trùng (L1 còn hạn)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": true,
+          "is_stale": false,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Tiến thêm 2 ngày (tổng 8 ngày)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 172800
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Gửi lại sau 8 ngày: L1 hết hạn nên không trùng, nhưng L2 chặn (stale)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-001",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "is_stale": true,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Vẫn chỉ 1 Alert ACTIVE",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_active_count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "scenario_id": "TC-06",
+  "name": "Bản tin sai schema vào Dead Letter Queue",
+  "description": "Bản tin thiếu trường bắt buộc hoặc sai kiểu bị từ chối (400), ghi vào DLQ kèm lý do; luồng vẫn xử lý được bản tin hợp lệ sau đó.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-08"
+    ]
+  },
+  "requires_extension": [
+    "GET /api/v1/dlq"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Thiếu student_id",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-BAD-1",
+          "event_type": "GRADE_SUBMITTED",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 400,
+        "json": {
+          "error_contains": "student_id"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "score không phải số",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-BAD-2",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": "abc",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 400,
+        "json": {
+          "error_contains": "score"
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "DLQ ghi đủ 2 bản tin kèm lý do",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dlq"
+      },
+      "expect": {
+        "http_status": 200,
+        "dlq_count": 2,
+        "dlq_event_ids": [
+          "EVT-BAD-1",
+          "EVT-BAD-2"
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Luồng vẫn chạy với bản tin hợp lệ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-010",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    }
+  ]
+}

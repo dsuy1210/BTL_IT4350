@@ -1,0 +1,155 @@
+{
+  "scenario_id": "TC-11",
+  "name": "Quét bù hằng đêm bổ sung Alert bị sót do mất state",
+  "description": "Khi engine mất state làm mất Alert, lần quét bù tính lại luật cho mọi sinh viên và tạo lại phần sót; chạy lại lần nữa không đổi gì (idempotent).",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-08"
+    ],
+    "adr": "ADR-02 mục 5.3"
+  },
+  "requires_extension": [
+    "POST /api/v1/stream/lms",
+    "POST /api/v1/admin/clock",
+    "POST /api/v1/admin/sweep",
+    "POST /api/v1/admin/reconcile",
+    "POST /api/v1/admin/lose-state"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Sinh viên hoạt động LMS",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/lms",
+        "body": {
+          "event_id": "LMS-001",
+          "event_type": "LMS_ACTIVITY",
+          "student_id": "20210045"
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Tiến đồng hồ ảo 15 ngày",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 1296000
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Bộ hẹn giờ tạo Alert BR-02",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/sweep"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alerts_created": 1
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Giả lập engine mất state: Alert bị mất",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/lose-state",
+        "body": {
+          "student_id": "20210045"
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "removed": true
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Không còn Alert nào",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 0
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Quét bù: phát hiện thiếu và tạo lại",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/reconcile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "fixed": 1,
+          "alerts_created": 1
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Alert BR-02 được khôi phục",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210045",
+            "rule": "BR-02",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Quét bù lần hai: không còn gì để sửa",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/reconcile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "fixed": 0
+        }
+      }
+    }
+  ]
+}
