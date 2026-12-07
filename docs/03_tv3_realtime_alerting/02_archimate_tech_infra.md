@@ -115,7 +115,7 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 | **M7** | Đẩy WebSocket gom lô | Gộp các Alert trong ≈ 1 s thành một lượt cập nhật | Thêm tối đa ≈ 1 s độ trễ hiển thị (đã nằm trong ngân sách) |
 | **M8** | Nhiều instance Portal | Sticky session + pub/sub Redis chuyển tin giữa các instance | Thêm một thành phần phụ thuộc Redis |
 | **M9** | Exactly-once trong engine | `processing.guarantee=exactly_once_v2` (chu kỳ commit mặc định 100 ms) | Tốn thêm chút độ trễ nhưng tránh sinh Alert đôi khi engine khởi động lại |
-| **M10** | Quan sát từng chặng | Mỗi bản tin mang `timestamp`, `ingest_at`, `alert_at`; Prometheus ghi p50 / p95 / p99 | Cần kỷ luật đồng bộ đồng hồ (NTP) giữa các node |
+| **M10** | Quan sát từng chặng (Mock API có endpoint `GET /api/v1/metrics`, kịch bản `TC-14`) | Mỗi bản tin mang `timestamp`, `ingest_at`, `alert_at`; Prometheus ghi p50 / p95 / p99 | Cần kỷ luật đồng bộ đồng hồ (NTP) giữa các node |
 
 ---
 

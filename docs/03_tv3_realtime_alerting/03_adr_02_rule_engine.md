@@ -122,7 +122,7 @@ Chọn **Phương án 2: In-memory Stream Rule Engine** cho `Fast Alerting Engin
 
 ### 5.2 Bảng luật cấu hình được
 
-Bảng luật (ngưỡng 3.0, 4.0, 14 ngày, mức độ) lưu ở bảng `alert_rules` trong PostgreSQL. Engine **nạp khi khởi động và làm mới mỗi 60 giây**, rồi đánh giá hoàn toàn trong bộ nhớ nên không đọc cơ sở dữ liệu trên đường nóng. Nhờ vậy đổi ngưỡng (ví dụ `BR-01` từ 3.0 lên 4.0, như kịch bản thay đổi ở tài liệu rủi ro của TV1) không cần triển khai lại.
+Bảng luật (ngưỡng 3.0, 4.0, 14 ngày, mức độ) lưu ở bảng `alert_rules` trong PostgreSQL. Engine **nạp khi khởi động và làm mới mỗi 60 giây**, rồi đánh giá hoàn toàn trong bộ nhớ nên không đọc cơ sở dữ liệu trên đường nóng. Nhờ vậy đổi ngưỡng (ví dụ `BR-01` từ 3.0 lên 4.0, như kịch bản thay đổi ở tài liệu rủi ro của TV1) không cần triển khai lại. Mock API mô phỏng cơ chế này bằng `POST /api/v1/admin/rules` với chu kỳ nạp 60 giây theo đồng hồ ảo (kịch bản `TC-13`).
 
 ### 5.3 Xử lý luật theo sự vắng mặt (`BR-02`)
 
@@ -132,6 +132,8 @@ Thiết kế hai lớp, vì engine chạy theo sự kiện không tự phát hi�
 |:---:|:---|:---|
 | **Hẹn giờ trong engine** | Bộ hẹn giờ theo đồng hồ (*punctuator* của Kafka Streams) định kỳ (đề xuất 15 phút) duyệt state store, tìm sinh viên có lần hoạt động cuối cách hiện tại > 14 ngày và chưa có Alert `BR-02` | Phát cảnh báo trễ tối đa 15 phút so với thời điểm vượt ngưỡng (14 ngày tính theo ngày nên chấp nhận được) |
 | **Quét bù hằng đêm** | Cronjob chạy SQL trên Student 360 Master DB đối soát với Alert đã có, bổ sung phần sót (ví dụ do mất state) | Lưới an toàn, không nằm trên đường nóng |
+
+Hai lớp này được Mock API mô phỏng bằng `POST /api/v1/admin/sweep` (bộ hẹn giờ) và `POST /api/v1/admin/reconcile` (quét bù), dùng đồng hồ ảo để không phải chờ 15 ngày thật (kịch bản `TC-10`, `TC-11`).
 
 Như vậy Cronjob **không bị loại bỏ hoàn toàn**: nó đảm nhận đúng vai phù hợp nhất (đối soát chậm, không có SLA giây), còn đường nóng dùng stream.
 
@@ -147,6 +149,8 @@ Kết quả khi nhận `GRADE_UPDATED` có `version` cao hơn, giả sử trư�
 | 8.0 → 2.0 | `BR-01` đúng | Không | Không có | **Tạo mới** `WARNING` (đi theo luồng chính BPMN 1) |
 | Điểm không đổi mức (2.0 → 2.5) | `BR-01` vẫn đúng | Không | `WARNING` | Giữ nguyên Alert, cập nhật điểm trong lịch sử |
 | Bất kỳ | Bất kỳ | Bất kỳ | `RESOLVED` | Giữ `RESOLVED`, chỉ ghi mục audit về việc đính chính |
+
+Sau khi một Alert đã `RESOLVED`, các sự kiện hoặc lần quét tiếp theo **không tạo Alert mới** nếu mức độ không nặng hơn mức đã xử lý (tránh báo lại mỗi ngày); chỉ khi nặng hơn (ví dụ `WARNING` đã xử lý rồi thêm `BR-01` thành `CRITICAL`) mới tạo Alert mới (kịch bản `TC-12`).
 
 Bảng trên giả định sinh viên chỉ có một môn vi phạm. Nếu sinh viên còn môn khác vi phạm thì Alert vẫn `ACTIVE` sau khi sửa điểm một môn, vì chỉ thu hồi khi hết `triggers`.
 

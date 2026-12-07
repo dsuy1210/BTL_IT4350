@@ -197,7 +197,11 @@ def run_steps(cli, sc, log):
                 errs, info = run_bulk(cli, sc["generator"], exp)
                 log("    %s %s -> %s" % (st["id"], st["note"], info))
             else:
-                code, js = cli.call(req["method"], req["path"], req.get("body"))
+                path = req["path"]
+                if "{alert_id}" in path:                       # dung Alert moi nhat lam muc tieu
+                    _, al = cli.call("GET", "/api/v1/alerts")
+                    path = path.replace("{alert_id}", al["alerts"][-1]["alert_id"])
+                code, js = cli.call(req["method"], path, req.get("body"))
                 errs = check_response(exp, code, js)
                 if req["method"] == "GET" and js is not None:
                     errs += check_alerts(exp, js)

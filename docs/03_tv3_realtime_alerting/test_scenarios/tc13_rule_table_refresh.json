@@ -1,0 +1,201 @@
+{
+  "scenario_id": "TC-13",
+  "name": "Đổi ngưỡng luật không cần triển khai lại, có hiệu lực sau chu kỳ nạp 60 giây",
+  "description": "Bảng luật cấu hình được: đổi ngưỡng BR-01 từ 3.0 lên 4.0; engine chỉ dùng ngưỡng mới sau 60 giây (đồng hồ ảo). Quét bù tính lại các Alert cũ theo ngưỡng mới.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-06"
+    ],
+    "adr": "ADR-02 mục 5.2"
+  },
+  "requires_extension": [
+    "POST /api/v1/admin/rules",
+    "GET /api/v1/admin/rules",
+    "POST /api/v1/admin/clock",
+    "POST /api/v1/admin/reconcile"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm 3.5 (sát ngưỡng): Alert INFO theo luật cũ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-A",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 3.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "severity": "INFO"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Đổi ngưỡng BR-01 thành 4.0",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/rules",
+        "body": {
+          "poor": 4.0,
+          "near": 5.0
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "applies_in_seconds": 60
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Ngưỡng mới đang chờ, chưa có hiệu lực",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/admin/rules"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "active": {
+            "poor": 3.0
+          },
+          "pending": {
+            "poor": 4.0
+          }
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Trước khi hết chu kỳ: điểm 3.6 vẫn xử lý theo luật cũ (INFO)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-B",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210002",
+          "course_id": "IT4350",
+          "score": 3.6,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "severity": "INFO"
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Tiến đồng hồ ảo 61 giây",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 61
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Sau chu kỳ: điểm 3.7 xử lý theo ngưỡng mới (WARNING, BR-01)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-C",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210003",
+          "course_id": "IT4350",
+          "score": 3.7,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "severity": "WARNING",
+          "rule": "BR-01"
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Quét bù tính lại 2 Alert cũ theo ngưỡng mới",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/reconcile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "fixed": 2,
+          "alerts_updated": 2
+        }
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Cả 3 Alert đều là BR-01 WARNING",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_active_count": 3,
+        "all_alerts_match": {
+          "rule": "BR-01",
+          "severity": "WARNING",
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "id": "S9",
+      "note": "Ngưỡng không hợp lệ bị từ chối",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/rules",
+        "body": {
+          "poor": 8.0,
+          "near": 5.0
+        }
+      },
+      "expect": {
+        "http_status": 400
+      }
+    }
+  ]
+}

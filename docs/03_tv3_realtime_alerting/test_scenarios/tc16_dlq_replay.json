@@ -1,0 +1,163 @@
+{
+  "scenario_id": "TC-16",
+  "name": "Xử lý lại bản tin trong Dead Letter Queue sau khi sửa",
+  "description": "Bản tin sai schema vào DLQ; sau khi sửa lỗi, xử lý lại thì được áp dụng bình thường và rời khỏi DLQ. Sửa chưa đủ thì vẫn ở lại DLQ.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-08"
+    ],
+    "adr": "02_archimate mục 6"
+  },
+  "requires_extension": [
+    "POST /api/v1/admin/dlq/replay",
+    "GET /api/v1/dlq"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Bản tin thiếu student_id",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-BAD-1",
+          "event_type": "GRADE_SUBMITTED",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 400
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Có 1 bản tin trong DLQ",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dlq"
+      },
+      "expect": {
+        "http_status": 200,
+        "dlq_count": 1,
+        "dlq_event_ids": [
+          "EVT-BAD-1"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Xử lý lại nhưng chưa sửa gì: vẫn lỗi, ở lại DLQ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/dlq/replay",
+        "body": {
+          "event_id": "EVT-BAD-1"
+        }
+      },
+      "expect": {
+        "http_status": 400,
+        "json": {
+          "still_in_dlq": true
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Vẫn 1 bản tin trong DLQ",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dlq"
+      },
+      "expect": {
+        "http_status": 200,
+        "dlq_count": 1
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Sửa student_id rồi xử lý lại",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/dlq/replay",
+        "body": {
+          "event_id": "EVT-BAD-1",
+          "fix": {
+            "student_id": "20210001"
+          }
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "replayed": true,
+          "result": {
+            "alert_created": true
+          }
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "note": "DLQ rỗng",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dlq"
+      },
+      "expect": {
+        "http_status": 200,
+        "dlq_count": 0
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Alert đã được tạo",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Xử lý lại lần nữa: không còn bản tin chờ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/dlq/replay",
+        "body": {
+          "event_id": "EVT-BAD-1",
+          "fix": {
+            "student_id": "20210001"
+          }
+        }
+      },
+      "expect": {
+        "http_status": 404
+      }
+    }
+  ]
+}

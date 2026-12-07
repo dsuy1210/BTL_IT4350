@@ -1,0 +1,182 @@
+{
+  "scenario_id": "TC-12",
+  "name": "Alert đã RESOLVED không bị báo lại, trừ khi nặng hơn",
+  "description": "Sau khi Cố vấn xử lý xong (RESOLVED), các lần quét hay sự kiện cùng mức không tạo Alert mới; chỉ khi tình trạng nặng hơn mức đã xử lý mới tạo Alert mới.",
+  "traceability": {
+    "req": [
+      "REQ-02",
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-07"
+    ],
+    "adr": "ADR-02 mục 5.4"
+  },
+  "requires_extension": [
+    "POST /api/v1/stream/lms",
+    "POST /api/v1/admin/clock",
+    "POST /api/v1/admin/sweep",
+    "POST /api/v1/alerts/{id}/resolve"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Sinh viên hoạt động LMS",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/lms",
+        "body": {
+          "event_id": "LMS-001",
+          "event_type": "LMS_ACTIVITY",
+          "student_id": "20210045"
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Tiến đồng hồ ảo 15 ngày",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 1296000
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Bộ hẹn giờ tạo Alert BR-02 (WARNING)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/sweep"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alerts_created": 1
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Cố vấn xử lý xong: ACTIVE -> RESOLVED",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/alerts/{alert_id}/resolve"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "status": "RESOLVED"
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Tiến thêm 1 ngày (vắng 16 ngày)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/clock",
+        "body": {
+          "advance_seconds": 86400
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Quét lại: số ngày đổi nhưng không báo lại",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/sweep"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "updated": 1,
+          "alerts_created": 0
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Vẫn chỉ 1 Alert, trạng thái RESOLVED",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210045",
+            "status": "RESOLVED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Thêm điểm 2.0: BR-03 CRITICAL nặng hơn mức đã xử lý -> tạo Alert mới",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210045",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true
+        }
+      }
+    },
+    {
+      "id": "S9",
+      "note": "Có 2 Alert: 1 RESOLVED, 1 CRITICAL ACTIVE",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 2,
+        "alerts_contain": [
+          {
+            "status": "RESOLVED"
+          },
+          {
+            "severity": "CRITICAL",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ]
+}

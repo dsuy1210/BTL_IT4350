@@ -1,0 +1,447 @@
+{
+  "scenario_id": "TC-14",
+  "name": "Số đo vận hành và cảnh báo vận hành",
+  "description": "Endpoint metrics cung cấp độ trễ p50/p95/p99, bộ đếm sự kiện, consumer lag; cảnh báo vận hành khi consumer lag vượt 10.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-09",
+      "NFR-01"
+    ],
+    "adr": "02_archimate mục 5 (M10)"
+  },
+  "requires_extension": [
+    "GET /api/v1/metrics",
+    "POST /api/v1/admin/engine"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Sự kiện 1",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Sự kiện 2",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-2",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210002",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Sự kiện 3",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-3",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210003",
+          "course_id": "IT4350",
+          "score": 2.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Gửi lại sự kiện 1 (trùng)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": true
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Một bản tin sai schema",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-BAD",
+          "event_type": "GRADE_SUBMITTED"
+        }
+      },
+      "expect": {
+        "http_status": 400
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Bộ đếm và độ trễ khớp, không có cảnh báo vận hành",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/metrics"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "latency_seconds": {
+            "count": 3
+          },
+          "events": {
+            "received": 4,
+            "duplicates_blocked": 1,
+            "processed": 3,
+            "rejected": 1
+          },
+          "consumer_lag": 0,
+          "alerts": {
+            "active": 2
+          },
+          "dlq_pending": 1,
+          "ops_alarm_count": 0
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Tạm dừng engine",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/engine",
+        "body": {
+          "state": "PAUSED"
+        }
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Xếp hàng sự kiện 1 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q0",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220000",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S9",
+      "note": "Xếp hàng sự kiện 2 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220001",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "note": "Xếp hàng sự kiện 3 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q2",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220002",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S11",
+      "note": "Xếp hàng sự kiện 4 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q3",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220003",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "note": "Xếp hàng sự kiện 5 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q4",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220004",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S13",
+      "note": "Xếp hàng sự kiện 6 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q5",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220005",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S14",
+      "note": "Xếp hàng sự kiện 7 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q6",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220006",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S15",
+      "note": "Xếp hàng sự kiện 8 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q7",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220007",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S16",
+      "note": "Xếp hàng sự kiện 9 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q8",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220008",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S17",
+      "note": "Xếp hàng sự kiện 10 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q9",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220009",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S18",
+      "note": "Xếp hàng sự kiện 11 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q10",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220010",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S19",
+      "note": "Xếp hàng sự kiện 12 khi engine dừng",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-Q11",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20220011",
+          "course_id": "IT4350",
+          "score": 6.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "queued": true
+        }
+      }
+    },
+    {
+      "id": "S20",
+      "note": "12 sự kiện chờ: consumer lag vượt 10, có cảnh báo vận hành",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/metrics"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "consumer_lag": 12,
+          "ops_alarm_count": 1
+        }
+      }
+    }
+  ]
+}

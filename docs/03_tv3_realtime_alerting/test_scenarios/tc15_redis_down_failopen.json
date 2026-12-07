@@ -1,0 +1,186 @@
+{
+  "scenario_id": "TC-15",
+  "name": "Redis chết: fail-open, lớp version vẫn chặn trùng",
+  "description": "Khi Redis chết, mất lớp lọc trùng nhanh (L1) và không đọc được chỉ số hiện tại: hệ thống vẫn nhận sự kiện, lớp version (L2) vẫn chặn bản trùng; luật cần chỉ số tổng hợp (BR-02) tạm hoãn rồi được bù khi Redis hồi phục.",
+  "traceability": {
+    "req": [
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-03",
+      "NFR-04"
+    ],
+    "adr": "02_archimate mục 6 và 7"
+  },
+  "requires_extension": [
+    "POST /api/v1/admin/redis",
+    "POST /api/v1/stream/lms",
+    "POST /api/v1/admin/reconcile"
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Điểm 2.5: tạo Alert WARNING",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "severity": "WARNING"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Redis chết",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/redis",
+        "body": {
+          "state": "DOWN"
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "redis": "DOWN"
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Gửi lại bản tin: L1 không còn, nhưng L2 chặn (stale), không sinh Alert",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-1",
+          "event_type": "GRADE_SUBMITTED",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "score": 2.5,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_duplicate": false,
+          "is_stale": true,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Vắng LMS 17 ngày: BR-02 bị tạm hoãn (không đọc được chỉ số)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/lms",
+        "body": {
+          "event_id": "LMS-1",
+          "event_type": "LMS_INACTIVITY",
+          "student_id": "20210001",
+          "days_inactive": 17
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_updated": false
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Alert vẫn WARNING, chưa nâng CRITICAL",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "severity": "WARNING",
+            "rule": "BR-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Redis hồi phục",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/redis",
+        "body": {
+          "state": "UP"
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "redis": "UP"
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Quét bù: BR-02 được tính lại, Alert nâng CRITICAL",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/reconcile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "fixed": 1,
+          "alerts_updated": 1
+        }
+      }
+    },
+    {
+      "id": "S8",
+      "note": "Alert CRITICAL (BR-03)",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "severity": "CRITICAL",
+            "rule": "BR-03",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    }
+  ]
+}

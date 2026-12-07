@@ -47,7 +47,7 @@ rồi mở trình duyệt tại **`http://localhost:8000/ui/`**. Server tự ph�
 | Thành phần | Hành vi |
 |:---|:---|
 | Bảng Academic Alert | Dữ liệu **thật** từ API, cập nhật tức thì qua kênh đẩy SSE (mô phỏng WebSocket của `SVC-05`) |
-| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.5 thu hồi Alert (`ACTIVE → REVOKED`) |
+| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.5 thu hồi Alert (`ACTIVE → REVOKED`). Chỉ hiện ở tab Cảnh Báo Nhanh, các tab khác tự ẩn |
 | Nút "Xử Lý Cảnh Báo" | Gọi `resolve`: `ACTIVE → RESOLVED` |
 | Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi |
 | Chấm trạng thái góc dưới | Cho biết đã kết nối API hay chưa |
@@ -69,6 +69,15 @@ Muốn gắn cố định (mở `mock-ui/index.html` trực tiếp, không qua `
 | `POST` | `/api/v1/admin/engine` | `{"state": "PAUSED"}` hoặc `"RUNNING"`: tạm dừng và chạy lại engine (xử lý bù hàng đợi) |
 | `GET` | `/api/v1/dlq` | Bản tin sai schema đã vào Dead Letter Queue |
 | `POST` | `/api/v1/reset` | Xóa trạng thái để chạy lại từ đầu |
+| `GET` | `/api/v1/notifications` | Thư đã gửi (nhắc, đính chính) và số thư nhắc bị chặn do giới hạn 1 thư/giờ |
+| `POST` | `/api/v1/admin/clock` | Tiến **đồng hồ ảo**: `{"advance_seconds": N}`, để kiểm thử "hết hạn 7 ngày", "1 thư/giờ", "vắng 14 ngày" mà không phải chờ |
+| `POST` | `/api/v1/admin/sweep` | Mô phỏng **bộ hẹn giờ** `BR-02` của engine (ADR 02 mục 5.3); đặt biến `SWEEP_INTERVAL=900` để server tự chạy mỗi 15 phút |
+| `POST` | `/api/v1/admin/reconcile` | Mô phỏng **quét bù hằng đêm**: tính lại luật cho mọi sinh viên, tạo lại phần sót |
+| `GET` / `POST` | `/api/v1/admin/rules` | Xem / đổi **bảng luật** (`poor`, `near`, `inactive_days`); ngưỡng mới chỉ có hiệu lực sau chu kỳ nạp 60 giây theo đồng hồ ảo (ADR 02 mục 5.2) |
+| `GET` | `/api/v1/metrics` | **Số đo vận hành** (NFR-09): độ trễ p50/p95/p99, bộ đếm sự kiện, consumer lag, cảnh báo vận hành (lag > 10, p99 > 20 s) |
+| `POST` | `/api/v1/admin/redis` | `{"state": "DOWN"}` giả lập Redis chết: fail-open, bỏ lớp chống trùng L1, tạm hoãn `BR-02` |
+| `POST` | `/api/v1/admin/dlq/replay` | Xử lý lại bản tin trong DLQ sau khi sửa: `{"event_id": ..., "fix": {...}}` |
+| `POST` | `/api/v1/admin/lose-state` | Gây lỗi giả lập: engine "mất" Alert của một sinh viên (để thử quét bù) |
 | `GET` | `/api/v1/alerts/stream` | Kênh đẩy sự kiện (SSE): `alert_created`, `alert_updated`, `alert_revoked`, `alert_resolved`, `reset` |
 | `GET` | `/ui/` | Giao diện của TV2 kèm cầu nối `ui_bridge.js` |
 
@@ -96,21 +105,33 @@ curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: applic
 
 ```
 Ma         Kich ban                                           Ket qua  Thoi gian
-ADR02-7    Đợt nhập điểm cuối kỳ và đính chính điểm           PASS     0.96s
+ADR02-7    Đợt nhập điểm cuối kỳ và đính chính điểm           PASS     0.86s
 ADR02-5.4  Bảng chuyển trạng thái khi sửa điểm                PASS     0.01s
 TC-01      Điểm kém kích hoạt Fast Alert                      PASS     0.00s
 TC-02      Chống trùng lặp (Idempotency)                      PASS     0.00s
 TC-03      Sửa điểm thu hồi cảnh báo                          PASS     0.00s
 TC-04      Bản tin version cũ đến muộn                        PASS     0.00s
-TC-05      Đợt nhập điểm cuối kỳ: 5.000 bản tin cùng lúc      PASS     0.99s
+TC-05      Đợt nhập điểm cuối kỳ: 5.000 bản tin cùng lúc      PASS     1.00s
 TC-06      Bản tin sai schema vào Dead Letter Queue           PASS     0.00s
 TC-07      Fast Alerting Engine tạm dừng rồi chạy lại         PASS     0.00s
-TONG: 9/9 kich ban dat
+TC-08      Khóa chống trùng hết hạn sau 7 ngày, lớp version v PASS     0.00s
+TC-09      Giới hạn 1 thư nhắc mỗi giờ cho mỗi sinh viên      PASS     0.00s
+TC-10      Bộ hẹn giờ BR-02: phát hiện sinh viên vắng LMS > 1 PASS     0.00s
+TC-11      Quét bù hằng đêm bổ sung Alert bị sót do mất state PASS     0.00s
+TC-12      Alert đã RESOLVED không bị báo lại, trừ khi nặng h PASS     0.00s
+TC-13      Đổi ngưỡng luật không cần triển khai lại, có hiệu  PASS     0.00s
+TC-14      Số đo vận hành và cảnh báo vận hành                PASS     0.00s
+TC-15      Redis chết: fail-open, lớp version vẫn chặn trùng  PASS     0.00s
+TC-16      Xử lý lại bản tin trong Dead Letter Queue sau khi  PASS     0.00s
+==============================================================================
+TONG: 18/18 kich ban dat
 ```
+
+Các kịch bản `TC-08..TC-16` kiểm chứng bộ hẹn giờ `BR-02`, quét bù, hết hạn khóa chống trùng 7 ngày, giới hạn 1 thư/giờ, quy tắc `RESOLVED`, bảng luật nạp lại 60 giây, số đo vận hành, Redis chết và xử lý lại DLQ bằng đồng hồ ảo.
 
 Kịch bản đợt nhập điểm (TC-05): 5.000 bản tin gồm 4.750 sự kiện duy nhất và 250 bản trùng → chặn đủ 250, tạo đúng 380 Alert, không mất sự kiện.
 
-**Kiểm tra chất lượng của chính bộ test (mutation test):** khi cố ý phá từng cơ chế trong `server.py` (bỏ chống trùng, bỏ kiểm tra `version`, bỏ thu hồi, không đổi mức, bỏ xử lý `RESOLVED`, bỏ ghi DLQ), bộ kiểm thử đều **báo lỗi** ở đúng kịch bản liên quan. Lần kiểm tra đầu phát hiện hai case B, C chưa kiểm cờ `alert_updated`, đã được bổ sung.
+**Kiểm tra chất lượng của chính bộ test (mutation test):** khi cố ý phá từng cơ chế trong `server.py` (24 lỗi cố ý: bỏ chống trùng, bỏ kiểm tra `version`, bỏ thu hồi, không đổi mức, bỏ xử lý `RESOLVED`, bỏ ghi DLQ, khóa không hết hạn, bỏ giới hạn email, bộ hẹn giờ không cập nhật, quét bù không làm gì, luật không nạp lại, Redis chết vẫn dùng L1, bỏ cảnh báo vận hành, xử lý lại DLQ không đánh dấu...), bộ kiểm thử đều **báo lỗi** ở đúng kịch bản liên quan. Hai lần kiểm tra phát hiện các chỗ test còn hổng (cờ `alert_updated` ở case B, C và quy tắc `RESOLVED`), đã được bổ sung.
 
 ## 📁 Cấu trúc
 ```

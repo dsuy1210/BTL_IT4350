@@ -26,6 +26,11 @@ PORT = int(os.environ.get("PORT", "8000"))
 POOR_SCORE = 3.0          # BR-01: diem < 3.0
 NEAR_SCORE = 4.0          # BR-04: 3.0 <= diem < 4.0
 INACTIVE_DAYS = 14        # BR-02: khong hoat dong LMS > 14 ngay
+IDEMPOTENCY_TTL = 7 * 86400   # khoa chong trung event_id giu 7 ngay (NFR-04)
+EMAIL_WINDOW = 3600           # toi da 1 thu nhac / sinh vien / gio (NFR-07)
+RULE_REFRESH = 60             # engine nap lai bang luat moi 60 giay (ADR-02 muc 5.2)
+P99_WARN = 20.0               # canh bao van hanh khi p99 > 20 s (NFR-09)
+LAG_WARN = 10                 # canh bao van hanh khi consumer lag > 10 (NFR-09)
 GRADE_TYPES = ("GRADE_SUBMITTED", "GRADE_UPDATED")
 LMS_TYPES = ("LMS_ACTIVITY", "LMS_INACTIVITY")
 LOCK = threading.RLock()
@@ -60,7 +65,16 @@ class State:
         self.reset()
 
     def reset(self):
-        self.seen = set()          # lop L1: event_id da xu ly
+        self.rules = {"poor": POOR_SCORE, "near": NEAR_SCORE, "inactive_days": INACTIVE_DAYS}
+        self.rules_pending = None  # bang luat moi cho den khi het chu ky nap lai
+        self.latencies = []        # do tre xu ly tung su kien (giay)
+        self.redis = "UP"          # UP / DOWN: gia lap Redis (lop L1 va chi so hien tai) bi chet
+        self.offset = 0.0          # dong ho ao (giay): de kiem thu "het han 7 ngay", "1 thu/gio", "vang 14 ngay"
+        self.last_activity = {}    # student_id -> thoi diem hoat dong LMS cuoi (dong ho ao)
+        self.notifications = []    # thu da gui (mo phong SMTP cua SVC-05)
+        self.suppressed = 0        # thu nhac bi chan do gioi han 1 thu/gio
+        self.last_email = {}       # student_id -> thoi diem thu nhac gan nhat
+        self.seen = {}             # lop L1: event_id -> thoi diem het han
         self.grades = {}           # student_id -> {course_id: {score, version, ...}}
         self.lms = {}              # student_id -> so ngay khong hoat dong
         self.alerts = []           # theo thu tu tao
@@ -75,6 +89,11 @@ class State:
 
 
 S = State()
+
+
+def vnow():
+    """Thoi gian theo dong ho ao (thoi gian that + do lech do /admin/clock them vao)."""
+    return time.time() + S.offset
 
 
 # --------------------------------------------------------------------------- kiem tra schema
@@ -123,18 +142,27 @@ def validate_lms(b):
 def reject(body, reason, t0):
     S.stats["rejected"] += 1
     eid = body.get("event_id") if isinstance(body, dict) else None
-    S.dlq.append({"event_id": eid, "reason": reason, "received_at": now_iso(), "payload": body})
+    S.dlq.append({"event_id": eid, "reason": reason, "received_at": now_iso(), "payload": body, "replayed": False})
     return 400, {"error": reason, "sent_to_dlq": True}
 
 
 # --------------------------------------------------------------------------- Fast Alerting Engine
+def refresh_rules():
+    """Engine nap lai bang luat sau moi RULE_REFRESH giay (dong ho ao), khong can trien khai lai."""
+    p = S.rules_pending
+    if p and vnow() >= p["apply_at"]:
+        S.rules, S.rules_pending = p["rules"], None
+
+
 def evaluate(sid):
     """Danh gia BR-01..BR-04 cho mot sinh vien. Tra ve None hoac (rule, severity, course_id, triggers, reason)."""
+    refresh_rules()
+    rl = S.rules
     courses = S.grades.get(sid, {})
-    br01 = sorted(c for c, g in courses.items() if g["score"] < POOR_SCORE)
-    br04 = sorted(c for c, g in courses.items() if POOR_SCORE <= g["score"] < NEAR_SCORE)
+    br01 = sorted(c for c, g in courses.items() if g["score"] < rl["poor"])
+    br04 = sorted(c for c, g in courses.items() if rl["poor"] <= g["score"] < rl["near"])
     days = S.lms.get(sid, 0)
-    br02 = days > INACTIVE_DAYS
+    br02 = days > rl["inactive_days"] and S.redis == "UP"   # Redis chet: chi so hien tai khong doc duoc, tam hoan BR-02
     triggers = ["BR-01:" + c for c in br01] + (["BR-02"] if br02 else []) + ["BR-04:" + c for c in br04]
     if br01 and br02:
         rule, sev = "BR-03", "CRITICAL"
@@ -148,9 +176,9 @@ def evaluate(sid):
         return None
     parts = []
     for c in br01:
-        parts.append("Điểm %s = %.1f (< 3.0)" % (c, courses[c]["score"]))
+        parts.append("Điểm %s = %.1f (< %.1f)" % (c, courses[c]["score"], rl["poor"]))
     if br02:
-        parts.append("vắng LMS %s ngày (> 14)" % days)
+        parts.append("vắng LMS %s ngày (> %s)" % (days, rl["inactive_days"]))
     for c in br04:
         parts.append("Điểm %s = %.1f (sát ngưỡng)" % (c, courses[c]["score"]))
     course = (br01 or br04 or ["*"])[0]
@@ -173,6 +201,9 @@ def reconcile(sid, t0, ev, correction):
         out.update({"alert_id": last["alert_id"], "audit_logged": True})
         return out
 
+    if last and last["status"] == "RESOLVED" and desired and _rank(desired[1]) <= _rank(last["severity"]):
+        return out                                                  # Co van da xu ly: khong canh bao lai neu khong nang hon
+
     if desired is None:
         if active:
             active["status"] = "REVOKED"
@@ -180,6 +211,7 @@ def reconcile(sid, t0, ev, correction):
             active["revoke_latency_seconds"] = round(time.time() - t0, 4)
             active["history"].append({"at": now_iso(), "change": "REVOKED", "event_id": ev})
             publish("alert_revoked", active)
+            notify(sid, active, "CORRECTION")
             out.update({"alert_revoked": True, "alert_id": active["alert_id"]})
         return out
 
@@ -195,6 +227,7 @@ def reconcile(sid, t0, ev, correction):
         S.alerts.append(a)
         S.last[sid] = a
         publish("alert_created", a)
+        notify(sid, a, "REMINDER")
         out.update({"alert_created": True, "alert_id": a["alert_id"], "severity": sev, "rule": rule})
         return out
 
@@ -205,11 +238,27 @@ def reconcile(sid, t0, ev, correction):
             active["history"].append({"at": now_iso(), "change": move, "from": active["severity"],
                                       "to": sev, "rule": rule, "event_id": ev})
             out["alert_updated"] = True
+            notify(sid, active, "REMINDER" if move == "ESCALATED" else "CORRECTION")
         active.update({"rule": rule, "severity": sev, "course_id": course, "triggers": triggers,
                        "reason": reason, "updated_at": now_iso()})
         publish("alert_updated", active)
     out.update({"alert_id": active["alert_id"], "severity": active["severity"], "rule": active["rule"]})
     return out
+
+
+def notify(sid, alert, kind):
+    """Mo phong gui email. REMINDER (nhac) bi gioi han 1 thu/gio/sinh vien; CORRECTION (dinh chinh) khong bi gioi han."""
+    now = vnow()
+    if kind == "REMINDER":
+        last = S.last_email.get(sid)
+        if last is not None and now - last < EMAIL_WINDOW:
+            S.suppressed += 1
+            return False
+        S.last_email[sid] = now
+    S.notifications.append({"to": sid, "alert_id": alert["alert_id"], "type": kind, "severity": alert["severity"],
+                            "sent_at": now_iso(),
+                            "subject": ("Cảnh báo học vụ mới" if kind == "REMINDER" else "Đính chính cảnh báo học vụ")})
+    return True
 
 
 def _rank(sev):
@@ -234,7 +283,9 @@ def apply_grade(b, t0):
 
 def apply_lms(b, t0):
     sid = b["student_id"]
-    S.lms[sid] = b.get("days_inactive", 0) if b["event_type"] == "LMS_INACTIVITY" else 0
+    days = b.get("days_inactive", 0) if b["event_type"] == "LMS_INACTIVITY" else 0
+    S.lms[sid] = days
+    S.last_activity[sid] = vnow() - days * 86400
     S.stats["processed"] += 1
     base = {"event_id": b["event_id"], "is_duplicate": False, "is_stale": False, "queued": False}
     base.update(reconcile(sid, t0, b["event_id"], correction=False))
@@ -248,17 +299,83 @@ def ingest(body, kind, t0):
         return reject(body, err, t0)
     ev = body["event_id"]
     S.stats["received"] += 1
-    if ev in S.seen:                                               # lop L1: chong trung
-        S.stats["duplicates_blocked"] += 1
-        return 200, {"event_id": ev, "is_duplicate": True, "is_stale": False, "queued": False,
-                     "alert_created": False, "alert_revoked": False, "alert_updated": False}
-    S.seen.add(ev)
+    if S.redis == "UP":                                            # Redis chet: bo qua L1 (fail-open), L2 / L3 van chan trung
+        exp = S.seen.get(ev)
+        if exp is not None and exp > vnow():                       # lop L1: chong trung (con han 7 ngay)
+            S.stats["duplicates_blocked"] += 1
+            return 200, {"event_id": ev, "is_duplicate": True, "is_stale": False, "queued": False,
+                         "alert_created": False, "alert_revoked": False, "alert_updated": False}
+        S.seen[ev] = vnow() + IDEMPOTENCY_TTL
     if S.engine != "RUNNING":                                      # SVC-04 tam dung: van nhan, xep hang cho
         S.backlog.append((kind, body, t0))
         S.stats["queued"] += 1
         return 200, {"event_id": ev, "is_duplicate": False, "is_stale": False, "queued": True,
                      "alert_created": False, "alert_revoked": False, "alert_updated": False}
-    return 200, (apply_grade if kind == "grade" else apply_lms)(body, t0)
+    res = (apply_grade if kind == "grade" else apply_lms)(body, t0)
+    S.latencies.append(time.time() - t0)
+    return 200, res
+
+
+def sweep_br02(t0):
+    """Mo phong bo hen gio trong engine (punctuator): duyet sinh vien, tinh lai so ngay khong hoat dong LMS (ADR-02 muc 5.3)."""
+    r = {"checked": 0, "updated": 0, "alerts_created": 0, "alerts_revoked": 0, "alerts_updated": 0}
+    for sid, last in list(S.last_activity.items()):
+        r["checked"] += 1
+        days = int((vnow() - last) // 86400)
+        if days != S.lms.get(sid, 0):
+            S.lms[sid] = days
+            r["updated"] += 1
+            out = reconcile(sid, t0, "SWEEP", False)
+            r["alerts_created"] += out["alert_created"]
+            r["alerts_revoked"] += out["alert_revoked"]
+            r["alerts_updated"] += out["alert_updated"]
+    return r
+
+
+def reconcile_all(t0):
+    """Mo phong quet bu hang dem: tinh lai luat cho moi sinh vien, bo sung / sua phan sot (vd do mat state)."""
+    r = {"checked": 0, "fixed": 0, "alerts_created": 0, "alerts_revoked": 0, "alerts_updated": 0}
+    for sid in sorted(set(S.grades) | set(S.lms)):
+        last = S.last.get(sid)
+        if last and last["status"] == "RESOLVED":
+            continue
+        r["checked"] += 1
+        out = reconcile(sid, t0, "RECONCILE", False)
+        n = out["alert_created"] + out["alert_revoked"] + out["alert_updated"]
+        r["fixed"] += 1 if n else 0
+        r["alerts_created"] += out["alert_created"]
+        r["alerts_revoked"] += out["alert_revoked"]
+        r["alerts_updated"] += out["alert_updated"]
+    return r
+
+
+def replay_dlq(eid, fix, t0):
+    """Xu ly lai ban tin trong DLQ sau khi da sua (NFR-08)."""
+    entry = next((d for d in S.dlq if d["event_id"] == eid and not d["replayed"]), None)
+    if entry is None:
+        return 404, {"error": "khong co ban tin cho xu ly lai trong DLQ voi event_id " + str(eid)}
+    if not isinstance(entry["payload"], dict):
+        return 400, {"error": "ban tin goc khong phai JSON object, khong the xu ly lai"}
+    body = dict(entry["payload"])
+    body.update(fix or {})
+    kind = "grade" if body.get("event_type") in GRADE_TYPES else "lms"
+    err = validate_grade(body) if kind == "grade" else validate_lms(body)
+    if err:
+        return 400, {"error": err, "still_in_dlq": True}
+    code, res = ingest(body, kind, t0)
+    entry["replayed"] = True
+    entry["replayed_at"] = now_iso()
+    return 200, {"replayed": True, "result": res}
+
+
+def lose_state(sid):
+    """Gia lap engine MAT state: xoa Alert dang ACTIVE cua sinh vien (de kiem thu quet bu)."""
+    a = S.last.get(sid)
+    if not a or a["status"] != "ACTIVE":
+        return {"removed": False}
+    S.alerts.remove(a)
+    del S.last[sid]
+    return {"removed": True, "alert_id": a["alert_id"]}
 
 
 def set_engine(state):
@@ -270,6 +387,7 @@ def set_engine(state):
         pending, S.backlog = S.backlog, []
         for kind, body, t0 in pending:
             (apply_grade if kind == "grade" else apply_lms)(body, t0)
+            S.latencies.append(time.time() - t0)
             done += 1
     return 200, {"state": S.engine, "backlog_processed": done}
 
@@ -302,6 +420,55 @@ def profile_payload(sid, optional=False):
                  "sources": ["Grading System", "LMS System"]}
 
 
+def dlq_payload():
+    pending = [d for d in S.dlq if not d["replayed"]]
+    return {"dlq_count": len(pending), "dlq_total": len(S.dlq), "dlq": pending,
+            "dlq_event_ids": [d["event_id"] for d in pending]}
+
+
+def pct(vals, p):
+    vals = sorted(vals)
+    return round(vals[min(len(vals) - 1, int(round(p / 100.0 * (len(vals) - 1))))], 6) if vals else 0.0
+
+
+def metrics_payload():
+    """So do van hanh (NFR-09): do tre p50/p95/p99, consumer lag, bo dem, canh bao van hanh."""
+    lat = S.latencies
+    p99 = pct(lat, 99)
+    lag = len(S.backlog)
+    alarms = []
+    if p99 > P99_WARN:
+        alarms.append("p99 > %.0f s (sap vi pham SLA 30 s)" % P99_WARN)
+    if lag > LAG_WARN:
+        alarms.append("consumer_lag > %d" % LAG_WARN)
+    by = {"ACTIVE": 0, "REVOKED": 0, "RESOLVED": 0}
+    for a in S.alerts:
+        by[a["status"]] += 1
+    return {"latency_seconds": {"count": len(lat), "p50": pct(lat, 50), "p95": pct(lat, 95), "p99": p99,
+                                "max": round(max(lat), 6) if lat else 0.0},
+            "note": "do tre cua mo phong trong mot tien trinh, khong phai do tren Kafka that",
+            "events": dict(S.stats), "consumer_lag": lag,
+            "alerts": {"active": by["ACTIVE"], "revoked": by["REVOKED"], "resolved": by["RESOLVED"]},
+            "dlq_pending": len([d for d in S.dlq if not d["replayed"]]),
+            "notifications": {"sent": len(S.notifications), "suppressed": S.suppressed},
+            "redis": S.redis, "ops_alarms": alarms, "ops_alarm_count": len(alarms)}
+
+
+def set_rules(body):
+    rl = dict(S.rules)
+    rl.update({k: body[k] for k in ("poor", "near", "inactive_days") if k in body})
+    ok = all(isinstance(rl[k], (int, float)) and not isinstance(rl[k], bool) for k in rl)
+    if not ok or not (0 <= rl["poor"] <= rl["near"] <= 10) or rl["inactive_days"] < 1:
+        return 400, {"error": "can 0 <= poor <= near <= 10 va inactive_days >= 1"}
+    S.rules_pending = {"rules": rl, "apply_at": vnow() + RULE_REFRESH}
+    return 200, {"active": S.rules, "pending": rl, "applies_in_seconds": RULE_REFRESH}
+
+
+def notifications_payload():
+    return {"notifications_count": len(S.notifications), "suppressed_count": S.suppressed,
+            "notifications": S.notifications}
+
+
 def health_payload():
     return {"status": "UP", "time": now_iso(), "services": {
         "SVC-01 Batch Ingestion Service": "IDLE",
@@ -309,7 +476,9 @@ def health_payload():
         "SVC-03 Student 360 Profile Service": "ACTIVE",
         "SVC-04 Fast Alerting Engine": S.engine,
         "SVC-05 Academic Portal & Notification Service": "CONNECTED"},
-        "stats": dict(S.stats, backlog=len(S.backlog), alerts=len(S.alerts), dlq=len(S.dlq))}
+        "dependencies": {"redis": S.redis},
+        "stats": dict(S.stats, backlog=len(S.backlog), alerts=len(S.alerts), dlq=len(S.dlq),
+                      notifications=len(S.notifications), clock_offset_seconds=int(S.offset))}
 
 
 # --------------------------------------------------------------------------- HTTP
@@ -432,9 +601,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, health_payload())
             if path == "/api/v1/alerts":
                 return self._send(200, alerts_payload(query))
+            if path == "/api/v1/notifications":
+                return self._send(200, notifications_payload())
             if path == "/api/v1/dlq":
-                return self._send(200, {"dlq_count": len(S.dlq), "dlq": S.dlq,
-                                        "dlq_event_ids": [d["event_id"] for d in S.dlq]})
+                return self._send(200, dlq_payload())
+            if path == "/api/v1/metrics":
+                return self._send(200, metrics_payload())
+            if path == "/api/v1/admin/rules":
+                refresh_rules()
+                return self._send(200, {"active": S.rules, "pending": (S.rules_pending or {}).get("rules"),
+                                        "refresh_seconds": RULE_REFRESH})
             m = re.fullmatch(r"/api/v1/students/([^/]+)/profile", path)
             if m:
                 code, obj = profile_payload(m.group(1), query.get("optional") == "1")
@@ -462,6 +638,34 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "can body {\"state\": \"RUNNING|PAUSED\"}"})
                 code, obj = set_engine(body.get("state"))
                 return self._send(code, obj)
+            if path == "/api/v1/admin/clock":
+                if not isinstance(body, dict) or not isinstance(body.get("advance_seconds"), (int, float)):
+                    return self._send(400, {"error": "can body {\"advance_seconds\": so giay}"})
+                S.offset += body["advance_seconds"]
+                return self._send(200, {"offset_seconds": int(S.offset)})
+            if path == "/api/v1/admin/rules":
+                if not isinstance(body, dict):
+                    return self._send(400, {"error": "can body {\"poor\": 4.0, ...}"})
+                code, obj = set_rules(body)
+                return self._send(code, obj)
+            if path == "/api/v1/admin/redis":
+                if not isinstance(body, dict) or body.get("state") not in ("UP", "DOWN"):
+                    return self._send(400, {"error": "can body {\"state\": \"UP|DOWN\"}"})
+                S.redis = body["state"]
+                return self._send(200, {"redis": S.redis})
+            if path == "/api/v1/admin/dlq/replay":
+                if not isinstance(body, dict) or "event_id" not in body:
+                    return self._send(400, {"error": "can body {\"event_id\": ..., \"fix\": {...}}"})
+                code, obj = replay_dlq(body["event_id"], body.get("fix"), t0)
+                return self._send(code, obj)
+            if path == "/api/v1/admin/sweep":
+                return self._send(200, sweep_br02(t0))
+            if path == "/api/v1/admin/reconcile":
+                return self._send(200, reconcile_all(t0))
+            if path == "/api/v1/admin/lose-state":
+                if not isinstance(body, dict) or not _nonempty_str(body.get("student_id")):
+                    return self._send(400, {"error": "can body {\"student_id\": ...}"})
+                return self._send(200, lose_state(body["student_id"]))
             m = re.fullmatch(r"/api/v1/alerts/([^/]+)/resolve", path)
             if m:
                 a = next((x for x in S.alerts if x["alert_id"] == m.group(1)), None)
@@ -485,7 +689,17 @@ def make_server(port=PORT):
     return QuietServer(("127.0.0.1", port), Handler)
 
 
+def _auto_sweep(interval):
+    while True:
+        time.sleep(interval)
+        with LOCK:
+            sweep_br02(time.time())
+
+
 if __name__ == "__main__":
+    interval = float(os.environ.get("SWEEP_INTERVAL", "0"))      # vd SWEEP_INTERVAL=900 (15 phut, theo ADR-02 muc 5.3)
+    if interval > 0:
+        threading.Thread(target=_auto_sweep, args=(interval,), daemon=True).start()
     srv = make_server()
     print("Mock API dang chay tai http://localhost:%d  (Ctrl+C de dung)" % PORT)
     print("Giao dien TV2 noi voi API that: http://localhost:%d/ui/" % PORT)

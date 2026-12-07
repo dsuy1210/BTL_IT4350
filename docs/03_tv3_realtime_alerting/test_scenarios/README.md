@@ -16,6 +16,15 @@ Thư mục này lưu các kịch bản kiểm thử mẫu dạng JSON cho Biến
 | `tc05_burst_5000.json` | TC-05 | 5.000 bản tin (4.750 duy nhất + 250 trùng), 380 sinh viên vi phạm | `REQ-02`, `REQ-03` | NFR-01, 02, 07 |
 | `tc06_invalid_schema.json` | TC-06 | Sai schema: mã 400, ghi Dead Letter Queue, luồng vẫn chạy | `REQ-03` | NFR-08 |
 | `tc07_engine_pause_resume.json` | TC-07 | Engine tạm dừng rồi chạy lại, Alert phát bù | `REQ-02` | NFR-03, 08 |
+| `tc08_idempotency_ttl.json` | TC-08 | Khóa chống trùng hết hạn sau 7 ngày, lớp version vẫn chặn | `REQ-03` | NFR-04, 05 |
+| `tc09_email_rate_limit.json` | TC-09 | Giới hạn 1 thư nhắc/giờ/sinh viên; thư đính chính không bị giới hạn | `REQ-02` | NFR-07 |
+| `tc10_br02_timer_sweep.json` | TC-10 | Bộ hẹn giờ `BR-02` phát hiện sinh viên vắng LMS > 14 ngày | `REQ-02` | NFR-01 |
+| `tc11_nightly_reconcile.json` | TC-11 | Quét bù hằng đêm tạo lại Alert bị mất do mất state | `REQ-02` | NFR-08 |
+| `tc12_resolved_no_realert.json` | TC-12 | Alert đã `RESOLVED` không bị báo lại, trừ khi nặng hơn | `REQ-02`, `REQ-03` | NFR-07 |
+| `tc13_rule_table_refresh.json` | TC-13 | Đổi ngưỡng luật không cần triển khai lại, có hiệu lực sau chu kỳ nạp 60 giây | `REQ-02` | NFR-06 |
+| `tc14_metrics_ops_alarm.json` | TC-14 | Số đo vận hành p50/p95/p99 và cảnh báo vận hành (consumer lag > 10) | `REQ-02` | NFR-09, 01 |
+| `tc15_redis_down_failopen.json` | TC-15 | Redis chết: fail-open, lớp version vẫn chặn trùng; `BR-02` tạm hoãn | `REQ-03` | NFR-03, 04 |
+| `tc16_dlq_replay.json` | TC-16 | Xử lý lại bản tin trong DLQ sau khi sửa | `REQ-03` | NFR-08 |
 | `adr02_state_transitions.json` | ADR02-5.4 | 6 case của bảng chuyển trạng thái khi sửa điểm | `REQ-03` | NFR-06 |
 | `adr02_end_of_term_scenario.json` | ADR02-7 | Kịch bản gộp cuối kỳ ở ADR 02 mục 7 | `REQ-02`, `REQ-03` | NFR-01, 02, 04..07 |
 
@@ -34,7 +43,7 @@ Thư mục này lưu các kịch bản kiểm thử mẫu dạng JSON cho Biến
 }
 ```
 
-- Các `steps` chạy **theo thứ tự**; `"repeat": n` nghĩa là gửi bước đó n lần.
+- Các `steps` chạy **theo thứ tự**; `"repeat": n` nghĩa là gửi bước đó n lần; `{alert_id}` trong đường dẫn được thay bằng Alert mới nhất.
 - `expect.json` so khớp theo kiểu *tập con*: chỉ cần các trường được nêu có giá trị đúng, trường khác bỏ qua.
 - `alerts_contain` là danh sách Alert phải có mặt (so khớp tập con từng Alert); `alerts_count` là tổng số Alert; `alerts_active_count` và `alerts_revoked_count` đếm theo trạng thái.
 - `adr02_state_transitions.json` dùng `cases` thay cho `steps`: mỗi case gồm `setup`, `correction` và `expect_after_correction`, và **bắt đầu bằng reset**.
@@ -56,7 +65,15 @@ Các kịch bản dưới đây cần endpoint **ngoài** 5 endpoint đã nêu �
 | `GET /api/v1/dlq` | TC-06 |
 | `POST /api/v1/admin/engine` | TC-07 |
 | `POST /api/v1/stream/lms` | `adr02_state_transitions.json` case C |
-| `POST /api/v1/alerts/{id}/resolve` | `adr02_state_transitions.json` case F |
+| `POST /api/v1/alerts/{id}/resolve` | `adr02_state_transitions.json` case F, TC-12 |
+| `POST /api/v1/admin/clock` (đồng hồ ảo) | TC-08, 09, 10, 11, 12 |
+| `POST /api/v1/admin/sweep` (bộ hẹn giờ `BR-02`) | TC-10, 11, 12 |
+| `POST /api/v1/admin/reconcile`, `POST /api/v1/admin/lose-state` | TC-11 |
+| `GET /api/v1/notifications` | TC-09 |
+| `GET` và `POST /api/v1/admin/rules` (bảng luật) | TC-13 |
+| `GET /api/v1/metrics` | TC-14 |
+| `POST /api/v1/admin/redis` | TC-15 |
+| `POST /api/v1/admin/dlq/replay` | TC-16 |
 
 ## Lưu ý về phạm vi kiểm chứng
 
