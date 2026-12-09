@@ -12,7 +12,7 @@
 | **Hạng mục 1** | Yêu cầu chức năng (FR-01..15, quy tắc BR-01..04); BPMN Quy trình 1 (Luồng chính End-to-End: Sự kiện → Gateway → Profile → Engine → Portal). | `01_fr_bpmn_core.md`<br>`diagrams/bpmn_core_flow.png` |
 | **Hạng mục 2** | ArchiMate tầng Business & Application (5 Core Services & 6 Data Objects); cấu trúc dữ liệu Hồ sơ Student 360; sơ đồ C4 Container. | `02_archimate_c4_schema.md`<br>`schemas/student_360_profile_schema.json`<br>`schemas/student_360_profile_example.json`<br>`diagrams/archimate_app_bus.png`<br>`diagrams/c4_container.png`<br>`diagrams/student360_lineage.png` |
 | **Hạng mục 3** | **ADR 01** (Batch ETL truyền thống vs Hybrid Batch + CDC/Stream): tiêu chí, ma trận điểm, quyết định, đánh đổi. | `03_adr_01_integration.md` |
-| **Hạng mục 4** | Prototype Mock UI (HTML/CSS/JS) chạy trực tiếp trên trình duyệt + ảnh chụp 4 màn hình cho báo cáo / slide. | `../../mock-ui/`<br>`diagrams/ui/*.png` |
+| **Hạng mục 4** | Prototype Mock UI (HTML/CSS/JS) chạy trực tiếp trên trình duyệt, có engine mô phỏng đúng BR-01..04 / ADR-02 (1 Alert ACTIVE mỗi sinh viên, thu hồi hoặc hạ mức, chống trùng, RESOLVED, phân quyền theo vai trò) + ảnh chụp 6 màn hình cho báo cáo / slide. Đối chiếu FR ↔ thiết kế ở `01_fr_bpmn_core.md` mục 6. | `../../mock-ui/`<br>`diagrams/ui/*.png` |
 
 ---
 
@@ -31,7 +31,7 @@ docs/02_tv2_core_student360/
     ├── archimate_app_bus.png / .svg
     ├── c4_container.png / .svg
     ├── student360_lineage.png / .svg
-    ├── ui/                  # ảnh chụp Mock UI (dashboard, hồ sơ 360, cảnh báo, thu hồi)
+    ├── ui/                  # ảnh chụp Mock UI (dashboard, hồ sơ 360, cảnh báo, thu hồi, xử lý RESOLVED, phân quyền)
     └── src/                 # mã Python sinh sơ đồ: chạy `python <tên>.py` để vẽ lại
 ```
 

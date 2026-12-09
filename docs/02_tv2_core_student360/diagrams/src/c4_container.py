@@ -2,7 +2,7 @@
 from svgkit import Svg, wrap, FONT
 from html import escape
 
-W, H = 1780, 1020
+W, H = 2010, 1020
 s = Svg(W, H)
 s.defs.append('<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
               '<path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>')
@@ -16,6 +16,8 @@ s.rect(310, 90, 1440, 770, fill="#F4F9FE", stroke="#1168BD", sw=2, rx=10, dash="
 s.text(330, 108, "Student 360 & Fast Alerting Platform  [Software System]", size=13, weight="700", fill="#1168BD", anchor="start")
 s.rect(20, 90, 250, 560, fill="#F9FAFB", stroke="#9CA3AF", sw=1.5, rx=10, dash="8 5")
 s.text(36, 108, "Hệ thống bên ngoài", size=13, weight="700", fill="#4B5563", anchor="start")
+s.rect(1790, 260, 205, 400, fill="#F9FAFB", stroke="#9CA3AF", sw=1.5, rx=10, dash="8 5")
+s.text(1806, 278, "Dịch vụ dùng chung", size=13, weight="700", fill="#4B5563", anchor="start")
 
 
 def box(x, y, w, h, title, tech, desc, fill, stroke="#2E6DB4", rx=6):
@@ -76,14 +78,16 @@ box(B, 500, CW, 160, "SVC-02 Stream Ingestion Gateway", "[Container: API Gateway
 cyl(B, 710, CW, 100, "Message Broker", "[Container: Apache Kafka]", "Topic grade-events, lms-events")
 # ---- C
 cyl(C, 130, CW, 100, "Student 360 Master DB", "[Container: PostgreSQL JSONB]", "DO-05 Student 360 Profile")
-box(C, 300, CW, 120, "SVC-03 Student 360 Profile Service", "[Container: Spring Boot REST API]", "Tổng hợp & truy vấn hồ sơ 360", "#438DD5")
+box(C, 300, CW, 120, "SVC-03 Student 360 Profile Service", "[Container: Spring Boot REST API]", "Tổng hợp & truy vấn hồ sơ 360, lọc dữ liệu theo vai trò (FR-15)", "#438DD5")
 cyl(C, 520, CW, 100, "In-memory Cache", "[Container: Redis]", "Chỉ số hiện tại, Idempotency Key")
 # ---- D
 cyl(D, 330, CW, 100, "Alerts & Audit Store", "[Container: PostgreSQL]", "DO-06 Academic Alert")
 box(D, 520, CW, 130, "SVC-04 Fast Alerting Engine", "[Container: Kafka Streams / Flink]", "Đánh giá luật in-memory, sinh Academic Alert", "#438DD5")
 # ---- E
-box(E, 300, CW, 120, "SVC-05 Academic Portal & Notification", "[Container: Node.js REST + WebSocket]", "Dashboard API, đẩy cảnh báo, gửi email", "#438DD5")
+box(E, 300, CW, 120, "SVC-05 Academic Portal & Notification", "[Container: Node.js REST + WebSocket]", "Dashboard API, đẩy cảnh báo, gửi email, kiểm tra quyền (RBAC)", "#438DD5")
 box(E, 520, CW, 110, "Academic Portal Frontend", "[Container: Web SPA - HTML5 / JS]", "Dashboard, Student 360, Alert Popup", "#6AA5E0")
+ext(1800, 300, 185, 80, "Email Server (SMTP)", "[Hệ thống ngoài: mail trường]", "Thư nhắc sinh viên")
+ext(1800, 520, 185, 90, "SSO / Identity Provider", "[Hệ thống ngoài: OIDC / CAS của trường]", "Vai trò người dùng")
 person(1530, 910, 170, "Cố vấn học tập")
 person(1700, 910, 150, "Sinh viên")
 
@@ -105,6 +109,8 @@ edge([(1235, 520), (1235, 430)]); lab(1250, 475, "ghi Academic Alert", "start")
 edge([(1370, 560), (1420, 560), (1420, 370), (1470, 370)]); lab(1420, 470, "push Alert (< 30 s)")
 edge([(1605, 300), (1605, 268), (775, 268), (775, 300)]); lab(1190, 268, "REST: lấy hồ sơ 360")
 edge([(1605, 420), (1605, 520)]); lab(1620, 470, "WebSocket + JSON/HTTPS", "start")
+edge([(1740, 340), (1800, 340)]); lab(1770, 322, "SMTP")
+edge([(1740, 565), (1800, 565)]); lab(1770, 545, "OIDC")
 edge([(1530, 910), (1530, 630)]); lab(1530, 790, "xem & nhận cảnh báo")
 edge([(1700, 910), (1700, 630)]); lab(1700, 740, "xem hồ sơ cá nhân")
 

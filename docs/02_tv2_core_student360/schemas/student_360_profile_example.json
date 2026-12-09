@@ -1,5 +1,7 @@
 {
   "student_id": "20210001",
+  "advisor_id": "CV-IT-0142",
+  "profile_status": "COMPLETE",
   "profile_last_updated": "2026-11-18T10:00:01Z",
   "personal_info": {
     "full_name": "Nguyễn Văn An",
@@ -64,7 +66,36 @@
         "severity": "CRITICAL",
         "trigger_reason": "Điểm giữa kỳ môn IT4350 = 2.5 (< 3.0) và không hoạt động LMS 17 ngày",
         "latency_seconds": 1.8,
-        "status": "ACTIVE"
+        "status": "ACTIVE",
+        "alert_key": "20210001",
+        "triggers": [
+          {
+            "rule_id": "BR-03",
+            "course_id": null,
+            "detail": "Đồng thời điểm kém và bỏ học LMS"
+          },
+          {
+            "rule_id": "BR-01",
+            "course_id": "IT4350",
+            "detail": "Điểm giữa kỳ IT4350 = 2.5 (< 3.0)"
+          },
+          {
+            "rule_id": "BR-02",
+            "course_id": null,
+            "detail": "Không hoạt động LMS 17 ngày (> 14), vắng 4 buổi (> 3)"
+          }
+        ],
+        "resolved_by": null,
+        "resolved_at": null,
+        "status_history": [
+          {
+            "changed_at": "2026-11-18T10:00:02Z",
+            "changed_by": "Fast Alerting Engine",
+            "status": "ACTIVE",
+            "severity": "CRITICAL",
+            "note": "Tạo mới từ Grade Event GRD-IT4350-20210001-v1"
+          }
+        ]
       }
     ]
   }

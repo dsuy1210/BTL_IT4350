@@ -33,7 +33,7 @@
         <button class="nav-item" data-tab="alerts">
           <span class="icon">🚨</span>
           <span>Cảnh Báo Nhanh (Fast Alert)</span>
-          <span class="badge" id="alert-counter">2</span>
+          <span class="badge" id="alert-counter">3</span>
         </button>
       </nav>
 
@@ -52,12 +52,20 @@
       </div>
 
       <div class="user-card">
-        <div class="user-avatar">👨‍🏫</div>
+        <div class="user-avatar" id="user-avatar">👨‍🏫</div>
         <div class="user-info">
-          <strong>ThS. Nguyễn Văn Minh</strong>
-          <small>Cố vấn học tập Viện CNTT</small>
+          <strong id="user-name">ThS. Nguyễn Văn Minh</strong>
+          <small id="user-sub">Cố vấn học tập Viện CNTT</small>
         </div>
       </div>
+      <label class="role-switch">
+        <span>Xem với vai trò (FR-15)</span>
+        <select id="role-select">
+          <option value="advisor">Cố vấn học tập</option>
+          <option value="student">Sinh viên (20210001)</option>
+          <option value="board">Ban Giám hiệu</option>
+        </select>
+      </label>
     </aside>
 
     <!-- MAIN CONTENT AREA -->
@@ -75,6 +83,9 @@
           <button class="btn btn-primary" id="btn-demo-trigger">
             ⚡ Giả Lập: Điểm Giữa Kỳ &lt; 3.0 (REQ-02)
           </button>
+          <button class="btn btn-secondary demo-btn" id="btn-demo-duplicate" title="Gửi lại đúng bản tin điểm gần nhất (mạng chập chờn)">
+            🔁 Gửi Lại Bản Tin Trùng (REQ-03)
+          </button>
           <button class="btn btn-warning" id="btn-demo-revoke">
             🔄 Giả Lập: Sửa Điểm 8.5 & Thu Hồi (REQ-03)
           </button>
@@ -88,9 +99,9 @@
           <div class="metric-card">
             <div class="metric-icon blue">👥</div>
             <div class="metric-body">
-              <span class="metric-label">Tổng Sinh Viên Quản Lý</span>
-              <h3 class="metric-value">1,420</h3>
-              <small class="metric-sub text-success">↑ 100% từ Tuyển sinh</small>
+              <span class="metric-label" id="kpi-total-label">Sinh Viên Được Phân Công</span>
+              <h3 class="metric-value" id="kpi-total">120</h3>
+              <small class="metric-sub text-success" id="kpi-total-sub">Cố vấn: ThS. Nguyễn Văn Minh</small>
             </div>
           </div>
 
@@ -98,8 +109,8 @@
             <div class="metric-icon amber">⚠️</div>
             <div class="metric-body">
               <span class="metric-label">Sinh Viên Có Nguy Cơ (Risk)</span>
-              <h3 class="metric-value" id="kpi-risk-count">38</h3>
-              <small class="metric-sub text-warning">Chiếm 2.7% tổng số</small>
+              <h3 class="metric-value" id="kpi-risk-count">3</h3>
+              <small class="metric-sub text-warning" id="kpi-risk-sub">Chiếm 2.5% số được phân công</small>
             </div>
           </div>
 
@@ -107,7 +118,7 @@
             <div class="metric-icon red">🚨</div>
             <div class="metric-body">
               <span class="metric-label">Cảnh Báo Nhanh Active</span>
-              <h3 class="metric-value" id="kpi-active-alerts">2</h3>
+              <h3 class="metric-value" id="kpi-active-alerts">3</h3>
               <small class="metric-sub text-danger">Cần can thiệp ngay</small>
             </div>
           </div>
@@ -116,8 +127,8 @@
             <div class="metric-icon green">⚡</div>
             <div class="metric-body">
               <span class="metric-label">Độ Trễ Cảnh Báo (SLA &lt; 30s)</span>
-              <h3 class="metric-value text-success" id="kpi-latency">2.3s</h3>
-              <small class="metric-sub text-success">Đạt chuẩn Biến thể B</small>
+              <h3 class="metric-value text-success" id="kpi-latency">1.8s</h3>
+              <small class="metric-sub text-success" id="kpi-latency-sub">Alert gần nhất (mô phỏng)</small>
             </div>
           </div>
         </div>
@@ -154,23 +165,12 @@
         <!-- STUDENTS AT RISK TABLE -->
         <div class="card">
           <div class="card-header">
-            <h3>Danh Sách Sinh Viên Cần Chú Ý Trong Kỳ (Trích xuất từ Student 360)</h3>
+            <h3 id="risk-card-title">Danh Sách Sinh Viên Cần Chú Ý Trong Kỳ (Trích xuất từ Student 360)</h3>
             <span class="badge badge-warning">Thời gian thực</span>
           </div>
           <div class="table-container">
             <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Mã SV</th>
-                  <th>Họ và Tên</th>
-                  <th>Lớp / Ngành</th>
-                  <th>CPA</th>
-                  <th>Hoạt động LMS</th>
-                  <th>Môn có nguy cơ</th>
-                  <th>Mức Độ Cảnh Báo</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
+              <thead id="risk-thead"></thead>
               <tbody id="risk-students-tbody">
                 <!-- JS will render dynamic rows -->
               </tbody>
@@ -181,7 +181,25 @@
 
       <!-- TAB 2: STUDENT 360 PROFILE -->
       <section class="tab-pane" id="tab-profile">
-        <div class="profile-layout">
+        <div class="card search-card">
+          <form id="profile-search" class="search-row">
+            <label for="profile-search-input"><strong>Tra cứu hồ sơ theo MSSV (FR-06)</strong></label>
+            <input id="profile-search-input" type="text" inputmode="numeric" value="20210001" placeholder="Ví dụ: 20210045">
+            <button class="btn btn-primary btn-sm" type="submit">Tra cứu</button>
+            <small class="text-muted">Thử <code>20210045</code> (được phân công) hoặc <code>20205562</code> (sinh viên của cố vấn khác)</small>
+          </form>
+          <div class="audit-box">
+            <strong>Nhật ký truy cập hồ sơ (FR-15)</strong>
+            <ul id="audit-log"></ul>
+          </div>
+        </div>
+
+        <div class="card denied-card" id="profile-denied" style="display:none">
+          <h3>⛔ Không có quyền xem hồ sơ</h3>
+          <p id="profile-denied-text">Truy cập bị từ chối.</p>
+        </div>
+
+        <div class="profile-layout" id="profile-content">
           <!-- TOP PROFILE CARD -->
           <div class="card profile-header-card">
             <div class="student-avatar-large">👨‍🎓</div>
@@ -196,14 +214,16 @@
                 <span><strong>Ngành:</strong> <span data-f="major">Công nghệ Thông tin (IT1)</span></span>
                 <span><strong>Email:</strong> <span data-f="email">an.nv210001@sis.hust.edu.vn</span></span>
                 <span><strong>Điện thoại:</strong> <span data-f="phone">0987.654.321</span></span>
+                <span><strong>Cố vấn:</strong> <span data-f="advisor">ThS. Nguyễn Văn Minh</span></span>
               </div>
+              <div class="profile-alert-line" id="profile-alert-line"></div>
             </div>
-            <div class="profile-actions">
-              <button class="btn btn-primary" onclick="alert('Đã gửi email mời sinh viên tới văn phòng cố vấn!')">
+            <div class="profile-actions" id="profile-actions">
+              <button class="btn btn-primary" id="btn-email">
                 ✉️ Gửi Email Mời Tư Vấn
               </button>
-              <button class="btn btn-secondary" onclick="alert('Đã tạo lịch hẹn tư vấn học vụ: Thứ 5 lúc 09:30 AM')">
-                📅 Đặt Lịch Hẹn Tư Vấn
+              <button class="btn btn-secondary" id="btn-appointment">
+                📅 Hẹn Tư Vấn & Đóng Cảnh Báo
               </button>
             </div>
           </div>
@@ -234,8 +254,8 @@
                 <li><span>Điểm tích lũy (CPA):</span> <strong class="text-danger" id="profile-cpa">2.15 / 4.0</strong></li>
                 <li><span>GPA kỳ gần nhất:</span> <strong class="text-warning" data-f="gpa">1.80</strong></li>
                 <li><span>Tín chỉ tích lũy / nợ:</span> <strong data-f="credits">68 / 8 tín chỉ</strong></li>
-                <li><span data-f="courseLabel">Môn IT4350 (Kiến trúc HTTT):</span> <strong class="text-danger" id="profile-it4350-score">Giữa kỳ: 2.5 (Nguy cơ)</strong></li>
               </ul>
+              <ul class="data-keyvalue grade-list" id="profile-grades"></ul>
             </div>
 
             <!-- 3. LMS System Data -->
@@ -245,9 +265,9 @@
                 <span class="badge stream">Real-time Stream</span>
               </div>
               <ul class="data-keyvalue">
-                <li><span>Lần đăng nhập cuối:</span> <strong class="text-danger" data-f="lastLogin">17 ngày trước</strong></li>
+                <li><span>Lần đăng nhập cuối:</span> <strong id="profile-lastlogin">17 ngày trước</strong></li>
                 <li><span>Tỷ lệ nộp bài tập:</span> <strong class="text-warning" data-f="submitRate">45% (Bỏ 2 bài gần nhất)</strong></li>
-                <li><span>Số buổi vắng điểm danh:</span> <strong class="text-danger" data-f="absent">4 buổi (&gt; 20% định mức)</strong></li>
+                <li><span>Số buổi vắng điểm danh:</span> <strong id="profile-absent">4 buổi</strong></li>
                 <li><span>Tương tác diễn đàn môn học:</span> <strong data-f="forum">0 bài viết</strong></li>
               </ul>
             </div>
@@ -272,6 +292,19 @@
       <!-- TAB 3: FAST ALERTING (BIẾN THỂ B) -->
       <section class="tab-pane" id="tab-alerts">
         <div class="alerts-layout">
+          <div class="card scenario-card" id="tv2-scenarios">
+            <div class="card-header">
+              <div>
+                <h3>Kịch Bản Ngoại Lệ Bổ Sung (chế độ độc lập)</h3>
+                <small>Chạy trên engine mô phỏng của prototype, cùng luật BR-01..BR-04 và bảng chuyển trạng thái ADR-02 mục 5.4</small>
+              </div>
+            </div>
+            <div class="scenario-btns">
+              <button class="btn btn-sm btn-secondary" id="btn-scn-downgrade">Sửa điểm IT4350 của Nguyễn Văn An 2.5 → 8.0 (hạ CRITICAL → WARNING)</button>
+              <button class="btn btn-sm btn-secondary" id="btn-scn-stale">Bản tin version cũ của An đến muộn (bị bỏ qua)</button>
+              <button class="btn btn-sm btn-secondary" id="btn-scn-lms">Lê Hoàng Cường vắng LMS 15 ngày (nâng WARNING → CRITICAL)</button>
+            </div>
+          </div>
           <div class="card">
             <div class="card-header">
               <div>
@@ -279,9 +312,9 @@
                 <small>Giám sát vi phạm SLA độ trễ &lt; 30 giây theo đúng yêu cầu REQ-02 & REQ-03</small>
               </div>
               <div class="alert-filter-badges">
-                <span class="badge badge-danger">Active: <span id="active-badge-count">2</span></span>
-                <span class="badge">Revoked: <span id="revoked-badge-count">1</span></span>
-                <span class="badge">Resolved: <span id="resolved-badge-count">5</span></span>
+                <span class="badge badge-danger">Active: <span id="active-badge-count">3</span></span>
+                <span class="badge badge-revoked">Revoked: <span id="revoked-badge-count">1</span></span>
+                <span class="badge badge-success">Resolved: <span id="resolved-badge-count">1</span></span>
               </div>
             </div>
 
@@ -308,6 +341,29 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- FR-14: CỐ VẤN XỬ LÝ CẢNH BÁO -->
+  <div class="modal-backdrop" id="resolve-modal">
+    <div class="modal">
+      <h3>Xử lý cảnh báo học vụ (FR-14)</h3>
+      <p id="modal-alert-info"></p>
+      <label>Hình thức can thiệp
+        <select id="modal-action">
+          <option>Gặp trực tiếp tại văn phòng cố vấn</option>
+          <option>Gọi điện cho sinh viên</option>
+          <option>Gửi email kèm kế hoạch học tập</option>
+          <option>Chuyển Phòng Công tác sinh viên hỗ trợ</option>
+        </select>
+      </label>
+      <label>Ghi chú kết quả
+        <textarea id="modal-note" rows="3"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel" type="button">Hủy</button>
+        <button class="btn btn-primary" id="modal-confirm" type="button">Đánh dấu RESOLVED</button>
+      </div>
+    </div>
   </div>
 
   <!-- REAL-TIME TOAST NOTIFICATION CONTAINER -->

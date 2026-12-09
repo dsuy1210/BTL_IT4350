@@ -19,6 +19,18 @@
       "description": "Khóa hợp nhất giữa 4 nguồn",
       "example": "20210001"
     },
+    "advisor_id": {
+      "type": "string",
+      "description": "Mã Cố vấn học tập được phân công. Dùng cho phân quyền FR-15 (Cố vấn chỉ xem sinh viên được phân công)."
+    },
+    "profile_status": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "PLACEHOLDER"
+      ],
+      "description": "PLACEHOLDER khi Grade Event / LMS Activity Log đến trước bản ghi Tuyển sinh (ADR-01 mục 6); chuyển COMPLETE khi lô Tuyển sinh về."
+    },
     "personal_info": {
       "type": "object",
       "required": [
@@ -306,7 +318,8 @@
             "HIGH",
             "CRITICAL"
           ],
-          "example": "HIGH"
+          "example": "HIGH",
+          "description": "Suy ra từ Alert ACTIVE: không có -> LOW, INFO -> MEDIUM, WARNING -> HIGH, CRITICAL -> CRITICAL."
         },
         "active_alerts": {
           "type": "array",
@@ -346,6 +359,94 @@
                 "minimum": 0,
                 "description": "DO-06.latency_seconds — REQ-02 yêu cầu < 30",
                 "example": 1.8
+              },
+              "alert_key": {
+                "type": "string",
+                "description": "Khóa gộp Alert = student_id: mỗi sinh viên tối đa 1 Alert ACTIVE (FR-09, ADR-02 mục 5.1)."
+              },
+              "triggers": {
+                "type": "array",
+                "description": "Các luật đang đúng; Alert chỉ bị thu hồi khi danh sách này rỗng.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "rule_id"
+                  ],
+                  "properties": {
+                    "rule_id": {
+                      "type": "string",
+                      "enum": [
+                        "BR-01",
+                        "BR-02",
+                        "BR-03",
+                        "BR-04"
+                      ]
+                    },
+                    "course_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "resolved_by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Cố vấn đóng cảnh báo (FR-14)."
+              },
+              "resolved_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "status_history": {
+                "type": "array",
+                "description": "Nhật ký đổi trạng thái / mức độ: ai, khi nào, vì sao (FR-14, REQ-03).",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "changed_at",
+                    "changed_by",
+                    "status"
+                  ],
+                  "properties": {
+                    "changed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "changed_by": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE",
+                        "REVOKED",
+                        "RESOLVED"
+                      ]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "INFO",
+                        "WARNING",
+                        "CRITICAL"
+                      ]
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             },
             "required": [

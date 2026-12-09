@@ -4,7 +4,7 @@
 | Thuộc tính | Giá trị |
 |:---|:---|
 | **Mã định danh** | `ADR-01` |
-| **Trạng thái** | `PROPOSED` — chờ Nhóm trưởng duyệt qua Pull Request (chuyển thành `ACCEPTED` sau khi merge) |
+| **Trạng thái** | `ACCEPTED` — đã được Nhóm trưởng duyệt và merge vào `main` |
 | **Người đề xuất** | Thành viên 2 (Nhánh Luồng chính & Dữ liệu) |
 | **Yêu cầu liên quan** | `REQ-01` (tích hợp đa nguồn Student 360), `REQ-02` (Biến thể B — cảnh báo nhanh, SLA < 30 giây); ảnh hưởng gián tiếp `REQ-03` |
 | **Quyết định liên quan** | `ADR-02` của TV3 (cơ chế Rule Engine) xây trên kết quả của ADR này |
@@ -123,4 +123,4 @@ Chọn **Phương án 2 — Hybrid Integration** làm kiến trúc tích hợp c
 ## 7. Liên kết
 
 - Sơ đồ: `diagrams/c4_container.png`, `diagrams/archimate_app_bus.png`, `diagrams/bpmn_core_flow.png`.
-- Quyết định kế tiếp: ADR 02 của TV3 (Polling Cronjob vs In-memory Stream Rule Engine) — thực hiện trên đường stream mà ADR này đã chọn.
+- Quyết định kế tiếp: ADR 02 của TV3 (Polling Cronjob vs In-memory Stream Rule Engine) — thực hiện trên đường stream mà ADR này đã chọn. TV2 đã xác nhận mô hình khóa Alert `alert_key = student_id` của ADR 02 (xem `01_fr_bpmn_core.md` mục 2).

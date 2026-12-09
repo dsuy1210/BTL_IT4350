@@ -620,3 +620,40 @@ body {
 .toast-body strong { display: block; font-size: 13px; margin-bottom: 2px; }
 .toast-body p { font-size: 12px; color: var(--text-muted); }
 .toast-body small { font-size: 11px; color: var(--danger); font-weight: 600; display: block; margin-top: 4px; }
+
+/* ---------- Bổ sung sau review (FR-12, FR-14, FR-15) ---------- */
+.badge-info { background: #eff6ff; color: #1d4ed8; }
+.badge-revoked { background: #e2e8f0; color: #64748b; text-decoration: line-through; }
+.toast.toast-info { border-left-color: var(--primary); }
+.row-revoked td { color: var(--text-muted); }
+.revoked-text { text-decoration: line-through; }
+.history-line { margin-top: 4px; font-size: 11px; color: var(--text-muted); }
+.actions-cell { white-space: nowrap; }
+.actions-cell .btn + .btn { margin-left: 6px; }
+.role-switch { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 12px; color: #94a3b8; }
+.role-switch select { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid #334155; background: #1e293b; color: #f1f5f9; font: inherit; font-size: 13px; }
+.search-card { margin-bottom: 20px; }
+.search-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.search-row input { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; width: 160px; }
+.audit-box { margin-top: 14px; font-size: 13px; }
+.audit-box ul { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.denied-card { border-left: 4px solid var(--danger); margin-bottom: 20px; }
+.denied-card h3 { margin-bottom: 6px; }
+.profile-alert-line { margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+.grade-list { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+.grade-list small { font-weight: 500; color: var(--text-muted); }
+.scenario-card { margin-bottom: 20px; }
+.scenario-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+#tv3-panel ~ .alerts-layout #tv2-scenarios { display: none; }
+body[data-role="student"] .header-actions .btn,
+body[data-role="board"] .header-actions .btn,
+body[data-role="student"] #tv2-scenarios,
+body[data-role="board"] #tv2-scenarios { display: none; }
+.modal-backdrop { position: fixed; inset: 0; background: rgb(15 23 42 / 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; width: min(520px, 92vw); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px; }
+.modal label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.modal select, .modal textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; font-weight: 400; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.data-table td:first-child code, .data-table td:nth-child(2) small { white-space: nowrap; }
+.data-table td strong.text-success { white-space: nowrap; }

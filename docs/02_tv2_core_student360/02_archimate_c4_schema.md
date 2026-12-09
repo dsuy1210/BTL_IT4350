@@ -50,6 +50,8 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | `SVC-03` | Spring Boot REST API | Student 360 Master DB (PostgreSQL JSONB), Redis | REST / SQL |
 | `SVC-04` | Kafka Streams / Flink (luật in-memory) | Alerts & Audit Store (PostgreSQL), đọc Redis | Consume Kafka → push Alert |
 | `SVC-05` | Node.js REST + WebSocket; Web SPA | — | WebSocket + JSON/HTTPS, SMTP |
+| (dùng chung) | Email Server (SMTP) của trường | — | SMTP — gửi thư nhắc sinh viên (FR-11) |
+| (dùng chung) | SSO / Identity Provider (OIDC / CAS) | — | OIDC — xác thực và cấp vai trò cho RBAC (FR-15, giả định ASM-A6) |
 
 ---
 
@@ -76,7 +78,11 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | Vấn đề | Quy tắc đề xuất |
 |:---|:---|
 | Khóa định danh | `student_id` là khóa duy nhất giữa 4 nguồn; `alumni_id` của `DO-04` được ánh xạ về `student_id` khi sinh viên tốt nghiệp. |
-| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id, exam_type)`; các phiên bản cũ lưu ở lịch sử để truy vết. |
+| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id)` (một bộ đếm `grade_version` cho mỗi môn, khớp NFR-05 của TV3); các phiên bản cũ lưu ở lịch sử để truy vết. |
+| Hồ sơ tạm | `profile_status = PLACEHOLDER` khi sự kiện đến trước lô Tuyển sinh, chuyển `COMPLETE` khi đủ dữ liệu. |
+| Mức rủi ro hồ sơ | `current_risk_level` suy ra từ Alert `ACTIVE`: không có → `LOW`, `INFO` → `MEDIUM`, `WARNING` → `HIGH`, `CRITICAL` → `CRITICAL`. |
+| Cảnh báo | Mỗi sinh viên tối đa một Alert `ACTIVE` (`alert_key = student_id`), lý do lưu ở `triggers[]`, lịch sử đổi trạng thái ở `status_history[]`. |
+| Phân quyền | `advisor_id` xác định Cố vấn được xem hồ sơ (FR-15). |
 | Sự kiện đến trước hồ sơ | Nếu `Grade Event` / `LMS Activity Log` đến trước bản ghi Tuyển sinh, `SVC-03` tạo hồ sơ tạm (placeholder) và bổ sung khi lô Tuyển sinh về (xem ADR 01 mục 4). |
 | Giá trị dẫn xuất | `days_inactive`, `cpa`, `credits_debt` do `SVC-03` tính lại mỗi lần có sự kiện; không nhận từ nguồn. |
 | Dữ liệu cá nhân | Chỉ trường cần thiết hiển thị cho đúng vai trò (xem FR-15). |
