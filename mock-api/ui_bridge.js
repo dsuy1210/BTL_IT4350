@@ -173,12 +173,12 @@
     }
     var sid = lastDemo;
     return currentVersion(sid).then(function (v) {
-      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, score: 8.5, version: v + 1 };
+      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, score: 8.0, version: v + 1 };
       return postGrade(body).then(function (r) {
         var j = r.json;
         if (j.alert_revoked) {
-          log('REQ-03B: sửa điểm ' + sid + ' lên 8.5 (version ' + (v + 1) + ') -> ' + j.alert_id + ' ACTIVE → REVOKED sau ' + r.ms + ' ms', 'ok');
-          toast('XỬ LÝ NGOẠI LỆ: THU HỒI CẢNH BÁO TỰ ĐỘNG (REQ-03)', 'Giảng viên vừa sửa điểm ' + COURSE + ' của ' + nameOf(sid) + ' lên 8.5. Hồ sơ 360 đã cập nhật và Alert ' + j.alert_id + ' chuyển sang REVOKED.',
+          log('REQ-03B: sửa điểm ' + sid + ' lên 8.0 (version ' + (v + 1) + ') -> ' + j.alert_id + ' ACTIVE → REVOKED sau ' + r.ms + ' ms', 'ok');
+          toast('XỬ LÝ NGOẠI LỆ: THU HỒI CẢNH BÁO TỰ ĐỘNG (REQ-03)', 'Giảng viên vừa sửa điểm ' + COURSE + ' của ' + nameOf(sid) + ' lên 8.0. Hồ sơ 360 đã cập nhật và Alert ' + j.alert_id + ' chuyển sang REVOKED.',
             '⏱️ ' + r.ms + ' ms (mô phỏng). Tránh gây hoang mang cho cố vấn.', 'success');
         } else if (j.alert_updated) {
           log('Sửa điểm ' + sid + ': Alert được hạ mức (còn luật khác đúng).', 'warn');
@@ -245,7 +245,7 @@
   function seed() {
     var seeds = [
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-1', event_type: 'LMS_INACTIVITY', student_id: '20210001', days_inactive: 17 }],
-      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, score: 2.5, version: 1 }],
+      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, score: 2.0, version: 1 }],
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-2', event_type: 'LMS_INACTIVITY', student_id: '20210045', days_inactive: 15 }],
       ['/api/v1/stream/grades', { event_id: 'SEED-GRD-3', event_type: 'GRADE_SUBMITTED', student_id: '20210112', course_id: 'IT4010', score: 2.0, version: 1 }]
     ];
@@ -270,7 +270,7 @@
       '<div class="tv3-btns">' +
       '<button class="btn btn-sm btn-primary" id="tv3-send">REQ-02: gửi điểm 2.0</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-dup">REQ-03A: gửi lại bản tin trùng</button>' +
-      '<button class="btn btn-sm btn-secondary" id="tv3-fix">REQ-03B: sửa điểm 8.5 (thu hồi)</button>' +
+      '<button class="btn btn-sm btn-secondary" id="tv3-fix">REQ-03B: sửa điểm 8.0 (thu hồi)</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-stale">Bản tin version cũ đến muộn</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-pause">Tạm dừng engine</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-burst">Đẩy đợt 100 bản tin (10 trùng)</button>' +

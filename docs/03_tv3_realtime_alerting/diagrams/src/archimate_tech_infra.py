@@ -15,7 +15,9 @@ s.defs.append('<marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth
               '<marker id="flo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">'
               f'<path d="M0,0 L10,5 L0,10 z" fill="{ORG}"/></marker>'
               '<marker id="real" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">'
-              '<path d="M1,1 L11,6 L1,11 z" fill="#fff" stroke="#111" stroke-width="1.4"/></marker>')
+              '<path d="M1,1 L11,6 L1,11 z" fill="#fff" stroke="#111" stroke-width="1.4"/></marker>'
+              '<marker id="fls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">'
+              '<path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>')
 
 s.text(30, 24, "ArchiMate — Tầng Application & Technology: hạ tầng triển khai Cảnh báo nhanh (Biến thể B) ánh xạ lên 5 Core Services",
        size=20, weight="700", anchor="start")
@@ -61,8 +63,12 @@ def tsvc(x, y, w, h, txt):
 
 
 def ext(x, y, w, h, txt):
-    s.rect(x, y, w, h, fill=EXTF, stroke=EXTS, sw=1.4, rx=4)
-    s.text(x + w / 2, y + h / 2, txt, size=12, weight="600", max_chars=int(w / 7))
+    """He thong ngoai ve la Application Component (ArchiMate), ghi chu ngoai pham vi."""
+    s.rect(x, y, w, h, fill=APP, stroke=APP_S, sw=1.4)
+    s.rect(x - 6, y + 8, 12, 5, fill=APP, stroke=APP_S, sw=1)
+    s.rect(x - 6, y + 17, 12, 5, fill=APP, stroke=APP_S, sw=1)
+    s.text(x + w / 2, y + 19, txt, size=11.5, weight="600", max_chars=int((w - 14) / 6.4))
+    s.text(x + w / 2, y + h - 9, "Application Component (ngoài)", size=9, fill="#006b6b", anchor="middle")
 
 
 def note(x, y, w, h, txt, size=10.5, mc=None):
@@ -75,8 +81,8 @@ def real(x1, y1, x2, y2):
     s.line([(x1, y1), (x2, y2)], dash="5 3", marker="real")
 
 
-def flow(pts, label=None, lpos=None, anchor="middle", color=None):
-    s.line(pts, stroke=color or "#333", dash="6 3", marker="flo" if color else "fl")
+def flow(pts, label=None, lpos=None, anchor="middle", color=None, both=False):
+    s.line(pts, stroke=color or "#333", dash="6 3", marker="flo" if color else "fl", mstart="fls" if both else None)
     if label:
         s.text(lpos[0], lpos[1], label, size=10.5, weight="600", fill=color or "#0f172a", anchor=anchor)
 
@@ -94,7 +100,7 @@ def tnode(x, y, title, sys1, art, sys2, sys3=None, w=270, h=186):
 
 # ---------------- bands
 s.rect(20, 66, 1860, 100, fill="#F3F4F6", stroke=EXTS, sw=1.2, rx=8, dash="8 5")
-s.text(36, 82, "HỆ THỐNG NGOÀI (EXT)", size=13, weight="700", fill="#4b5563", anchor="start")
+s.text(36, 82, "HỆ THỐNG NGOÀI (Application Component ngoài phạm vi Data Hub)", size=13, weight="700", fill="#4b5563", anchor="start")
 s.rect(20, 180, 1860, 120, fill="#EAFFFF", stroke=APP_S, sw=1.5, rx=8, dash="8 5")
 s.text(1862, 196, "APPLICATION LAYER", size=13, weight="700", fill="#006b6b", anchor="end")
 s.rect(20, 315, 1860, 925, fill="#F4FBEE", stroke=TEC_S, sw=1.5, rx=8, dash="8 5")
@@ -105,6 +111,8 @@ ext(40, 96, 220, 52, "LMS System (EXT-03)")
 ext(520, 96, 240, 52, "Grading System (EXT-04)")
 ext(1480, 96, 170, 52, "Admission System (EXT-01)")
 ext(1665, 96, 200, 52, "Career & Alumni System (EXT-02)")
+ext(880, 96, 150, 52, "Email Server (SMTP)")
+ext(1045, 96, 160, 52, "SSO / Identity Provider")
 
 # ---------------- Row B: cac node ung dung (y = 360)
 Y = 360
@@ -142,6 +150,9 @@ flow([(1675, 148), (1675, Y)])
 flow([(1590, 500), (1550, 500)], "REST", (1570, 490))
 flow([(1240, 500), (1280, 500)], "REST", (1260, 490))
 
+flow([(990, Y), (990, 148)], "SMTP", (998, 196), anchor="start")
+flow([(1050, 148), (1050, Y)], "OIDC (xác thực, RBAC)", (1058, 196), anchor="start")
+
 # ---------------- Row C: Redis + Kafka
 node(40, 620, 270, 170, "Cache Node: Redis")
 sysw(55, 654, 240, 34, "Redis 7 (Primary + Replica + Sentinel)")
@@ -158,8 +169,7 @@ for i, t in enumerate(topics):
     artifact(365 + i * 240, 710, 230, 56, t)
 
 # ---------------- Row B <-> Row C
-flow([(110, 546), (110, 620)], "SETNX", (120, 590), anchor="start")
-flow([(110, 620), (110, 546)])
+flow([(110, 546), (110, 620)], "SETNX", (120, 590), anchor="start", both=True)   # một Flow hai chiều, không vẽ chồng
 flow([(290, 546), (290, 590), (420, 590), (420, 620)], "publish", (300, 582), anchor="start")
 flow([(480, 546), (480, 620)], "publish CDC", (490, 590), anchor="start")
 flow([(760, 620), (760, 546)], "consume", (750, 604), anchor="end")
