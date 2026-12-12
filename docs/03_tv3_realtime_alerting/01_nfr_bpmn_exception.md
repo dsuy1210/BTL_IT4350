@@ -31,9 +31,9 @@ Cột **Kiểm chứng** trỏ tới các kịch bản kiểm thử sẽ đượ
 | **NFR-01** | **Độ trễ cảnh báo (Latency)** | Từ lúc `Grade Event` / `LMS Activity Log` phát sinh đến lúc `Academic Alert` được tạo và hiển thị trên Portal: **99% sự kiện < 30 giây** (SLA của `REQ-02`); **95% ≤ 5 giây**; trung vị ≈ 3 giây (khớp ngân sách ở `ADR-01`). | `latency_seconds` trong `DO-06` = thời điểm tạo Alert trừ `timestamp` của sự kiện; theo dõi p50 / p95 / p99. | `REQ-02`, `FR-10`, `SVC-02`, `SVC-04`, `SVC-05` | TC-01, TC-05 |
 | **NFR-02** | **Thông lượng (Throughput)** | Chịu liên tục **≥ 500 sự kiện/giây** (gấp ≈ 6 lần mức trung bình 83 sự kiện/giây của đợt nhập điểm cuối kỳ), không mất sự kiện. Trong lúc cao điểm vẫn giữ NFR-01 (p99 < 30 giây). | Sự kiện xử lý / giây; độ trễ hàng đợi (consumer lag) < 10 giây. | `REQ-02`, `RSK-02`, `RSK-06` | TC-05 |
 | **NFR-03** | **Tính sẵn sàng (Availability)** | Đường xử lý sự kiện (`SVC-02` → `SVC-04` → `SVC-05`) sẵn sàng **≥ 99,5% mỗi tháng** (≈ 3,6 giờ ngừng tối đa). Khi `SVC-04` tạm dừng, `SVC-02` vẫn nhận và lưu đệm sự kiện, xử lý bù khi phục hồi. Thời gian phục hồi (RTO) ≤ 15 phút. | Tỷ lệ thời gian dịch vụ trả lời hợp lệ; thời gian từ lúc lỗi đến lúc xử lý lại hết hàng đợi. | `REQ-02`, `RSK-03` | TC-07, TC-15 |
-| **NFR-04** | **Chống trùng lặp (Idempotency)** | Cùng một `event_id` được gửi nhiều lần chỉ được **xử lý đúng một lần**: không sinh thêm `Academic Alert`, không ghi đè hồ sơ, không gửi thêm thông báo. Bản tin lặp vẫn nhận phản hồi thành công (để nguồn ngừng gửi lại) và được đánh dấu trùng. Khóa nhớ `event_id` lưu **≥ 7 ngày**. | Số Alert tạo ra khi gửi N lần cùng một bản tin phải bằng 1; số bản tin trùng bị chặn / số bản tin trùng nhận vào = 100%. | `REQ-03`, `SVC-02` | TC-02, TC-08 |
-| **NFR-05** | **Đúng thứ tự & nhất quán theo phiên bản** | Với mỗi `(student_id, course_id)`, hệ thống chỉ áp dụng bản tin có `version` **cao hơn** bản đã áp dụng. Bản tin cũ đến muộn bị bỏ qua, không ghi đè điểm mới và không tạo lại Alert. Các sự kiện cùng `student_id` được xử lý tuần tự. | Số lần điểm cũ ghi đè điểm mới = 0; số Alert sinh ra từ bản tin stale = 0. | `REQ-03`, `SVC-02`, `SVC-03`, `SVC-04` | TC-04 |
-| **NFR-06** | **Thu hồi chính xác khi sửa điểm** | Khi điểm sửa làm điều kiện luật không còn đúng, `Academic Alert` chuyển `ACTIVE → REVOKED` và Student 360 Profile cập nhật điểm mới **trong cùng ngân sách độ trễ NFR-01**. Lịch sử phiên bản được giữ để truy vết (không xóa bản ghi). | Thời gian từ `GRADE_UPDATED` đến trạng thái `REVOKED` hiển thị trên Portal; số Alert `ACTIVE` mồ côi sau sửa điểm = 0. | `REQ-03`, `FR-12`, `SVC-03`, `SVC-04`, `SVC-05` | TC-03 |
+| **NFR-04** | **Chống trùng lặp (Idempotency)** | Cùng một `event_id` được gửi nhiều lần chỉ được **xử lý đúng một lần**: không sinh thêm `Academic Alert`, không ghi đè hồ sơ, không gửi thêm thông báo. Bản tin lặp vẫn nhận phản hồi thành công (để nguồn ngừng gửi lại) và được đánh dấu trùng. Khóa nhớ `event_id` lưu **≥ 7 ngày**. | Số Alert tạo ra khi gửi N lần cùng một bản tin phải bằng 1; số bản tin trùng bị chặn / số bản tin trùng nhận vào = 100%. | `REQ-03`, `SVC-02`, `RSK-05` | TC-02, TC-08 |
+| **NFR-05** | **Đúng thứ tự & nhất quán theo phiên bản** | Với mỗi `(student_id, course_id)`, hệ thống chỉ áp dụng bản tin có `version` **cao hơn** bản đã áp dụng. Bản tin cũ đến muộn bị bỏ qua, không ghi đè điểm mới và không tạo lại Alert. Các sự kiện cùng `student_id` được xử lý tuần tự. | Số lần điểm cũ ghi đè điểm mới = 0; số Alert sinh ra từ bản tin stale = 0. | `REQ-03`, `SVC-02`, `SVC-03`, `SVC-04`, `RSK-01`, `RSK-05` | TC-04 |
+| **NFR-06** | **Thu hồi chính xác khi sửa điểm** | Khi điểm sửa làm điều kiện luật không còn đúng, `Academic Alert` chuyển `ACTIVE → REVOKED` và Student 360 Profile cập nhật điểm mới **trong cùng ngân sách độ trễ NFR-01**. Lịch sử phiên bản được giữ để truy vết (không xóa bản ghi). | Thời gian từ `GRADE_UPDATED` đến trạng thái `REVOKED` hiển thị trên Portal; số Alert `ACTIVE` mồ côi sau sửa điểm = 0. | `REQ-03`, `FR-12`, `SVC-03`, `SVC-04`, `SVC-05`, `RSK-05` | TC-03 |
 | **NFR-07** | **Kiểm soát bão cảnh báo** | Tối đa **một** Alert `ACTIVE` cho mỗi sinh viên (`alert_key = student_id`); sự kiện mới chỉ cập nhật Alert đó (thêm lý do, nâng hoặc hạ mức). Email nhắc sinh viên tối đa 1 thư/giờ/sinh viên. Dashboard gộp các Alert dồn dập thành một lượt cập nhật mỗi ≈ 1 giây thay vì vẽ lại từng cái. | Số sinh viên có hơn một Alert `ACTIVE` = 0; số thư/giờ/sinh viên ≤ 1. | `REQ-02`, `RSK-02` | TC-05, TC-09, TC-12 |
 | **NFR-08** | **Độ bền & khả năng khôi phục (Durability)** | Sự kiện đã được xác nhận (ack) cho nguồn thì **không bị mất** (RPO = 0 đối với sự kiện đã ack). Bản tin sai schema đi vào Dead Letter Queue (DLQ) kèm lý do, không làm dừng cả luồng; có thể xử lý lại sau khi sửa. | Số sự kiện đã ack nhưng không có dấu vết xử lý = 0; DLQ có đủ lý do và `event_id`. | `REQ-03`, `RSK-03` | TC-06, TC-07, TC-11, TC-16 |
 | **NFR-09** | **Khả năng quan sát (Observability)** | Có số đo độ trễ từng chặng, consumer lag, số trùng bị chặn, số bản tin DLQ, số Alert theo trạng thái. Cảnh báo vận hành khi p99 vượt 20 giây (sớm hơn SLA 10 giây) hoặc lag > 10 giây. | Bảng số đo có mặt trong Dashboard vận hành; ngưỡng cảnh báo cấu hình được. | `REQ-02`, `RSK-06` | TC-01, TC-05, TC-14 |
@@ -51,7 +51,7 @@ Cột **Kiểm chứng** trỏ tới các kịch bản kiểm thử sẽ đượ
 | p99 | < 30 giây | **SLA ràng buộc theo `REQ-02`** |
 | Cảnh báo vận hành | p99 > 20 giây | Báo sớm trước khi vi phạm SLA |
 
-Số đo thực tế sẽ được lấy từ Mock API ở Hạng mục 4 (lưu ý đây là mô phỏng một tiến trình, không thay thế đo trên hạ tầng thật).
+Số đo mô phỏng sẽ được lấy từ Mock API ở Hạng mục 4 (lưu ý đây là mô phỏng trong một tiến trình, không thay thế việc đo trên hạ tầng thật; việc đo trên hạ tầng thật thuộc nghiệm thu Phase 2 của TV1).
 
 ---
 
@@ -112,9 +112,9 @@ Quy trình bắt đầu từ **một sự kiện bất thường** của `LMS Sy
 
 | ID | Kịch bản | Kỳ vọng | NFR / REQ |
 |:---:|:---|:---|:---:|
-| **TC-01** | Gửi một `Grade Event` điểm 2.5 | Sinh Alert `ACTIVE` có `latency_seconds` < 30 | NFR-01, NFR-09, `REQ-02` |
+| **TC-01** | Gửi một `Grade Event` điểm 2.0 | Sinh Alert `ACTIVE` có `latency_seconds` < 30 | NFR-01, NFR-09, `REQ-02` |
 | **TC-02** | Gửi lại **đúng** bản tin ở TC-01 nhiều lần | `is_duplicate = true`; vẫn chỉ 1 Alert | NFR-04, `REQ-03` |
-| **TC-03** | Gửi `GRADE_UPDATED` điểm 8.5, `version` 2 | Alert cũ `REVOKED`; hồ sơ 360 có điểm 8.5 | NFR-06, `REQ-03` |
+| **TC-03** | Từ TC-01 (điểm 2.0), giảng viên sửa sau ≈ 60 giây: gửi `GRADE_UPDATED` điểm 8.0, `version` 2 | Alert cũ `REVOKED`; hồ sơ 360 có điểm 8.0 | NFR-06, `REQ-03` |
 | **TC-04** | Gửi bản tin `version` 1 sau khi đã áp dụng `version` 2 (khác `event_id`) | Bị bỏ qua; điểm và trạng thái Alert không đổi | NFR-05, `REQ-03` |
 | **TC-05** | Đẩy 5.000 `Grade Event` trong thời gian ngắn (có lẫn bản tin trùng) | Không mất sự kiện; không có Alert trùng luật; đo p50 / p95 / p99 độ trễ | NFR-01, NFR-02, NFR-07 |
 | **TC-06** | Gửi bản tin sai schema (thiếu `student_id` hoặc `score` không phải số) | Mã `400`, ghi vào DLQ, luồng vẫn chạy | NFR-08 |
@@ -135,10 +135,13 @@ Quy trình bắt đầu từ **một sự kiện bất thường** của `LMS Sy
 
 ## 6. Ma trận truy vết nhanh
 
-| Yêu cầu | NFR liên quan | Core Service | Data Object | Rủi ro (TV1) |
-|:---:|:---|:---:|:---:|:---:|
-| `REQ-02` | NFR-01, 02, 03, 07, 09 | `SVC-02`, `SVC-04`, `SVC-05` | `DO-02`, `DO-03`, `DO-06` | `RSK-02`, `RSK-03`, `RSK-06` |
-| `REQ-03` | NFR-04, 05, 06, 08 | `SVC-02`, `SVC-03`, `SVC-04`, `SVC-05` | `DO-03`, `DO-05`, `DO-06` | `RSK-01`, `RSK-02`, `RSK-03` |
+| Yêu cầu | NFR liên quan | Core Service | Data Object | Node hạ tầng | Rủi ro (TV1) | Gói công việc (TV1) |
+|:---:|:---|:---:|:---:|:---|:---:|:---:|
+| `REQ-01` | Áp dụng gián tiếp NFR-03, NFR-08 (REQ-01 chủ yếu là yêu cầu chức năng: `FR-01..06`, `FR-13`) | `SVC-01`, `SVC-02`, `SVC-03`, `SVC-05` | `DO-01`..`DO-05` | Batch Node, Student 360 Node, Database Node (PostgreSQL), Portal Node | `RSK-01`, `RSK-04`, `RSK-07` | Phase 1 (`WP-01`, `WP-02`), Phase 3 (`WP-06`) |
+| `REQ-02` | NFR-01, 02, 03, 07, 09 | `SVC-02`, `SVC-04`, `SVC-05` | `DO-02`, `DO-03`, `DO-06` | API Gateway Node, Connect Node, Cache Node (Redis), Message Broker Cluster (Kafka), Stream Node, Portal Node | `RSK-02`, `RSK-03`, `RSK-06` | Phase 2 (`WP-03`, `WP-04`, `WP-05`), Phase 3 (`WP-07`) |
+| `REQ-03` | NFR-04, 05, 06, 08 | `SVC-02`, `SVC-03`, `SVC-04`, `SVC-05` | `DO-03`, `DO-05`, `DO-06` | Cache Node (Redis), Message Broker Cluster (Kafka, DLQ), Stream Node, Database Node (Alerts & Audit Store) | `RSK-01`, `RSK-05` | Phase 2 (`WP-03`, `WP-04`) |
+
+*Cột Rủi ro và Gói công việc khớp Ma trận truy vết của TV1 (`../01_tv1_governance_togaf/03_risks_traceability.md`, mục 2). Ngoài ra, ở bảng NFR (mục 2), NFR-02 và NFR-07 còn liên quan `RSK-02`; NFR-03 và NFR-08 liên quan `RSK-03`.*
 
 ---
 

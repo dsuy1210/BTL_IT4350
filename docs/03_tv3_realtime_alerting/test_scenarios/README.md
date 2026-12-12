@@ -9,9 +9,9 @@ Thư mục này lưu các kịch bản kiểm thử mẫu dạng JSON cho Biến
 
 | File | Mã | Nội dung | REQ | NFR |
 |:---|:---:|:---|:---:|:---:|
-| `tc01_main_low_grade.json` | TC-01 | Điểm 2.5 sinh Alert `ACTIVE` (`BR-01`) | `REQ-02` | NFR-01, 09 |
+| `tc01_main_low_grade.json` | TC-01 | Điểm 2.0 sinh Alert `ACTIVE` (`BR-01`) | `REQ-02` | NFR-01, 09 |
 | `tc02_duplicate_event.json` | TC-02 | Gửi lại cùng `event_id`: `is_duplicate = true`, vẫn 1 Alert | `REQ-03` | NFR-04 |
-| `tc03_grade_correction_revoke.json` | TC-03 | Sửa điểm 2.5 → 8.5 (version 2): `ACTIVE` → `REVOKED` | `REQ-03` | NFR-06 |
+| `tc03_grade_correction_revoke.json` | TC-03 | Sửa điểm 2.0 → 8.0 (version 2): `ACTIVE` → `REVOKED` | `REQ-03` | NFR-06 |
 | `tc04_stale_event.json` | TC-04 | Bản version 1 đến muộn bị bỏ qua | `REQ-03` | NFR-05 |
 | `tc05_burst_5000.json` | TC-05 | 5.000 bản tin (4.750 duy nhất + 250 trùng), 380 sinh viên vi phạm | `REQ-02`, `REQ-03` | NFR-01, 02, 07 |
 | `tc06_invalid_schema.json` | TC-06 | Sai schema: mã 400, ghi Dead Letter Queue, luồng vẫn chạy | `REQ-03` | NFR-08 |

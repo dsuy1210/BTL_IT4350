@@ -1,7 +1,7 @@
 {
   "scenario_id": "TC-01",
   "name": "Điểm kém kích hoạt Fast Alert",
-  "description": "Một Grade Event điểm 2.5 (< 3.0, luật BR-01) phải sinh Academic Alert ACTIVE trong thời gian ngắn.",
+  "description": "Một Grade Event điểm 2.0 (< 3.0, luật BR-01) phải sinh Academic Alert ACTIVE trong thời gian ngắn.",
   "traceability": {
     "req": [
       "REQ-02"
@@ -25,7 +25,7 @@
     },
     {
       "id": "S1",
-      "note": "Giảng viên nhập điểm 2.5",
+      "note": "Giảng viên nhập điểm 2.0",
       "request": {
         "method": "POST",
         "path": "/api/v1/stream/grades",
@@ -34,7 +34,7 @@
           "event_type": "GRADE_SUBMITTED",
           "student_id": "20210001",
           "course_id": "IT4350",
-          "score": 2.5,
+          "score": 2.0,
           "version": 1
         }
       },

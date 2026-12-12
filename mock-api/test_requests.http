@@ -7,35 +7,35 @@ GET {{host}}/health
 ### Xoa trang thai de chay lai
 POST {{host}}/api/v1/reset
 
-### REQ-02: diem 2.5 kich hoat Fast Alert (BR-01)
+### REQ-02: diem 2.0 kich hoat Fast Alert (BR-01)
 POST {{host}}/api/v1/stream/grades
 Content-Type: application/json
 
-{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.5,"version":1}
+{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}
 
 ### REQ-03A: gui lai dung ban tin tren -> is_duplicate = true
 POST {{host}}/api/v1/stream/grades
 Content-Type: application/json
 
-{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.5,"version":1}
+{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}
 
-### REQ-03B: giang vien sua diem thanh 8.5 (version 2) -> alert_revoked = true
+### REQ-03B: giang vien sua diem thanh 8.0 (version 2) -> alert_revoked = true
 POST {{host}}/api/v1/stream/grades
 Content-Type: application/json
 
-{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.5,"version":2}
+{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.0,"version":2}
 
 ### Ban tin version cu den muon (event_id moi) -> is_stale = true
 POST {{host}}/api/v1/stream/grades
 Content-Type: application/json
 
-{"event_id":"EVT-003","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.5,"version":1}
+{"event_id":"EVT-003","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}
 
 ### Ban tin sai schema (thieu student_id) -> 400 va vao DLQ
 POST {{host}}/api/v1/stream/grades
 Content-Type: application/json
 
-{"event_id":"EVT-BAD-1","event_type":"GRADE_SUBMITTED","course_id":"IT4350","score":2.5,"version":1}
+{"event_id":"EVT-BAD-1","event_type":"GRADE_SUBMITTED","course_id":"IT4350","score":2.0,"version":1}
 
 ### LMS: sinh vien vang 17 ngay (BR-02)
 POST {{host}}/api/v1/stream/lms

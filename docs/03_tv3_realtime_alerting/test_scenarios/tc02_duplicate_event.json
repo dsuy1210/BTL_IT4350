@@ -33,7 +33,7 @@
           "event_type": "GRADE_SUBMITTED",
           "student_id": "20210001",
           "course_id": "IT4350",
-          "score": 2.5,
+          "score": 2.0,
           "version": 1
         }
       },
@@ -56,7 +56,7 @@
           "event_type": "GRADE_SUBMITTED",
           "student_id": "20210001",
           "course_id": "IT4350",
-          "score": 2.5,
+          "score": 2.0,
           "version": 1
         }
       },

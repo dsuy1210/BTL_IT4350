@@ -47,7 +47,7 @@ rồi mở trình duyệt tại **`http://localhost:8000/ui/`**. Server tự ph�
 | Thành phần | Hành vi |
 |:---|:---|
 | Bảng Academic Alert | Dữ liệu **thật** từ API, cập nhật tức thì qua kênh đẩy SSE (mô phỏng WebSocket của `SVC-05`) |
-| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.5 thu hồi Alert (`ACTIVE → REVOKED`). Chỉ hiện ở tab Cảnh Báo Nhanh, các tab khác tự ẩn |
+| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.0 thu hồi Alert (`ACTIVE → REVOKED`). Chỉ hiện ở tab Cảnh Báo Nhanh, các tab khác tự ẩn |
 | Nút "Xử Lý Cảnh Báo" | Gọi `resolve`: `ACTIVE → RESOLVED` |
 | Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi |
 | Chấm trạng thái góc dưới | Cho biết đã kết nối API hay chưa |
@@ -85,19 +85,19 @@ Mẫu payload nằm ở `test_requests.http` (dùng được với tiện ích R
 
 ## 🧪 Kịch bản kiểm thử mẫu bằng cURL
 
-**1. Luồng chính REQ-02: điểm 2.5 kích hoạt Fast Alert**
+**1. Luồng chính REQ-02: điểm 2.0 kích hoạt Fast Alert**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.5,"version":1}'
+  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}'
 ```
 **2. REQ-03A: gửi lại đúng bản tin trên** → `"is_duplicate": true`, không sinh Alert thứ hai.
 
-**3. REQ-03B: giảng viên sửa điểm thành 8.5**
+**3. REQ-03B: giảng viên sửa điểm thành 8.0**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.5,"version":2}'
+  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.0,"version":2}'
 ```
-→ `"alert_revoked": true`; Alert chuyển `REVOKED`; hồ sơ 360 có điểm 8.5.
+→ `"alert_revoked": true`; Alert chuyển `REVOKED`; hồ sơ 360 có điểm 8.0.
 
 > Trên Windows CMD, dấu nháy đơn không hoạt động: dùng dấu nháy kép và thoát `\"` như `-d "{\"event_id\":...}"`.
 
