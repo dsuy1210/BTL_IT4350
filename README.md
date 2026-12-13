@@ -94,7 +94,6 @@ BTL_IT4350/
 │   ├── test_requests.http              # Request mẫu cho REST Client / Postman
 │   └── README.md
 ├── .gitignore
-├── CONTRIBUTING.md                     # Quy định nhánh Git, Pull Request & Phê duyệt
 └── README.md                           # Tài liệu tổng quan dự án
 ```
 
