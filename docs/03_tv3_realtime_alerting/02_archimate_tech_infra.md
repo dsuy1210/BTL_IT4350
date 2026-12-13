@@ -45,6 +45,10 @@ Sơ đồ có hai tầng và dùng các phần tử ArchiMate sau:
 
 `SVC-02` chỉ là **một** phần tử trên sơ đồ, được hiện thực hóa bởi hai Artifact (`stream-ingestion-gw.jar` ở API Gateway Node và cấu hình `cdc-connector` ở Connect Node) nên nhận hai mũi tên Realization. Redis được dùng chung bởi `SVC-02` (khóa idempotency), `SVC-03` (ghi **chỉ số hiện tại**: CPA, số ngày không hoạt động LMS), `SVC-04` (đọc các chỉ số đó khi đánh giá luật) và `SVC-05` (pub/sub WebSocket). Khớp với C4 và ArchiMate Application của TV2. Portal dựng danh sách Alert từ topic compacted `alert.academic.v1` và gọi REST của `SVC-03` để lấy hồ sơ 360, nên không đọc PostgreSQL trên đường nóng.
 
+**Hệ thống ngoài trên sơ đồ.** Cả 6 hộp ở dải trên cùng đều là Application Component nằm ngoài phạm vi Data Hub (ghi chú "ngoài" trong hộp): bốn nguồn `EXT-01..04` theo Hợp đồng chung, cộng **Email Server (SMTP)** và **SSO / Identity Provider** theo sơ đồ C4 bản cập nhật của TV2. Portal Node gửi thư sinh viên tới Email Server qua SMTP và xác thực người dùng với SSO qua OIDC (phục vụ phân quyền `FR-15`). Hai luồng này không nằm trên đường nóng của cảnh báo.
+
+Về ký hiệu: mọi đường dữ liệu đều là **Flow** (nét đứt, mũi tên đặc). Luồng hai chiều giữa API Gateway Node và Redis (lệnh `SETNX`) là **một** Flow có mũi tên ở hai đầu.
+
 Các node dùng chung: **Message Broker Cluster (Kafka)**, **Cache Node (Redis)**, **Database Node (PostgreSQL)**, **Monitoring Node (Prometheus + Grafana + Alertmanager)**.
 
 ### 2.2 Các Kafka topic (Artifact trong cụm Kafka)
@@ -155,7 +159,15 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 - Thông lượng đỉnh 500 sự kiện/giây × ≈ 1 KB ≈ 0,5 MB/giây: rất thấp so với năng lực của Kafka; điểm nghẽn thực tế là xử lý từng sự kiện và số phân vùng, không phải băng thông. Mỗi phân vùng ≈ 42 sự kiện/giây khi cao điểm.
 - Khóa idempotency: giả định 50 sự kiện LMS/sinh viên/ngày × 20.000 sinh viên × 7 ngày ≈ 7 triệu khóa × ≈ 100 byte ≈ **0,7 GB** → cấp Redis ≈ 2 GB.
 
-**Gắn với Roadmap của TV1:** hạ tầng này triển khai ở **Phase 2 (Stream Cảnh báo nhanh)**; Batch Node và PostgreSQL đã có từ Phase 1.
+**Gắn với Roadmap của TV1** (`../01_tv1_governance_togaf/02_gap_roadmap.md`, mục 3):
+
+| Phase | Gói công việc | Hạ tầng được dựng |
+|:---:|:---:|:---|
+| **Phase 1** (Batch Student 360) | `WP-01`, `WP-02` | Batch Node (`SVC-01`), Student 360 Node và Database Node PostgreSQL (`SVC-03`), Portal Node bản đầu (`SVC-05`) |
+| **Phase 2** (Stream Cảnh báo nhanh, `REQ-02`, `REQ-03`) | `WP-03` | API Gateway Node, Connect Node, Cache Node (Redis), Message Broker Cluster (Kafka): `SVC-02` |
+| | `WP-04` | Stream Node ×2 (Kafka Streams): `SVC-04`; Alerts & Audit Store |
+| | `WP-05` | Portal Node: WebSocket, gom lô cảnh báo, SMTP: `SVC-05` |
+| **Phase 3** (Việc làm, đối soát, tối ưu) | `WP-06`, `WP-07` | Mở rộng Batch Node cho `EXT-02`; Monitoring Node; kiểm thử tải 5.000 điểm (TC-05) |
 
 ---
 
@@ -172,6 +184,16 @@ Ngân sách độ trễ **kế thừa từ `ADR-01` (≈ 3 giây)**; cột cuố
 | NFR-07 Chống bão cảnh báo | Chỉ mục duy nhất một phần, gom lô WebSocket | L3, M7 |
 | NFR-08 Độ bền | Kafka `acks=all`, DLQ, retention 7 ngày | M3, mục 7 |
 | NFR-09 Quan sát | Monitoring Node | M10 |
+
+### 9.1 Truy vết REQ → hạ tầng
+
+| Yêu cầu | Node hạ tầng chính | Core Service | Gói công việc (TV1) |
+|:---:|:---|:---:|:---:|
+| `REQ-01` | Batch Node, Student 360 Node ×2, Database Node (PostgreSQL), Portal Node ×2 | `SVC-01`, `SVC-02`, `SVC-03`, `SVC-05` | `WP-01`, `WP-02`, `WP-06` |
+| `REQ-02` | API Gateway Node, Connect Node, Cache Node, Message Broker Cluster, Stream Node ×2, Portal Node ×2 | `SVC-02`, `SVC-04`, `SVC-05` | `WP-03`, `WP-04`, `WP-05`, `WP-07` |
+| `REQ-03` | Cache Node (idempotency), Message Broker Cluster (DLQ), Stream Node ×2 (state store `version`), Database Node (Alerts & Audit Store) | `SVC-02`, `SVC-03`, `SVC-04`, `SVC-05` | `WP-03`, `WP-04` |
+
+Rủi ro tương ứng (khớp TV1): `REQ-01` ↔ `RSK-01`, `RSK-04`, `RSK-07`; `REQ-02` ↔ `RSK-02`, `RSK-03`, `RSK-06`; `REQ-03` ↔ `RSK-01`, `RSK-05`.
 
 ---
 

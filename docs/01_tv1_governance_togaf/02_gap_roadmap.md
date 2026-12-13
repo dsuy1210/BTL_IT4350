@@ -29,7 +29,7 @@ Ma trận Gap Analysis đối chiếu trực tiếp trạng thái Baseline và T
 | **GAP-03** | **Tiếp nhận sự kiện thời gian thực & Lọc trùng** | Không có cổng nhận Webhook/CDC; retry mạng dễ gây lặp dữ liệu. | Gateway chịu tải cao, validate schema và kiểm tra `Idempotency Key` (`event_id`). | **New** *(Xây mới)* | `SVC-02 Stream Ingestion Gateway` (**WP-03**) |
 | **GAP-04** | **Đánh giá luật nhanh & Thu hồi ngoại lệ** | Xét cảnh cáo cuối kỳ; không tự cập nhật/thu hồi khi giảng viên sửa điểm. | Luật in-memory (`BR-01..04`) phát `Academic Alert` < 30s và tự động `REVOKED` khi sửa điểm. | **New** *(Xây mới)* | `SVC-04 Fast Alerting Engine` (**WP-04**) |
 | **GAP-05** | **Cổng thông tin hợp nhất & RBAC** | Cố vấn xem điểm/LMS trên các web riêng; thiếu thông báo đẩy & phân quyền thống nhất. | Dashboard thời gian thực (WebSocket), Pop-up cảnh báo, gửi email & RBAC (`FR-15`). | **New** *(Xây mới)* | `SVC-05 Academic Portal & Notification` (**WP-02**, **WP-05**) |
-| — | **4 Hệ thống nguồn (`EXT-01..04`)** | Đang vận hành phục vụ nghiệp vụ riêng tại trường. | Giữ nguyên chủ quyền dữ liệu gốc, chỉ mở cổng xuất Batch hoặc bắn Event/CDC. | **Retained** *(Giữ nguyên)* | Giao tiếp qua `SVC-01` & `SVC-02` (theo giả định `ASM-A1`) |
+| — | **4 Hệ thống nguồn (`EXT-01..04`)** | Đang vận hành phục vụ nghiệp vụ riêng tại trường. | Giữ nguyên chủ quyền dữ liệu gốc, chỉ mở cổng xuất Batch hoặc bắn Event/CDC. | **Retained** *(Giữ nguyên)* | Giao tiếp qua `SVC-01` & `SVC-02` (theo giả định `ASP-01`) |
 
 ---
 
@@ -44,7 +44,7 @@ Ma trận Gap Analysis đối chiếu trực tiếp trạng thái Baseline và T
 ### Phase 1: Xây Dựng Nền Tảng Data Hub & Batch Student 360 (`REQ-01` cơ bản)
 - **Mục tiêu:** Thiết lập kho dữ liệu tập trung `Student 360 Profile` và chấm dứt việc tổng hợp Excel thủ công ở Phòng Đào tạo.
 - **Gói công việc (`WP-01`, `WP-02`):**
-  - Triển khai `SVC-01 Batch Ingestion Service` (Python + Airflow) nạp `DO-01 Admission Record` từ `EXT-01` và snapshot điểm ban đầu từ `EXT-04`.
+  - Triển khai `SVC-01 Batch Ingestion Service` (Python + Airflow) nạp `DO-01 Admission Record` từ `EXT-01` và snapshot điểm ban đầu từ `EXT-04`. *(Đây là lần nạp đầu một lần (initial load) để có lịch sử điểm cho hồ sơ 360; từ Phase 2, mọi thay đổi điểm của `EXT-04` đi qua đường Stream/CDC của `SVC-02` đúng như `ADR-01` — `SVC-01` không đồng bộ điểm định kỳ.)*
   - Triển khai `SVC-03 Student 360 Profile Service` (PostgreSQL JSONB) với JSON Schema chuẩn và bộ quy tắc Survivorship theo `student_id`.
   - Phát hành `SVC-05` phiên bản đầu (Portal tra cứu hồ sơ 360 cơ bản) kèm lớp phân quyền RBAC (`FR-15`).
 - **Tiêu chí nghiệm thu (Plateau `PLT-1`):** 100% sinh viên khóa đang học có hồ sơ `DO-05` tra cứu tập trung trên Portal; người dùng đúng vai trò chỉ xem được phạm vi dữ liệu được cấp phép.

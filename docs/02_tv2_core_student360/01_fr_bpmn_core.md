@@ -163,50 +163,6 @@ sequenceDiagram
 
 | Yêu cầu | FR | Thành phần kiến trúc | Minh chứng trong repo |
 |:---:|:---|:---|:---|
-| `REQ-01` | FR-01..06, FR-13 | SVC-01, SVC-02, SVC-03, SVC-05 | `02_archimate_c4_schema.md`, `schemas/student_360_profile_schema.json`, tab Hồ sơ 360 (có ô tra cứu MSSV) & Dashboard trong `mock-ui/` |
-| `REQ-02` | FR-07..11 | SVC-02, SVC-04, SVC-05 | BPMN 1, tab Cảnh báo nhanh trong `mock-ui/`, `03_adr_01_integration.md` |
-| `REQ-03` | FR-12 (hiển thị) | SVC-03, SVC-05 | Phối hợp với BPMN 2 của TV3; nút "Gửi lại bản tin trùng", "Sửa điểm & Thu hồi" và các kịch bản hạ mức / bản tin cũ trong `mock-ui/` |
-| — | FR-14, FR-15 | SVC-03, SVC-05 | Hộp thoại "Xử lý" (RESOLVED) và ô chọn vai trò Cố vấn / Sinh viên / Ban Giám hiệu trong `mock-ui/` |
-
----
-
-## 6. Đối chiếu thiết kế với bộ chức năng chuẩn
-
-Kiểm tra lại ngày 09/12/2026: mỗi FR phải xuất hiện ở ít nhất một mô hình kiến trúc (BPMN / ArchiMate / C4), có chỗ chứa trong dữ liệu (schema `DO-05` / `DO-06`) và có minh chứng chạy được (Mock UI của TV2 hoặc Mock API của TV3).
-
-| FR | Quy trình (BPMN) | ArchiMate / C4 | Dữ liệu (schema) | Minh chứng chạy được | Kết quả |
-|:---:|:---|:---|:---|:---|:---:|
-| FR-01 | Luồng batch mục 4.3 | SVC-01, Staging & Raw Store | `admission_record`, `profile_status` | Hồ sơ 360 nhóm "Nguồn Tuyển sinh" | ✅ |
-| FR-02 | BPMN 1 bước 1–4a | SVC-02 → SVC-03 | `academic_progress.*`, `course_grades[].grade_version` | Hồ sơ 360 nhóm "Nguồn Quản lý điểm" (điểm kèm `version`) | ✅ |
-| FR-03 | BPMN 1 bước 1–4a | SVC-02 → SVC-03 | `lms_summary.*` | Hồ sơ 360 nhóm "Nguồn LMS"; nút "LMS vắng 15 ngày / hoạt động trở lại" gửi sự kiện thật tới Mock API | ✅ |
-| FR-04 | Luồng batch mục 4.3 | SVC-01 | `career_alumni_info` | Hồ sơ 360 nhóm "Nguồn Việc làm" | ✅ |
-| FR-05 | BPMN 1 bước 4a, mục 4.3 | SVC-03, Master DB | khóa `student_id`, survivorship (tài liệu 02 mục 3.3) | `student_360_profile_example.json` hợp lệ theo schema | ✅ |
-| FR-06 | BPMN 1 bước 7 | SVC-03 REST, Portal Frontend | toàn bộ `DO-05` | Ô tra cứu MSSV + nút "Xem 360"; khi chạy qua Mock API, tab Hồ sơ 360 đọc điểm, LMS và Alert từ `/api/v1/students/{id}/profile` và `/api/v1/alerts`, mỗi khối có nhãn nguồn `Batch · EXT-0x` / `Stream · EXT-0x` | ✅ |
-| FR-07 | BPMN 1 bước 4b | SVC-04 | `triggers[].rule_id` BR-01/04 | Nút "Điểm giữa kỳ < 3.0"; TC-01 | ✅ |
-| FR-08 | BPMN 1 bước 4b (sự kiện) + bộ hẹn giờ (ADR-02 mục 5.3) | SVC-04 | `lms_summary.days_inactive`, `missed_attendance_count` | Kịch bản "Cường vắng LMS 15 ngày"; nút "REQ-02: LMS vắng 15 ngày" trên Mock API (nâng `WARNING → CRITICAL`); TC-10 | ✅ |
-| FR-09 | BPMN 1 bước 5 | SVC-04 | `alert_key`, `triggers` | Kịch bản nâng `WARNING → CRITICAL`, không thêm dòng | ✅ |
-| FR-10 | BPMN 1 bước 5 | SVC-04, Alerts & Audit Store | `latency_seconds` | Cột "Độ trễ (mô phỏng)"; số đo p50/p95/p99 ở TC-14 (chỉ là logic trong một tiến trình, không phải số đo SLA) | ✅ |
-| FR-11 | BPMN 1 bước 6 | SVC-05 WebSocket + Email Server (SMTP) | — | Pop-up toast, bộ đếm cập nhật không tải lại trang | ✅ |
-| FR-12 | BPMN 2 (TV3) | SVC-03, SVC-05 | `status`, `status_history` | Nút "Sửa điểm 8.0 & Thu hồi" (REVOKED), kịch bản hạ mức của An | ✅ |
-| FR-13 | — | SVC-05 | `DO-05`, `DO-06` | 4 chỉ số Dashboard tính từ chính bảng Alert | ✅ |
-| FR-14 | BPMN 1 bước 7 | SVC-05 | `resolved_by`, `resolved_at`, `status_history` | Hộp thoại "Xử lý" → RESOLVED kèm người & thời điểm | ✅ |
-| FR-15 | — | SVC-03/05 RBAC, SSO / Identity Provider (C4) | `advisor_id` | Ô chọn vai trò; tra cứu `20205562` bị từ chối và ghi nhật ký | ✅ |
-
-**Những chỗ lệch đã sửa trong lần đối chiếu này**
-
-| Chỗ lệch | Trước | Sau |
-|:---|:---|:---|
-| Thu hồi khi sửa điểm | Mock UI thu hồi cảnh báo của An dù An vẫn vắng LMS 17 ngày (BR-02 còn đúng) | Thu hồi chỉ khi hết mọi luật; còn luật thì hạ mức, đúng ADR-02 mục 5.4 |
-| Một Alert / sinh viên | Mock UI tạo thêm Alert `ACTIVE` thứ hai cho cùng sinh viên | Engine của prototype gộp theo `alert_key = student_id` |
-| Dữ liệu mẫu | Trần Thị Bích "14 ngày, 3 buổi" nhưng bị gắn BR-02 (luật là > 14 ngày, > 3 buổi) | Sửa thành 15 ngày; mọi lý do cảnh báo nay do engine tính ra từ luật |
-| FR-13 | Số liệu Dashboard tĩnh (38 nguy cơ, 2 Alert) không khớp bảng | Chỉ số tính từ hồ sơ và bảng Alert; số toàn trường chỉ hiện ở vai trò Ban Giám hiệu |
-| FR-14 | Nút "Xử lý" chỉ hiện hộp thông báo | Có hộp thoại đóng cảnh báo, ghi `resolved_by` / `resolved_at`; schema có trường tương ứng |
-| FR-15 | Không có minh chứng; C4 thiếu thành phần xác thực | Có chuyển vai trò, từ chối truy cập & nhật ký; C4 thêm SSO / Identity Provider và Email Server |
-| FR-04 | Tiêu chí ghi `null` cho sinh viên đang học, mâu thuẫn với schema và bản ghi mẫu | Sửa tiêu chí: chỉ các trường `DO-04` là `null` |
-| FR-01, FR-05 | Chưa có mô tả luồng batch và hồ sơ tạm | Thêm mục 4.3 và trường `profile_status` |
-| FR-12 | Điểm sửa trong demo là 8.5, hợp đồng chung và ADR-02 dùng 8.0 | Thống nhất 8.0 ở UI, Mock API, test `tc03` / `tc04` và tài liệu |
-| FR-06 | Tab Hồ sơ 360 chỉ có dữ liệu tĩnh, không phản ánh sự kiện | Khi chạy qua Mock API, điểm / LMS / Alert đọc từ API và tự cập nhật; có nhãn nguồn cho từng khối |
-| FR-03, FR-08 | Không demo được sự kiện LMS qua Mock API | Thêm nút sự kiện LMS (vắng 15 ngày / hoạt động trở lại) |
-| FR-13 | Dashboard Ban Giám hiệu ghi 1.420 SV, lệch giả định ~25.000 SV của TV1 | Sửa thành 25.000 SV, số liệu theo Viện cộng khớp tổng |
-| FR-10 | Nhãn "SLA < 30s" màu xanh ngầm khẳng định đã đạt SLA | Đổi thành "mục tiêu SLA < 30s", độ trễ ghi rõ "mô phỏng" |
-| Khóa `version` | Tài liệu 02 ghi theo `(student_id, course_id, exam_type)`, NFR-05 và Mock API của TV3 dùng `(student_id, course_id)` | Thống nhất theo `(student_id, course_id)`, khớp `course_grades[].grade_version` |
+| `REQ-01` | FR-01..06, FR-13 | SVC-01, SVC-02, SVC-03, SVC-05 | `02_archimate_c4_schema.md`, `schemas/student_360_profile_schema.json`, tab Hồ sơ 360 & Dashboard trong `mock-ui/` |
+| `REQ-02` | FR-07..11, FR-14 | SVC-02, SVC-04, SVC-05 | BPMN 1, tab Cảnh báo nhanh trong `mock-ui/`, `03_adr_01_integration.md` |
+| `REQ-03` | FR-12 (hiển thị) | SVC-03, SVC-05 | Phối hợp với BPMN 2 của TV3; nút "Sửa điểm & Thu hồi" trong `mock-ui/` |

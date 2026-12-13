@@ -279,7 +279,7 @@
   function seed() {
     var seeds = [
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-1', event_type: 'LMS_INACTIVITY', student_id: '20210001', days_inactive: 17 }],
-      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, score: 2.5, version: 1 }],
+      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, score: 2.0, version: 1 }],
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-2', event_type: 'LMS_INACTIVITY', student_id: '20210045', days_inactive: 15 }],
       ['/api/v1/stream/grades', { event_id: 'SEED-GRD-3', event_type: 'GRADE_SUBMITTED', student_id: '20210112', course_id: 'IT4010', score: 2.0, version: 1 }]
     ];

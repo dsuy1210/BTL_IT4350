@@ -292,7 +292,7 @@
         </child>
         <child xsi:type="archimate:Note" id="note_0209" lineColor="#ca8a04" textAlignment="1" fillColor="#fefce8">
           <bounds x="40" y="810" width="1440" height="52"/>
-          <content>Ghi chú TOGAF (TV1): Các giả định ASM-A1..A6 bảo toàn SLA cảnh báo &lt; 30 giây của Biến thể B. REQ-01..03 được truy vết xuống SVC-01..05 (Business/Application TV2) và Technology (TV3).</content>
+          <content>Ghi chú TOGAF (TV1): Các giả định ASP-01..06 bảo toàn SLA cảnh báo &lt; 30 giây của Biến thể B. REQ-01..03 được truy vết xuống SVC-01..05 (Business/Application TV2) và Technology (TV3).</content>
         </child>
       </child>
     </element>

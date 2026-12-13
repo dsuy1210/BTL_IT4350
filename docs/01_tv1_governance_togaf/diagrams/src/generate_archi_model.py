@@ -530,7 +530,7 @@ def build_model():
     o_prn4 = v1.add_obj(prn4, 1220, y_prn, 260, 64, parent_id=g_mot)
 
     v1.add_note(
-        "Ghi chú TOGAF (TV1): Các giả định ASM-A1..A6 bảo toàn SLA cảnh báo < 30 giây của Biến thể B. "
+        "Ghi chú TOGAF (TV1): Các giả định ASP-01..06 bảo toàn SLA cảnh báo < 30 giây của Biến thể B. "
         "REQ-01..03 được truy vết xuống SVC-01..05 (Business/Application TV2) và Technology (TV3).",
         40, 810, 1440, 52, parent_id=g_mot
     )

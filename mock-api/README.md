@@ -88,10 +88,10 @@ Mẫu payload nằm ở `test_requests.http` (dùng được với tiện ích R
 
 ## 🧪 Kịch bản kiểm thử mẫu bằng cURL
 
-**1. Luồng chính REQ-02: điểm 2.5 kích hoạt Fast Alert**
+**1. Luồng chính REQ-02: điểm 2.0 kích hoạt Fast Alert**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.5,"version":1}'
+  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}'
 ```
 **2. REQ-03A: gửi lại đúng bản tin trên** → `"is_duplicate": true`, không sinh Alert thứ hai.
 
