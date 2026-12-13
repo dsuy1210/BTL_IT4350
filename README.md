@@ -92,13 +92,13 @@ BTL_IT4350/
 │   │   ├── 03_adr_01_integration.md    # Quyết định ADR 01 (Batch ETL vs Hybrid Integration)
 │   │   ├── schemas/                    # JSON Schema & dữ liệu mẫu hồ sơ Student 360
 │   │   └── diagrams/                   # Sơ đồ BPMN 1, ArchiMate App, C4 Container
-│   ├── 03_tv3_realtime_alerting/       # Thư mục làm việc của Thành viên 3 (Note đầu việc)
+│   ├── 03_tv3_realtime_alerting/       # Thư mục làm việc của Thành viên 3
 │   │   ├── README.md
-│   │   ├── 01_nfr_bpmn_exception.md    # Note công việc: Yêu cầu phi chức năng NFR, BPMN 2 Ngoại lệ
-│   │   ├── 02_archimate_tech_infra.md  # Note công việc: ArchiMate Technology, Kỹ thuật Low-Latency
-│   │   ├── 03_adr_02_rule_engine.md    # Note công việc: ADR 02 & Kiểm chứng tình huống bất thường
+│   │   ├── 01_nfr_bpmn_exception.md    # NFR-01..09, BPMN 2 Luồng ngoại lệ, danh sách TC-01..16
+│   │   ├── 02_archimate_tech_infra.md  # ArchiMate Technology, Kafka topic, cơ chế Low-Latency
+│   │   ├── 03_adr_02_rule_engine.md    # ADR 02 (Polling vs Stream Rule Engine) & kiểm chứng
 │   │   ├── test_scenarios/             # Thư mục lưu kịch bản kiểm chứng ngoại lệ
-│   │   └── diagrams/                   # Thư mục lưu ảnh/file nguồn sơ đồ của TV3
+│   │   └── diagrams/                   # BPMN 2, ArchiMate Technology (PNG/SVG + mã nguồn)
 │   └── report/
 │       └── REPORT_OUTLINE.md           # Dàn ý chi tiết ghép Báo cáo 5 Chương (25-35 trang)
 ├── mock-ui/                            # Prototype Web Dashboard & Fast Alerting (TV2)
@@ -106,8 +106,12 @@ BTL_IT4350/
 │   ├── style.css
 │   ├── app.js                          # Xử lý tương tác, giả lập điểm kém & thu hồi
 │   └── README.md
-├── mock-api/                           # Thư mục Prototype Mock API / Luồng ngoại lệ (TV3)
-│   └── README.md                       # Note công việc thiết kế Mock API & test ngoại lệ cho TV3
+├── mock-api/                           # Prototype Mock API / Luồng ngoại lệ (TV3)
+│   ├── server.py                       # Mock API (Python thuần): SVC-02, SVC-03, SVC-04 + phục vụ /ui/
+│   ├── test_api.py                     # Chạy 18 kịch bản trong test_scenarios/
+│   ├── ui_bridge.js                    # Nối Mock UI của TV2 với Mock API
+│   ├── test_requests.http              # Request mẫu cho REST Client / Postman
+│   └── README.md
 ├── .gitignore
 ├── CONTRIBUTING.md                     # Quy định nhánh Git, Pull Request & Phê duyệt
 └── README.md                           # Tài liệu tổng quan dự án
@@ -128,4 +132,12 @@ Không cần cài đặt bất cứ thư viện nào:
   Truy cập: `http://localhost:8080`
 
 ### 2. Prototype Mock API / Luồng ngoại lệ (TV3)
-- Xem note hướng dẫn các kịch bản cần thực hiện tại [mock-api/README.md](mock-api/README.md).
+Chỉ cần Python 3, không cần `pip install`:
+```bash
+python mock-api/server.py          # khởi động Mock API ở cổng 8000
+python mock-api/test_api.py        # chạy 18 kịch bản kiểm chứng (tự khởi động server nếu chưa chạy)
+```
+Chi tiết: [mock-api/README.md](mock-api/README.md).
+
+### 3. Demo giao diện chạy cùng Mock API (khuyên dùng khi bảo vệ)
+Khi `server.py` đang chạy, mở `http://localhost:8000/ui/`: giao diện của TV2 lấy cảnh báo thật từ Mock API và có thêm bảng điều khiển tình huống ngoại lệ của TV3.

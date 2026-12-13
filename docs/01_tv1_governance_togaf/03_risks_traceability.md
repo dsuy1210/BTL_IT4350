@@ -48,3 +48,14 @@ Nhằm chủ động ứng phó với tình huống giả định thay đổi c�
    - Thay đổi tập trung tại cấu hình luật của `SVC-04 Fast Alerting Engine` (không sửa `SVC-01`, `SVC-02`, `SVC-03`). Rủi ro tăng số cảnh báo (`RSK-02` bão cảnh báo) được kiểm soát bằng điều chỉnh cửa sổ gom nhóm tại `SVC-05`.
 3. **Nếu giảng viên siết chặt quyền riêng tư (chỉ cho Cố vấn xem trạng thái cảnh báo mà không thấy điểm chi tiết môn khác):**
    - Thực thi trực tiếp tại lớp phân quyền RBAC & Projection của `SVC-03` và `SVC-05` (`FR-15`, đối sách `RSK-04`) mà không làm gián đoạn luồng tính toán cảnh báo nội bộ của `SVC-04`.
+4. **Nếu nới SLA thành 15 phút hoặc 1 giờ:**
+   - Xem lại `ADR-02`: polling định kỳ (Phương án 1) hoặc micro-batch đã đủ và rẻ hơn stream engine; `ADR-01` có thể giữ Hybrid nhưng thay CDC / Kafka bằng API lô chu kỳ ngắn.
+   - Giữ nguyên: `SVC-03`, `DO-05`, `DO-06`, luật `BR-01..04`, BPMN 1 và cơ chế `version` / `REVOKED` của `REQ-03`.
+5. **Nếu siết SLA còn 5 giây:**
+   - Ngân sách hiện tại ≈ 3 giây (`ADR-01` mục 5) vẫn nằm trong 5 giây, nhưng dư địa rất mỏng: bỏ gom lô ≈ 1 giây ở `SVC-05` (cơ chế M7), bắt buộc nguồn có CDC / Webhook (không còn chỗ cho adapter polling), giám sát p99 chặt hơn (`NFR-09`).
+6. **Nếu `LMS System` chỉ xuất file mỗi đêm, không có Webhook:**
+   - `BR-02` chuyển sang nạp lô qua `SVC-01`. Luật này vốn tính theo ngày (> 14 ngày) nên trễ một đêm vẫn chấp nhận được; cảnh báo thời gian thực của `REQ-02` chỉ còn đúng cho điểm số. Cập nhật `GAP` và Phase 2 của lộ trình (chỉ stream `EXT-04`).
+7. **Nếu các nguồn không có chung `student_id`:**
+   - Thêm bước hợp nhất danh tính ở `SVC-01` / `SVC-02`: bảng ánh xạ và hàng chờ đối soát thủ công (`02_archimate_c4_schema.md` mục 3.4). Sự kiện chưa ánh xạ được thì chưa phát cảnh báo; `RSK-01` tăng mức.
+8. **Nếu trường chỉ có một máy chủ, Kafka quá đắt:**
+   - Thay Kafka bằng hàng đợi nhẹ (Redis Streams hoặc bảng outbox PostgreSQL). Vẫn giữ khóa chống trùng `event_id` và `version`; chấp nhận giảm thông lượng (`NFR-02`) và khả năng phát lại (`NFR-08`). Cách đánh giá luật trên luồng của `ADR-02` vẫn giữ, chỉ đổi broker.

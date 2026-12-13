@@ -50,6 +50,8 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | `SVC-03` | Spring Boot REST API | Student 360 Master DB (PostgreSQL JSONB), Redis | REST / SQL |
 | `SVC-04` | Kafka Streams / Flink (luật in-memory) | Alerts & Audit Store (PostgreSQL), đọc Redis | Consume Kafka → push Alert |
 | `SVC-05` | Node.js REST + WebSocket; Web SPA | — | WebSocket + JSON/HTTPS, SMTP |
+| (dùng chung) | Email Server (SMTP) của trường | — | SMTP — gửi thư nhắc sinh viên (FR-11) |
+| (dùng chung) | SSO / Identity Provider (OIDC / CAS) | — | OIDC — xác thực và cấp vai trò cho RBAC (FR-15, giả định ASM-A6) |
 
 ---
 
@@ -76,12 +78,42 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | Vấn đề | Quy tắc đề xuất |
 |:---|:---|
 | Khóa định danh | `student_id` là khóa duy nhất giữa 4 nguồn; `alumni_id` của `DO-04` được ánh xạ về `student_id` khi sinh viên tốt nghiệp. |
-| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id, exam_type)`; các phiên bản cũ lưu ở lịch sử để truy vết. |
+| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id)` (một bộ đếm `grade_version` cho mỗi môn, khớp NFR-05 của TV3); các phiên bản cũ lưu ở lịch sử để truy vết. |
+| Hồ sơ tạm | `profile_status = PLACEHOLDER` khi sự kiện đến trước lô Tuyển sinh, chuyển `COMPLETE` khi đủ dữ liệu. |
+| Mức rủi ro hồ sơ | `current_risk_level` suy ra từ Alert `ACTIVE`: không có → `LOW`, `INFO` → `MEDIUM`, `WARNING` → `HIGH`, `CRITICAL` → `CRITICAL`. |
+| Cảnh báo | Mỗi sinh viên tối đa một Alert `ACTIVE` (`alert_key = student_id`), lý do lưu ở `triggers[]`, lịch sử đổi trạng thái ở `status_history[]`. |
+| Phân quyền | `advisor_id` xác định Cố vấn được xem hồ sơ (FR-15). |
 | Sự kiện đến trước hồ sơ | Nếu `Grade Event` / `LMS Activity Log` đến trước bản ghi Tuyển sinh, `SVC-03` tạo hồ sơ tạm (placeholder) và bổ sung khi lô Tuyển sinh về (xem ADR 01 mục 4). |
 | Giá trị dẫn xuất | `days_inactive`, `cpa`, `credits_debt` do `SVC-03` tính lại mỗi lần có sự kiện; không nhận từ nguồn. |
 | Dữ liệu cá nhân | Chỉ trường cần thiết hiển thị cho đúng vai trò (xem FR-15). |
 
-### 3.4 JSON Schema
+### 3.4 Hợp nhất danh tính (Identity Resolution)
+
+| Vấn đề | Quy tắc |
+|:---|:---|
+| Khóa chính | `student_id`, cấp khi nhập học và dùng chung ở `EXT-01`, `EXT-03`, `EXT-04` (giả định `ASM-A3`). |
+| Nguồn Việc làm dùng `alumni_id` | Bảng ánh xạ `alumni_student_map (alumni_id, student_id, issued_at)` do **Phòng Công tác Sinh viên** cấp khi sinh viên tốt nghiệp. `SVC-01` tra bảng này khi nạp lô `DO-04`. |
+| Không tìm thấy ánh xạ | Bản ghi vào **hàng chờ đối soát thủ công**, chưa ghi vào hồ sơ. **Không tự ghép theo họ tên / ngày sinh**, vì trùng tên rất phổ biến và ghép sai còn nguy hiểm hơn thiếu dữ liệu. |
+| Sự kiện stream có `student_id` chưa có hồ sơ | Tạo hồ sơ tạm `PLACEHOLDER` (mục 3.3), bổ sung khi lô Tuyển sinh về. |
+
+**Vai trò của nguồn Việc làm (`EXT-02`):** nguồn này **không tham gia luật cảnh báo**. Nó phục vụ **phân tích dài hạn cấp trường**, ví dụ tỷ lệ có việc làm theo ngành, theo điểm đầu vào hoặc theo CPA khi ra trường, cho Ban Giám hiệu và công tác tuyển sinh. Với sinh viên đang học, hồ sơ chỉ có phần định hướng nghề nghiệp; các trường của `DO-04` bằng `null` (FR-04). Vì vậy nguồn này được nạp theo lô, ưu tiên thấp và triển khai ở Phase 3 của lộ trình.
+
+### 3.5 Phân quyền theo trường dữ liệu & bảo vệ dữ liệu cá nhân
+
+Hồ sơ 360 gom điểm số, trường THPT, thông tin liên lạc và tình trạng việc làm. Đây là **dữ liệu cá nhân**, phải xử lý đúng mục đích (hỗ trợ học tập), có cơ sở pháp lý và được bảo vệ theo **Nghị định 13/2023/NĐ-CP** về bảo vệ dữ liệu cá nhân. Quyền xem (FR-15) theo nhóm trường:
+
+| Nhóm trường | Cố vấn học tập (chỉ SV được phân công) | Sinh viên (chỉ hồ sơ của mình) | Ban Giám hiệu |
+|:---|:---:|:---:|:---:|
+| `personal_info` (email, điện thoại) | Xem | Xem | Không |
+| `admission_record` (điểm thi, trường THPT) | Xem | Xem | Chỉ số tổng hợp theo ngành / khóa |
+| `academic_progress`, `lms_summary` | Xem | Xem | Chỉ số tổng hợp |
+| `career_alumni_info`: định hướng, kỹ năng | Xem | Xem | Chỉ số tổng hợp |
+| `career_alumni_info`: `company`, `salary_bracket` | **Không** | Xem | **Chỉ tổng hợp ẩn danh**, mỗi nhóm thống kê ≥ 10 người để tránh nhận diện ngược |
+| `risk_assessment`, Academic Alert | Xem & xử lý (FR-14) | Xem cảnh báo của mình | Chỉ số tổng hợp |
+
+**Biện pháp đi kèm:** phân quyền thực thi ở tầng API (`SVC-03`) chứ không chỉ ẩn trên giao diện; mọi lượt tra cứu, kể cả bị từ chối, được ghi nhật ký truy cập (prototype đã minh họa); bản tin trên Kafka chỉ mang `student_id`, không mang họ tên hay thông tin liên lạc; mã hóa khi truyền và khi lưu theo đối sách `RSK-04` của TV1.
+
+### 3.6 JSON Schema
 
 Định nghĩa đầy đủ ở `schemas/student_360_profile_schema.json` (JSON Schema 2020-12). Bản ghi mẫu hợp lệ của sinh viên 20210001: `schemas/student_360_profile_example.json` (đã kiểm tra khớp schema).
 
