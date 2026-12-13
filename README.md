@@ -10,20 +10,20 @@
 ## BƯỚC 0: "HỢP ĐỒNG CHUNG" (UNIVERSAL CONTRACT)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│                            4 NGUỒN ĐẦU VÀO (EXTERNAL)                         │
-│  1. Admission System (Batch)         │  2. Career & Alumni System (Batch)     │
-│  3. LMS System (Real-time Stream)    │  4. Grading System (Real-time CDC)     │
+│                            4 NGUỒN ĐẦU VÀO (EXTERNAL)                        │
+│  1. Admission System (Batch)         │  2. Career & Alumni System (Batch)    │
+│  3. LMS System (Real-time Stream)    │  4. Grading System (Real-time CDC)    │
 └──────────────────────────────────────┬───────────────────────────────────────┘
                                        │
                                        ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
+┌───────────────────────────────────────────────────────────────────────────────┐
 │                    5 THÀNH PHẦN LÕI (CORE APPLICATION SERVICES)               │
 │  [SVC-01] Batch Ingestion Service       ─► Thu thập dữ liệu lô (Tuyển sinh/VL)│
-│  [SVC-02] Stream Ingestion Gateway      ─► Nhận sự kiện thời gian thực (LMS) │
-│  [SVC-03] Student 360 Profile Service   ─► Kho dữ liệu hồ sơ 360 trung tâm   │
-│  [SVC-04] Fast Alerting Engine          ─► Đánh giá luật cảnh báo nhanh < 30s│
-│  [SVC-05] Academic Portal & Notification─► Dashboard cố vấn & gửi thông báo  │
-└──────────────────────────────────────┬───────────────────────────────────────┘
+│  [SVC-02] Stream Ingestion Gateway      ─► Nhận sự kiện thời gian thực (LMS)  │
+│  [SVC-03] Student 360 Profile Service   ─► Kho dữ liệu hồ sơ 360 trung tâm    │
+│  [SVC-04] Fast Alerting Engine          ─► Đánh giá luật cảnh báo nhanh < 30s │
+│  [SVC-05] Academic Portal & Notification─► Dashboard cố vấn & gửi thông báo   │
+└──────────────────────────────────────┬────────────────────────────────────────┘
                                        │
                                        ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
