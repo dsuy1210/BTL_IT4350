@@ -1,0 +1,25 @@
+ README.md                                          |    28 [32m+[m[31m-[m
+ TV2_chuong2.patch                                  | 49317 [31m-------------------[m
+ docs/02_tv2_core_student360/01_fr_bpmn_core.md     |    85 [32m+[m[31m-[m
+ .../02_archimate_c4_schema.md                      |     8 [32m+[m[31m-[m
+ .../03_adr_01_integration.md                       |     4 [32m+[m[31m-[m
+ docs/02_tv2_core_student360/README.md              |     4 [32m+[m[31m-[m
+ .../diagrams/bpmn_core_flow.png                    |   Bin [31m320427[m -> [32m324142[m bytes
+ .../diagrams/bpmn_core_flow.svg                    |     2 [32m+[m[31m-[m
+ .../diagrams/c4_container.png                      |   Bin [31m451561[m -> [32m475929[m bytes
+ .../diagrams/c4_container.svg                      |     2 [32m+[m[31m-[m
+ .../diagrams/src/bpmn_core_flow.py                 |     6 [32m+[m[31m-[m
+ .../diagrams/src/c4_container.py                   |    12 [32m+[m[31m-[m
+ .../diagrams/ui/ui_alert_popup.png                 |   Bin [31m232298[m -> [32m262117[m bytes
+ .../diagrams/ui/ui_alert_resolve.png               |   Bin [31m0[m -> [32m182855[m bytes
+ .../diagrams/ui/ui_alert_revoked.png               |   Bin [31m254298[m -> [32m238032[m bytes
+ .../diagrams/ui/ui_dashboard.png                   |   Bin [31m219443[m -> [32m233322[m bytes
+ .../diagrams/ui/ui_role_access.png                 |   Bin [31m0[m -> [32m171144[m bytes
+ .../diagrams/ui/ui_student360_profile.png          |   Bin [31m244294[m -> [32m309005[m bytes
+ .../schemas/student_360_profile_example.json       |    33 [32m+[m[31m-[m
+ .../schemas/student_360_profile_schema.json        |   103 [32m+[m[31m-[m
+ mock-ui/README.md                                  |    58 [32m+[m[31m-[m
+ mock-ui/app.js                                     |   814 [32m+[m[31m-[m
+ mock-ui/index.html                                 |   128 [32m+[m[31m-[m
+ mock-ui/style.css                                  |    37 [32m+[m
+ 24 files changed, 961 insertions(+), 49680 deletions(-)

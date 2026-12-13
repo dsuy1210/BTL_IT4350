@@ -47,12 +47,15 @@ rồi mở trình duyệt tại **`http://localhost:8000/ui/`**. Server tự ph�
 | Thành phần | Hành vi |
 |:---|:---|
 | Bảng Academic Alert | Dữ liệu **thật** từ API, cập nhật tức thì qua kênh đẩy SSE (mô phỏng WebSocket của `SVC-05`) |
-| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.5 thu hồi Alert (`ACTIVE → REVOKED`). Chỉ hiện ở tab Cảnh Báo Nhanh, các tab khác tự ẩn |
+| Hai nút giả lập sẵn có của TV2 | Gọi API thật: điểm < 3.0 tạo Alert; sửa điểm 8.0 thu hồi Alert (`ACTIVE → REVOKED`). Chỉ hiện ở tab Cảnh Báo Nhanh, các tab khác tự ẩn |
 | Nút "Xử Lý Cảnh Báo" | Gọi `resolve`: `ACTIVE → RESOLVED` |
-| Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi |
+| Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, **sự kiện LMS** (vắng 15 ngày → BR-02 / BR-03; hoạt động trở lại → hạ mức hoặc thu hồi), tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi. Nút LMS áp cho sinh viên vừa demo, nếu chưa có thì cho `20210112` |
+| Tab Hồ sơ Student 360 | Điểm, số ngày không hoạt động LMS và Academic Alert đọc từ `GET /api/v1/students/{id}/profile` và `GET /api/v1/alerts`, tự cập nhật sau mỗi sự kiện; sau khi demo, tab tự mở hồ sơ của sinh viên vừa dùng. Tuyển sinh và việc làm vẫn là dữ liệu mẫu (nhánh batch chưa có mock) |
 | Chấm trạng thái góc dưới | Cho biết đã kết nối API hay chưa |
 
-Nếu server **không chạy**, `ui_bridge.js` không làm gì và giao diện của TV2 vẫn dùng như cũ. Các tab **Dashboard** và **Hồ sơ Student 360** vẫn là dữ liệu tĩnh của TV2, chưa nối API.
+Nếu server **không chạy**, `ui_bridge.js` không làm gì và giao diện của TV2 vẫn dùng như cũ. Tab **Dashboard** vẫn là dữ liệu tĩnh của TV2 (riêng ô "SV có nguy cơ" đếm theo Alert của API).
+
+`ui_bridge.js` phát hai sự kiện DOM để `app.js` của TV2 đọc lại hồ sơ: `mockapi:changed` (dữ liệu API vừa đổi) và `mockapi:demo-student` (sinh viên vừa dùng trong kịch bản demo).
 
 Muốn gắn cố định (mở `mock-ui/index.html` trực tiếp, không qua `/ui/`): thêm một dòng `<script src="../mock-api/ui_bridge.js"></script>` sau `app.js` trong `mock-ui/index.html`. Đó là file của TV2 nên **cần thống nhất với TV2 trước**; nếu API chạy ở cổng khác, đặt `window.MOCK_API_BASE` trước dòng này.
 
@@ -92,12 +95,12 @@ curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: applic
 ```
 **2. REQ-03A: gửi lại đúng bản tin trên** → `"is_duplicate": true`, không sinh Alert thứ hai.
 
-**3. REQ-03B: giảng viên sửa điểm thành 8.5**
+**3. REQ-03B: giảng viên sửa điểm thành 8.0**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.5,"version":2}'
+  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.0,"version":2}'
 ```
-→ `"alert_revoked": true`; Alert chuyển `REVOKED`; hồ sơ 360 có điểm 8.5.
+→ `"alert_revoked": true`; Alert chuyển `REVOKED`; hồ sơ 360 có điểm 8.0.
 
 > Trên Windows CMD, dấu nháy đơn không hoạt động: dùng dấu nháy kép và thoát `\"` như `-d "{\"event_id\":...}"`.
 

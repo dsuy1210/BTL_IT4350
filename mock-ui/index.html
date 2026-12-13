@@ -46,7 +46,7 @@
           <li><span class="status-ok">●</span> Batch Ingestion: <span class="tag">Idle</span></li>
           <li><span class="status-ok">●</span> Stream Gateway: <span class="tag ok">Active</span></li>
           <li><span class="status-ok">●</span> Profile Service: <span class="tag ok">Active</span></li>
-          <li><span class="status-ok">●</span> Fast Alert Engine: <span class="tag ok">&lt; 30s SLA</span></li>
+          <li><span class="status-ok">●</span> Fast Alert Engine: <span class="tag">mục tiêu SLA &lt; 30s</span></li>
           <li><span class="status-ok">●</span> Academic Portal: <span class="tag ok">Connected</span></li>
         </ul>
       </div>
@@ -87,7 +87,7 @@
             🔁 Gửi Lại Bản Tin Trùng (REQ-03)
           </button>
           <button class="btn btn-warning" id="btn-demo-revoke">
-            🔄 Giả Lập: Sửa Điểm 8.5 & Thu Hồi (REQ-03)
+            🔄 Giả Lập: Sửa Điểm 8.0 & Thu Hồi (REQ-03)
           </button>
         </div>
       </header>
@@ -126,7 +126,7 @@
           <div class="metric-card">
             <div class="metric-icon green">⚡</div>
             <div class="metric-body">
-              <span class="metric-label">Độ Trễ Cảnh Báo (SLA &lt; 30s)</span>
+              <span class="metric-label">Độ Trễ Cảnh Báo (mục tiêu &lt; 30s)</span>
               <h3 class="metric-value text-success" id="kpi-latency">1.8s</h3>
               <small class="metric-sub text-success" id="kpi-latency-sub">Alert gần nhất (mô phỏng)</small>
             </div>
@@ -217,6 +217,7 @@
                 <span><strong>Cố vấn:</strong> <span data-f="advisor">ThS. Nguyễn Văn Minh</span></span>
               </div>
               <div class="profile-alert-line" id="profile-alert-line"></div>
+              <div class="profile-live-note" id="profile-live-note"></div>
             </div>
             <div class="profile-actions" id="profile-actions">
               <button class="btn btn-primary" id="btn-email">
@@ -234,7 +235,7 @@
             <div class="card source-card">
               <div class="card-header">
                 <h4>1. Nguồn Tuyển Sinh (Admission Record)</h4>
-                <span class="badge">Đồng bộ Batch</span>
+                <span class="badge" title="SVC-01 Batch Ingestion · DO-01 · dữ liệu mẫu">Batch · EXT-01</span>
               </div>
               <ul class="data-keyvalue">
                 <li><span>Điểm thi Đại học:</span> <strong data-f="admScore">28.5 / 30.0 (Khối A00)</strong></li>
@@ -248,7 +249,7 @@
             <div class="card source-card">
               <div class="card-header">
                 <h4>2. Nguồn Quản Lý Điểm (Grade Event)</h4>
-                <span class="badge stream">Real-time CDC</span>
+                <span class="badge stream" id="src-grade" title="SVC-02 Stream Ingestion · DO-03">Stream · EXT-04 (CDC)</span>
               </div>
               <ul class="data-keyvalue">
                 <li><span>Điểm tích lũy (CPA):</span> <strong class="text-danger" id="profile-cpa">2.15 / 4.0</strong></li>
@@ -262,10 +263,10 @@
             <div class="card source-card">
               <div class="card-header">
                 <h4>3. Nguồn LMS Học Tập (LMS Activity Log)</h4>
-                <span class="badge stream">Real-time Stream</span>
+                <span class="badge stream" id="src-lms" title="SVC-02 Stream Ingestion · DO-02">Stream · EXT-03 (Webhook)</span>
               </div>
               <ul class="data-keyvalue">
-                <li><span>Lần đăng nhập cuối:</span> <strong id="profile-lastlogin">17 ngày trước</strong></li>
+                <li><span>Không hoạt động LMS:</span> <strong id="profile-lastlogin">17 ngày</strong></li>
                 <li><span>Tỷ lệ nộp bài tập:</span> <strong class="text-warning" data-f="submitRate">45% (Bỏ 2 bài gần nhất)</strong></li>
                 <li><span>Số buổi vắng điểm danh:</span> <strong id="profile-absent">4 buổi</strong></li>
                 <li><span>Tương tác diễn đàn môn học:</span> <strong data-f="forum">0 bài viết</strong></li>
@@ -276,7 +277,7 @@
             <div class="card source-card">
               <div class="card-header">
                 <h4>4. Nguồn Việc Làm (Employment Record)</h4>
-                <span class="badge">Đồng bộ Batch</span>
+                <span class="badge" title="SVC-01 Batch Ingestion · DO-04 · dữ liệu mẫu">Batch · EXT-02</span>
               </div>
               <ul class="data-keyvalue">
                 <li><span>Tình trạng định hướng:</span> <strong data-f="careerStatus">Chưa đi thực tập</strong></li>
@@ -309,7 +310,7 @@
             <div class="card-header">
               <div>
                 <h3>Danh Sách Academic Alert Thời Gian Thực (Fast Alerting Engine)</h3>
-                <small>Giám sát vi phạm SLA độ trễ &lt; 30 giây theo đúng yêu cầu REQ-02 & REQ-03</small>
+                <small>Mục tiêu SLA &lt; 30 giây (REQ-02) & xử lý ngoại lệ (REQ-03). Cột độ trễ là giá trị mô phỏng, không phải số đo trên hạ tầng thật.</small>
               </div>
               <div class="alert-filter-badges">
                 <span class="badge badge-danger">Active: <span id="active-badge-count">3</span></span>
@@ -327,7 +328,7 @@
                     <th>Sinh Viên</th>
                     <th>Mức Độ</th>
                     <th>Lý Do Kích Hoạt (Trigger Reason)</th>
-                    <th>Độ Trễ Xử Lý</th>
+                    <th>Độ Trễ (mô phỏng)</th>
                     <th>Trạng Thái</th>
                     <th>Hành Động Cố Vấn</th>
                   </tr>

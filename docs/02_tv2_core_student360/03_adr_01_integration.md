@@ -87,7 +87,7 @@ Chọn **Phương án 2 — Hybrid Integration** làm kiến trúc tích hợp c
 - `Stream Ingestion Gateway` (SVC-02): `LMS System` và `Grading System`, theo sự kiện.
 - Hợp nhất tại `Student 360 Profile Service` (SVC-03) theo khóa `student_id`.
 
-**Ngân sách độ trễ thiết kế (ước tính, chưa đo thực tế)** — dùng để chứng minh PA2 có đủ dư địa so với SLA 30 giây; số liệu thực do TV3 kiểm chứng bằng Mock API:
+**Ngân sách độ trễ thiết kế (ước tính, chưa đo thực tế)** — dùng để chứng minh PA2 có đủ dư địa so với SLA 30 giây. Mock API của TV3 chỉ kiểm chứng **tính đúng của logic** (chạy trong một tiến trình), không đo được độ trễ trên Kafka thật; con số thực phải đo ở Phase 2 của lộ trình (tiêu chí nghiệm thu `PLT-2`):
 
 | Chặng | Ước tính |
 |:---|:---:|
@@ -115,6 +115,7 @@ Chọn **Phương án 2 — Hybrid Integration** làm kiến trúc tích hợp c
 | Trùng lặp / sai thứ tự sự kiện giữa hai đường | Dùng `event_id` + `version` làm khóa Idempotency; chi tiết cơ chế do TV3 mô tả ở BPMN 2 và `REQ-03`. |
 | Lệch dữ liệu giữa nhánh Batch và Stream | Đối soát định kỳ (reconciliation) hằng đêm so với nguồn gốc; lưu bản gốc ở Staging & Raw Store. |
 | Chi phí hạ tầng cao hơn PA1 | Chỉ stream hai nguồn cần tức thì; hai nguồn còn lại giữ batch rẻ hơn. |
+| Quyết định phụ thuộc yêu cầu < 30 giây của Biến thể B | **Nếu bỏ yêu cầu < 30 giây, Batch ETL hằng đêm (PA1) là đủ và rẻ hơn; Hybrid chỉ hợp lý vì Biến thể B.** `SVC-03` và `DO-05` không phụ thuộc cách nạp dữ liệu, nên có thể quay về batch mà không đổi mô hình dữ liệu. |
 
 **Rủi ro còn lại:** nếu `LMS System` không hỗ trợ Webhook, cần một adapter đọc log hoặc API polling ngắn chu kỳ — vẫn nằm trong SVC-02 nên không đổi kiến trúc.
 

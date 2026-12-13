@@ -4,7 +4,9 @@
  * Khi Mock API đang chạy, file này:
  *   - thay bảng Academic Alert tĩnh bằng dữ liệu THẬT từ API, cập nhật tức thì qua kênh đẩy SSE;
  *   - cho hai nút giả lập của TV2 (btn-demo-trigger, btn-demo-revoke) gọi API thật;
- *   - thêm bảng điều khiển các tình huống ngoại lệ: bản tin trùng, đến muộn, tạm dừng engine, đợt 100 bản tin.
+ *   - thêm bảng điều khiển các tình huống ngoại lệ: bản tin trùng, đến muộn, tạm dừng engine, đợt 100 bản tin;
+ *   - thêm nút sự kiện LMS (vắng 15 ngày / hoạt động trở lại) để demo vế "hoạt động học tập" của REQ-02;
+ *   - phát sự kiện DOM 'mockapi:changed' và 'mockapi:demo-student' để tab Hồ sơ 360 (app.js) đọc lại dữ liệu từ API.
  * Khi API KHÔNG chạy, file này không làm gì: giao diện của TV2 vẫn chạy độc lập như cũ.
  *
  * Cách dùng: mở http://localhost:8000/ui/ (server tự chèn file này, không sửa file nào của TV2).
@@ -113,7 +115,14 @@
   }
 
   function refresh() {
-    return api('GET', '/api/v1/alerts').then(function (r) { renderAlerts(r.json); });
+    return api('GET', '/api/v1/alerts').then(function (r) {
+      renderAlerts(r.json);
+      document.dispatchEvent(new CustomEvent('mockapi:changed'));   // app.js vẽ lại tab Hồ sơ 360 theo API
+    });
+  }
+  // Báo cho app.js sinh viên vừa dùng trong kịch bản demo, để tab Hồ sơ 360 mở đúng sinh viên đó
+  function announce(sid) {
+    document.dispatchEvent(new CustomEvent('mockapi:demo-student', { detail: { sid: sid, name: nameOf(sid) } }));
   }
   function scheduleRefresh() {
     clearTimeout(refreshTimer);
@@ -151,13 +160,14 @@
       var body = { event_id: eid('grade'), event_type: 'GRADE_SUBMITTED', student_id: sid, course_id: COURSE, score: 2.0, version: 1 };
       return postGrade(body).then(function (r) {
         lastSent = body; lastDemo = sid;
+        announce(sid);
         var j = r.json;
         if (j.queued) {
           log('Engine đang tạm dừng: bản tin của ' + sid + ' đã được xếp hàng, chưa có cảnh báo.', 'warn');
           toast('ENGINE ĐANG TẠM DỪNG', 'Sự kiện điểm vẫn được nhận và xếp hàng, chưa phát cảnh báo.', 'Bấm "Chạy lại engine" để xử lý bù.', 'warning');
         } else if (j.alert_created) {
           log('REQ-02: điểm 2.0 của ' + sid + ' -> Alert ' + j.alert_id + ' (' + j.severity + ') sau ' + r.ms + ' ms', 'ok');
-          toast('PHÁT HIỆN CẢNH BÁO HỌC VỤ MỚI', nameOf(sid) + ' (' + sid + ') vừa nhận điểm 2.0 môn ' + COURSE + '. Fast Alerting Engine đã đánh giá luật BR-01.',
+          toast('PHÁT HIỆN CẢNH BÁO HỌC VỤ MỚI', nameOf(sid) + ' (' + sid + ') vừa nhận điểm 2.0 môn ' + COURSE + '. Fast Alerting Engine đã đánh giá luật BR-01. Mở tab Hồ sơ 360 để xem hồ sơ đã cập nhật.',
             '⏱️ ' + r.ms + ' ms từ lúc gửi sự kiện đến khi có Alert (mô phỏng, không phải đo trên Kafka thật)', 'danger');
         } else {
           log('Không tạo Alert mới: ' + JSON.stringify(j), 'warn');
@@ -173,12 +183,12 @@
     }
     var sid = lastDemo;
     return currentVersion(sid).then(function (v) {
-      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, score: 8.5, version: v + 1 };
+      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, score: 8.0, version: v + 1 };
       return postGrade(body).then(function (r) {
         var j = r.json;
         if (j.alert_revoked) {
-          log('REQ-03B: sửa điểm ' + sid + ' lên 8.5 (version ' + (v + 1) + ') -> ' + j.alert_id + ' ACTIVE → REVOKED sau ' + r.ms + ' ms', 'ok');
-          toast('XỬ LÝ NGOẠI LỆ: THU HỒI CẢNH BÁO TỰ ĐỘNG (REQ-03)', 'Giảng viên vừa sửa điểm ' + COURSE + ' của ' + nameOf(sid) + ' lên 8.5. Hồ sơ 360 đã cập nhật và Alert ' + j.alert_id + ' chuyển sang REVOKED.',
+          log('REQ-03B: sửa điểm ' + sid + ' lên 8.0 (version ' + (v + 1) + ') -> ' + j.alert_id + ' ACTIVE → REVOKED sau ' + r.ms + ' ms', 'ok');
+          toast('XỬ LÝ NGOẠI LỆ: THU HỒI CẢNH BÁO TỰ ĐỘNG (REQ-03)', 'Giảng viên vừa sửa điểm ' + COURSE + ' của ' + nameOf(sid) + ' lên 8.0. Hồ sơ 360 đã cập nhật và Alert ' + j.alert_id + ' chuyển sang REVOKED.',
             '⏱️ ' + r.ms + ' ms (mô phỏng). Tránh gây hoang mang cho cố vấn.', 'success');
         } else if (j.alert_updated) {
           log('Sửa điểm ' + sid + ': Alert được hạ mức (còn luật khác đúng).', 'warn');
@@ -188,6 +198,30 @@
         }
         lastSent = body;
       });
+    });
+  }
+
+  // REQ-02 (vế "hoạt động học tập"): LMS báo sinh viên không hoạt động / hoạt động trở lại
+  function demoLms(active) {
+    var sid = lastDemo || '20210112';
+    var body = active
+      ? { event_id: eid('lms-back'), event_type: 'LMS_ACTIVITY', student_id: sid }
+      : { event_id: eid('lms'), event_type: 'LMS_INACTIVITY', student_id: sid, days_inactive: 15 };
+    var t0 = performance.now();
+    return api('POST', '/api/v1/stream/lms', body).then(function (r) {
+      var ms = Math.round(performance.now() - t0), j = r.json;
+      lastSent = body;
+      announce(sid);
+      var what = active ? 'đăng nhập LMS trở lại (0 ngày không hoạt động)' : 'không hoạt động LMS 15 ngày (> 14 ngày, BR-02)';
+      var result = j.queued ? 'engine đang tạm dừng, bản tin được xếp hàng'
+        : j.alert_created ? 'tạo ' + j.alert_id + ' (' + j.severity + ', ' + j.rule + ')'
+        : j.alert_revoked ? 'thu hồi ' + j.alert_id + ' (không còn luật nào đúng)'
+        : j.alert_id ? j.alert_id + ' hiện ở mức ' + j.severity + ' (' + j.rule + ')'
+        : 'không có cảnh báo';
+      log('LMS: ' + sid + ' ' + what + ' -> ' + result + ' sau ' + ms + ' ms', 'ok');
+      toast(active ? 'LMS: SINH VIÊN HOẠT ĐỘNG TRỞ LẠI' : 'LMS: PHÁT HIỆN VẮNG HỌC TẬP (BR-02)',
+        nameOf(sid) + ' (' + sid + ') ' + what + '. Kết quả: ' + result + '.',
+        '⏱️ ' + ms + ' ms (mô phỏng logic, không phải đo trên Kafka thật)', active ? 'success' : 'danger');
     });
   }
 
@@ -270,8 +304,10 @@
       '<div class="tv3-btns">' +
       '<button class="btn btn-sm btn-primary" id="tv3-send">REQ-02: gửi điểm 2.0</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-dup">REQ-03A: gửi lại bản tin trùng</button>' +
-      '<button class="btn btn-sm btn-secondary" id="tv3-fix">REQ-03B: sửa điểm 8.5 (thu hồi)</button>' +
+      '<button class="btn btn-sm btn-secondary" id="tv3-fix">REQ-03B: sửa điểm 8.0 (thu hồi)</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-stale">Bản tin version cũ đến muộn</button>' +
+      '<button class="btn btn-sm btn-primary" id="tv3-lms">REQ-02: LMS vắng 15 ngày (BR-02)</button>' +
+      '<button class="btn btn-sm btn-secondary" id="tv3-lms-back">LMS: hoạt động trở lại</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-pause">Tạm dừng engine</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-burst">Đẩy đợt 100 bản tin (10 trùng)</button>' +
       '<button class="btn btn-sm btn-secondary" id="tv3-reset">Đặt lại &amp; nạp dữ liệu mẫu</button></div>' +
@@ -279,7 +315,8 @@
     pane.insertBefore(card, pane.firstChild);
     var wire = function (id, fn) { $(id).addEventListener('click', function () { fn().catch(function (e) { log('Lỗi: ' + e, 'bad'); }); }); };
     wire('tv3-send', demoTrigger); wire('tv3-dup', demoDuplicate); wire('tv3-fix', demoFix);
-    wire('tv3-stale', demoStale); wire('tv3-pause', togglePause); wire('tv3-burst', burst); wire('tv3-reset', resetAll);
+    wire('tv3-stale', demoStale);
+    wire('tv3-lms', function () { return demoLms(false); }); wire('tv3-lms-back', function () { return demoLms(true); }); wire('tv3-pause', togglePause); wire('tv3-burst', burst); wire('tv3-reset', resetAll);
   }
 
   // ------------------------------------------------------------------ kết nối

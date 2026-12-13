@@ -34,6 +34,12 @@ Vòng đời `Academic Alert`: `ACTIVE` → (`RESOLVED` khi Cố vấn đã can 
 
 **Mô hình Alert (TV2 xác nhận theo đề xuất ADR-02 mục 5.1):** `alert_key = student_id`, tức **mỗi sinh viên có tối đa một Alert `ACTIVE`**. Alert lưu danh sách `triggers` (luật và môn đang vi phạm); mỗi sự kiện mới chỉ cập nhật Alert đó (thêm/bớt lý do, nâng hoặc hạ mức), không sinh bản ghi thứ hai. Dashboard của Portal hiển thị đúng mô hình này: một dòng cho mỗi sinh viên, cột lý do liệt kê các `triggers`.
 
+**Giới hạn của bộ luật BR-01..04 (nêu rõ có chủ đích):**
+- Luật được giữ **đơn giản có chủ đích** để Cố vấn hiểu được vì sao có cảnh báo, và để kiểm chứng được bằng kịch bản test (TC-01..TC-16).
+- Hệ quả là luật còn thô: chỉ cần **một** bài kiểm tra < 3.0 là phát `WARNING`. Luật chưa xét trọng số bài (bài kiểm tra 15 phút và bài giữa kỳ như nhau), số tín chỉ học phần hay xu hướng điểm, nên có thể báo dư và góp phần gây "bão cảnh báo" (`RSK-02`).
+- **Giảm thiểu đã có trong thiết kế:** mỗi sinh viên chỉ một Alert `ACTIVE` gộp mọi lý do (NFR-07); Alert đã `RESOLVED` không bị báo lại nếu không nặng hơn (TC-12); sửa điểm thì thu hồi hoặc hạ mức (REQ-03); ngưỡng nằm trong bảng `alert_rules`, đổi được khi đang chạy mà không phải triển khai lại (TC-13, ADR-02 mục 5.2).
+- **Hướng cải tiến:** chỉ tính bài có trọng số từ một mức trở lên (dựa trên `exam_type` của `DO-03`), xét xu hướng (hai bài liên tiếp giảm), kết hợp số tín chỉ đang nợ. Dự báo bằng Machine Learning thuộc Hướng phát triển, ngoài phạm vi.
+
 ---
 
 ## 3. Bộ Yêu Cầu Chức Năng (FR)
@@ -48,7 +54,7 @@ Ký hiệu cột **Ưu tiên**: **M** = Must have, **S** = Should have. Cột **
 | **FR-02** | Thu nạp điểm học phần từ `Grading System`, tính CPA / GPA và số tín chỉ đạt, nợ. | SVC-02, SVC-03 | DO-03, DO-05 | M | Khi có `Grade Event` mới, các trường `cpa`, `gpa_latest`, `credits_*` trong hồ sơ được cập nhật trong vòng vài giây. |
 | **FR-03** | Ghi nhận nhật ký học tập từ `LMS System`: đăng nhập cuối, tỷ lệ nộp bài, số buổi vắng. | SVC-02, SVC-03 | DO-02, DO-05 | M | `lms_summary.days_inactive` luôn phản ánh sự kiện LMS mới nhất của sinh viên. |
 | **FR-04** | Thu nạp tình trạng việc làm cựu sinh viên từ `Career & Alumni System`. | SVC-01 | DO-04, DO-05 | S | Với sinh viên đã tốt nghiệp, trường `career_alumni_info` được điền; sinh viên đang học có các trường của `DO-04` (`alumni_id`, `company`, `role`, `salary_bracket`, `survey_year`) bằng `null`, `is_graduated = false`, chỉ có định hướng nghề nghiệp. |
-| **FR-05** | Hợp nhất 4 nguồn thành **một** `Student 360 Profile` theo khóa `student_id` (Single Source of Truth). | SVC-03 | DO-05 | M | Mỗi `student_id` có đúng 1 hồ sơ; dữ liệu mâu thuẫn được xử lý theo quy tắc ở tài liệu 02 (mục 4.2). |
+| **FR-05** | Hợp nhất 4 nguồn thành **một** `Student 360 Profile` theo khóa `student_id` (Single Source of Truth). | SVC-03 | DO-05 | M | Mỗi `student_id` có đúng 1 hồ sơ; dữ liệu mâu thuẫn được xử lý theo quy tắc ở tài liệu 02 (mục 3.3; hợp nhất danh tính ở mục 3.4). |
 | **FR-06** | Cung cấp API và giao diện tra cứu hồ sơ 360 trên một màn hình (Single Pane of Glass). | SVC-03, SVC-05 | DO-05 | M | Cố vấn nhập MSSV (hoặc bấm từ danh sách) và thấy đủ 4 nhóm thông tin; API `GET /api/v1/students/{student_id}/profile` trả về JSON hợp lệ theo `student_360_profile_schema.json`. |
 
 ### Nhóm 2 — Phát hiện nguy cơ & cảnh báo nhanh (`REQ-02`)
@@ -172,16 +178,16 @@ Kiểm tra lại ngày 09/12/2026: mỗi FR phải xuất hiện ở ít nhất 
 |:---:|:---|:---|:---|:---|:---:|
 | FR-01 | Luồng batch mục 4.3 | SVC-01, Staging & Raw Store | `admission_record`, `profile_status` | Hồ sơ 360 nhóm "Nguồn Tuyển sinh" | ✅ |
 | FR-02 | BPMN 1 bước 1–4a | SVC-02 → SVC-03 | `academic_progress.*`, `course_grades[].grade_version` | Hồ sơ 360 nhóm "Nguồn Quản lý điểm" (điểm kèm `version`) | ✅ |
-| FR-03 | BPMN 1 bước 1–4a | SVC-02 → SVC-03 | `lms_summary.*` | Hồ sơ 360 nhóm "Nguồn LMS" | ✅ |
+| FR-03 | BPMN 1 bước 1–4a | SVC-02 → SVC-03 | `lms_summary.*` | Hồ sơ 360 nhóm "Nguồn LMS"; nút "LMS vắng 15 ngày / hoạt động trở lại" gửi sự kiện thật tới Mock API | ✅ |
 | FR-04 | Luồng batch mục 4.3 | SVC-01 | `career_alumni_info` | Hồ sơ 360 nhóm "Nguồn Việc làm" | ✅ |
 | FR-05 | BPMN 1 bước 4a, mục 4.3 | SVC-03, Master DB | khóa `student_id`, survivorship (tài liệu 02 mục 3.3) | `student_360_profile_example.json` hợp lệ theo schema | ✅ |
-| FR-06 | BPMN 1 bước 7 | SVC-03 REST, Portal Frontend | toàn bộ `DO-05` | Ô tra cứu MSSV + nút "Xem 360"; API `/api/v1/students/{id}/profile` của Mock API | ✅ |
+| FR-06 | BPMN 1 bước 7 | SVC-03 REST, Portal Frontend | toàn bộ `DO-05` | Ô tra cứu MSSV + nút "Xem 360"; khi chạy qua Mock API, tab Hồ sơ 360 đọc điểm, LMS và Alert từ `/api/v1/students/{id}/profile` và `/api/v1/alerts`, mỗi khối có nhãn nguồn `Batch · EXT-0x` / `Stream · EXT-0x` | ✅ |
 | FR-07 | BPMN 1 bước 4b | SVC-04 | `triggers[].rule_id` BR-01/04 | Nút "Điểm giữa kỳ < 3.0"; TC-01 | ✅ |
-| FR-08 | BPMN 1 bước 4b (sự kiện) + bộ hẹn giờ (ADR-02 mục 5.3) | SVC-04 | `lms_summary.days_inactive`, `missed_attendance_count` | Kịch bản "Cường vắng LMS 15 ngày"; TC-10 | ✅ |
+| FR-08 | BPMN 1 bước 4b (sự kiện) + bộ hẹn giờ (ADR-02 mục 5.3) | SVC-04 | `lms_summary.days_inactive`, `missed_attendance_count` | Kịch bản "Cường vắng LMS 15 ngày"; nút "REQ-02: LMS vắng 15 ngày" trên Mock API (nâng `WARNING → CRITICAL`); TC-10 | ✅ |
 | FR-09 | BPMN 1 bước 5 | SVC-04 | `alert_key`, `triggers` | Kịch bản nâng `WARNING → CRITICAL`, không thêm dòng | ✅ |
-| FR-10 | BPMN 1 bước 5 | SVC-04, Alerts & Audit Store | `latency_seconds` | Cột "Độ trễ xử lý" (mô phỏng); số đo p50/p95/p99 ở TC-14 | ✅ |
+| FR-10 | BPMN 1 bước 5 | SVC-04, Alerts & Audit Store | `latency_seconds` | Cột "Độ trễ (mô phỏng)"; số đo p50/p95/p99 ở TC-14 (chỉ là logic trong một tiến trình, không phải số đo SLA) | ✅ |
 | FR-11 | BPMN 1 bước 6 | SVC-05 WebSocket + Email Server (SMTP) | — | Pop-up toast, bộ đếm cập nhật không tải lại trang | ✅ |
-| FR-12 | BPMN 2 (TV3) | SVC-03, SVC-05 | `status`, `status_history` | Nút "Sửa điểm 8.5 & Thu hồi" (REVOKED), kịch bản hạ mức của An | ✅ |
+| FR-12 | BPMN 2 (TV3) | SVC-03, SVC-05 | `status`, `status_history` | Nút "Sửa điểm 8.0 & Thu hồi" (REVOKED), kịch bản hạ mức của An | ✅ |
 | FR-13 | — | SVC-05 | `DO-05`, `DO-06` | 4 chỉ số Dashboard tính từ chính bảng Alert | ✅ |
 | FR-14 | BPMN 1 bước 7 | SVC-05 | `resolved_by`, `resolved_at`, `status_history` | Hộp thoại "Xử lý" → RESOLVED kèm người & thời điểm | ✅ |
 | FR-15 | — | SVC-03/05 RBAC, SSO / Identity Provider (C4) | `advisor_id` | Ô chọn vai trò; tra cứu `20205562` bị từ chối và ghi nhật ký | ✅ |
@@ -198,4 +204,9 @@ Kiểm tra lại ngày 09/12/2026: mỗi FR phải xuất hiện ở ít nhất 
 | FR-15 | Không có minh chứng; C4 thiếu thành phần xác thực | Có chuyển vai trò, từ chối truy cập & nhật ký; C4 thêm SSO / Identity Provider và Email Server |
 | FR-04 | Tiêu chí ghi `null` cho sinh viên đang học, mâu thuẫn với schema và bản ghi mẫu | Sửa tiêu chí: chỉ các trường `DO-04` là `null` |
 | FR-01, FR-05 | Chưa có mô tả luồng batch và hồ sơ tạm | Thêm mục 4.3 và trường `profile_status` |
+| FR-12 | Điểm sửa trong demo là 8.5, hợp đồng chung và ADR-02 dùng 8.0 | Thống nhất 8.0 ở UI, Mock API, test `tc03` / `tc04` và tài liệu |
+| FR-06 | Tab Hồ sơ 360 chỉ có dữ liệu tĩnh, không phản ánh sự kiện | Khi chạy qua Mock API, điểm / LMS / Alert đọc từ API và tự cập nhật; có nhãn nguồn cho từng khối |
+| FR-03, FR-08 | Không demo được sự kiện LMS qua Mock API | Thêm nút sự kiện LMS (vắng 15 ngày / hoạt động trở lại) |
+| FR-13 | Dashboard Ban Giám hiệu ghi 1.420 SV, lệch giả định ~25.000 SV của TV1 | Sửa thành 25.000 SV, số liệu theo Viện cộng khớp tổng |
+| FR-10 | Nhãn "SLA < 30s" màu xanh ngầm khẳng định đã đạt SLA | Đổi thành "mục tiêu SLA < 30s", độ trễ ghi rõ "mô phỏng" |
 | Khóa `version` | Tài liệu 02 ghi theo `(student_id, course_id, exam_type)`, NFR-05 và Mock API của TV3 dùng `(student_id, course_id)` | Thống nhất theo `(student_id, course_id)`, khớp `course_grades[].grade_version` |

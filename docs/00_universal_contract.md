@@ -38,7 +38,7 @@
 | **DO-02** | `LMS Activity Log` | Nhật ký hoạt động học tập: `activity_id`, `student_id`, `course_id`, `login_time`, `assignment_status`, `last_access`. | LMS System |
 | **DO-03** | `Grade Event` | Sự kiện phát sinh điểm số: `event_id`, `student_id`, `course_id`, `exam_type`, `score`, `timestamp`, `version`. | Grading System |
 | **DO-04** | `Employment Record` | Tình trạng việc làm sau tốt nghiệp: `alumni_id`, `company`, `role`, `salary_bracket`, `survey_year`. | Career & Alumni System |
-| **DO-05** | `Student 360 Profile` | Bản ghi hồ sơ tổng hợp: chứa toàn bộ lịch sử điểm (GPA, CPA), tiến độ tín chỉ, cảnh cáo học vụ, hoạt động LMS và dự báo rủi ro. | Student 360 Profile Service |
+| **DO-05** | `Student 360 Profile` | Bản ghi hồ sơ tổng hợp: chứa toàn bộ lịch sử điểm (GPA, CPA), tiến độ tín chỉ, cảnh cáo học vụ, hoạt động LMS và đánh giá rủi ro theo luật BR-01..04 (rule-based risk assessment, trường `risk_assessment`; dự báo bằng Machine Learning nằm ngoài phạm vi, để ở Hướng phát triển). | Student 360 Profile Service |
 | **DO-06** | `Academic Alert` | Bản ghi cảnh báo học vụ: `alert_id`, `student_id`, `severity` (INFO/WARNING/CRITICAL), `trigger_reason`, `latency_seconds`, `status` (ACTIVE/REVOKED/RESOLVED). | Fast Alerting Engine |
 
 ---

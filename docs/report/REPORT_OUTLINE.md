@@ -22,6 +22,7 @@
 - **1.4 Tầng Động lực kiến trúc (TOGAF / ArchiMate Motivation Layer)**
   - Mục tiêu, động lực, kết quả mong đợi.
   - Ánh xạ 3 yêu cầu cốt lõi: `REQ-01`, `REQ-02`, `REQ-03`.
+  - Giá trị nghiệp vụ của cảnh báo nhanh và đánh đổi so với batch (`01_vision_motivation.md` mục 1.3).
 - **1.5 Tầm nhìn Kiến trúc mục tiêu (Architecture Vision) & Baseline**
 
 ---
@@ -48,9 +49,10 @@
 - **3.1 Yêu cầu phi chức năng (NFR) cho Biến thể B** (Từ `docs/03_tv3_realtime_alerting/01_nfr_bpmn_exception.md`)
   - Cam kết độ trễ cảnh báo SLA < 30s, thông lượng chịu tải (Throughput), tính sẵn sàng (Availability).
 - **3.2 Kiến trúc Hạ tầng Triển khai (ArchiMate Technology Layer)** (Từ `docs/03_tv3_realtime_alerting/02_archimate_tech_infra.md`)
-  - Cụm Message Broker (Kafka/RabbitMQ), In-memory Cache (Redis), Cơ sở dữ liệu quan hệ & NoSQL.
+  - Cụm Message Broker (Apache Kafka, 12 phân vùng theo `student_id`), Kafka Streams + state store, Redis (khóa chống trùng, chỉ số nóng), PostgreSQL (hồ sơ 360, Alerts & Audit Store).
 - **3.3 Cơ chế Kỹ thuật Tối ưu Low-Latency**
-  - Luồng truyền dữ liệu Zero-copy, Push WebSocket 2 chiều, xử lý RAM In-memory.
+  - Theo bảng cơ chế M1–M8 ở `02_archimate_tech_infra.md` mục 5.1: đầu vào hướng sự kiện (Webhook / Debezium CDC, không polling), lọc trùng bằng Redis `SET NX EX`, phân vùng Kafka theo sinh viên, đánh giá luật trong bộ nhớ (state store), ghi CSDL bất đồng bộ, đẩy WebSocket gom lô ≈ 1 giây.
+  - Ngân sách độ trễ từng chặng (≈ 3 giây so với SLA 30 giây, ADR 01 mục 5) — **đây là ước tính thiết kế, chưa đo trên hạ tầng thật**.
 - **3.4 Quyết định kiến trúc ADR 02** (Từ `docs/03_tv3_realtime_alerting/03_adr_02_rule_engine.md`)
   - So sánh Polling Database định kỳ vs In-Memory Stream Rule Engine.
 
@@ -59,13 +61,14 @@
 ### CHƯƠNG 4: XỬ LÝ NGOẠI LỆ & KIỂM CHỨNG HỆ THỐNG (~5-6 trang)
 > **Thành viên phụ trách:** Thành viên 3
 - **4.1 Đặc tả Luồng Ngoại lệ Nghiệp vụ (BPMN 2)** (Từ `docs/03_tv3_realtime_alerting/01_nfr_bpmn_exception.md`)
-  - Cơ chế chống trùng lặp sự kiện (Idempotency Key & Redis Hash).
+  - Cơ chế chống trùng lặp sự kiện (Idempotency Key `event_id` với Redis `SET NX EX` 7 ngày, lớp `version` dự phòng khi Redis lỗi).
   - Cơ chế đính chính / thu hồi cảnh báo học vụ khi giảng viên sửa điểm.
 - **4.2 Kiểm chứng Tình huống Bất thường (Validation & Stress Test)**
   - Tình huống nhập 5.000 điểm đồng thời cuối kỳ.
-  - Tình huống sửa điểm từ 2.0 lên 8.5 sau 45 giây.
+  - Tình huống sửa điểm từ 2.0 lên 8.0 sau 60 giây (kịch bản gộp ADR 02 mục 7.1), kèm bản tin version cũ đến muộn ở giây thứ 62.
 - **4.3 Kết quả Thực nghiệm Prototype Mock API** (Từ `mock-api/`)
-  - Log thực tế các request JSON, thời gian phản hồi API và trạng thái bản ghi cảnh báo.
+  - Log thực tế các request JSON, thời gian phản hồi API và trạng thái bản ghi cảnh báo (18/18 kịch bản PASS).
+  - **Câu bắt buộc:** *"Prototype kiểm chứng **tính đúng của logic** (chống trùng, thu hồi, hạ mức, bản tin cũ đến muộn); SLA < 30 giây được **lập luận** qua ngân sách độ trễ từng chặng (ADR 01 mục 5, ADR 02 mục 7), chưa đo trên hạ tầng thật. `latency_seconds` của Mock API chỉ là thời gian xử lý logic trong một tiến trình."*
 
 ---
 

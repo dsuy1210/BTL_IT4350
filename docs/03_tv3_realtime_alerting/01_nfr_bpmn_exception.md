@@ -114,7 +114,7 @@ Quy trình bắt đầu từ **một sự kiện bất thường** của `LMS Sy
 |:---:|:---|:---|:---:|
 | **TC-01** | Gửi một `Grade Event` điểm 2.5 | Sinh Alert `ACTIVE` có `latency_seconds` < 30 | NFR-01, NFR-09, `REQ-02` |
 | **TC-02** | Gửi lại **đúng** bản tin ở TC-01 nhiều lần | `is_duplicate = true`; vẫn chỉ 1 Alert | NFR-04, `REQ-03` |
-| **TC-03** | Gửi `GRADE_UPDATED` điểm 8.5, `version` 2 | Alert cũ `REVOKED`; hồ sơ 360 có điểm 8.5 | NFR-06, `REQ-03` |
+| **TC-03** | Gửi `GRADE_UPDATED` điểm 8.0, `version` 2 | Alert cũ `REVOKED`; hồ sơ 360 có điểm 8.0 | NFR-06, `REQ-03` |
 | **TC-04** | Gửi bản tin `version` 1 sau khi đã áp dụng `version` 2 (khác `event_id`) | Bị bỏ qua; điểm và trạng thái Alert không đổi | NFR-05, `REQ-03` |
 | **TC-05** | Đẩy 5.000 `Grade Event` trong thời gian ngắn (có lẫn bản tin trùng) | Không mất sự kiện; không có Alert trùng luật; đo p50 / p95 / p99 độ trễ | NFR-01, NFR-02, NFR-07 |
 | **TC-06** | Gửi bản tin sai schema (thiếu `student_id` hoặc `score` không phải số) | Mã `400`, ghi vào DLQ, luồng vẫn chạy | NFR-08 |

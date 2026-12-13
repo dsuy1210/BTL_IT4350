@@ -25,7 +25,7 @@ Bên trong `app.js` có một engine nhỏ chạy **đúng các luật đã ch�
 - Cùng `event_id` chỉ xử lý một lần; bản tin `version` cũ đến muộn bị bỏ qua.
 - Alert đã `RESOLVED` không bị báo lại nếu mức không nặng hơn.
 
-*Các con số độ trễ (≈ 1.2–2.6 giây) và dữ liệu sinh viên là **giá trị mô phỏng**, không phải số đo thực. Số đo logic do Mock API của TV3 kiểm chứng.*
+*Các con số độ trễ (≈ 1.2–2.6 giây) và dữ liệu sinh viên là **giá trị mô phỏng**, không phải số đo thực. Mock API của TV3 chỉ kiểm chứng **tính đúng của logic**; SLA < 30 giây được lập luận qua ngân sách độ trễ từng chặng (ADR 01 mục 5, ADR 02 mục 7), chưa đo trên hạ tầng thật.*
 
 ---
 
@@ -43,14 +43,24 @@ rồi mở `http://localhost:8080`. Tải lại trang để đưa dữ liệu v�
 ```bash
 python mock-api/server.py
 ```
-Mở `http://localhost:8000/ui/`. Server tự chèn `ui_bridge.js`: bảng Academic Alert lấy dữ liệu **thật** từ Mock API và cập nhật tức thì qua kênh đẩy; hai nút giả lập ở header gọi API thật; tab Cảnh báo nhanh có thêm bảng điều khiển ngoại lệ của TV3 (bản tin trùng, đến muộn, tạm dừng engine, đợt 100 bản tin). Ở chế độ này, thẻ "Kịch bản ngoại lệ bổ sung" của TV2 tự ẩn để không trùng chức năng.
+Mở `http://localhost:8000/ui/`. Server tự chèn `ui_bridge.js`: bảng Academic Alert lấy dữ liệu **thật** từ Mock API và cập nhật tức thì qua kênh đẩy; hai nút giả lập ở header gọi API thật; tab Cảnh báo nhanh có thêm bảng điều khiển ngoại lệ của TV3 (bản tin trùng, đến muộn, **sự kiện LMS**, tạm dừng engine, đợt 100 bản tin). Ở chế độ này, thẻ "Kịch bản ngoại lệ bổ sung" của TV2 tự ẩn để không trùng chức năng.
+
+Tab **Hồ sơ Student 360** cũng nối API: điểm, số ngày không hoạt động LMS và cảnh báo lấy từ Mock API, tự cập nhật sau mỗi sự kiện; mỗi khối có nhãn nguồn (`Batch · EXT-01`, `Stream · EXT-04 · Mock API`…), dòng ghi chú dưới tên sinh viên cho biết phần nào là dữ liệu sống, phần nào là dữ liệu mẫu.
+
+### Kịch bản demo khuyên dùng khi bảo vệ (qua Mock API, ~2 phút)
+1. Tab **Hồ sơ 360**: hồ sơ Nguyễn Văn An đọc từ API (`CRITICAL`, điểm 2.5, vắng LMS 17 ngày); chỉ nhãn nguồn của từng khối.
+2. **"⚡ Giả Lập: Điểm Giữa Kỳ < 3.0"** → Alert `WARNING` (BR-01) cho Đỗ Khánh Linh; mở tab Hồ sơ 360 thấy điểm 2.0 và cảnh báo.
+3. **"🔁 Gửi Lại Bản Tin Trùng"** → bị chặn, không thêm Alert.
+4. Tab Cảnh báo nhanh → **"REQ-02: LMS vắng 15 ngày"** → cùng Alert nâng `CRITICAL` (BR-03), không thêm dòng.
+5. **"🔄 Giả Lập: Sửa Điểm 8.0 & Thu Hồi"** → còn BR-02 nên **hạ mức** `WARNING`; bấm **"LMS: hoạt động trở lại"** → hết luật → `REVOKED`. (Bỏ bước 4 thì bước sửa điểm thu hồi ngay.)
+6. Mở lại tab Hồ sơ 360: điểm 8.0 `v2`, cảnh báo đã thu hồi, có lịch sử.
 
 ---
 
 ## 🎬 Kịch Bản Demo Khi Thuyết Trình (chế độ độc lập)
 1. **Luồng chính (REQ-02):** bấm **"⚡ Giả Lập: Điểm Giữa Kỳ < 3.0"** → sinh viên Đỗ Khánh Linh (20210301) nhận điểm 2.0 môn IT4350 → pop-up đỏ, Alert mới `WARNING` (BR-01), các chỉ số Dashboard tăng, Linh xuất hiện trong danh sách cần chú ý.
 2. **Chống trùng (REQ-03):** bấm **"🔁 Gửi Lại Bản Tin Trùng"** → cùng `event_id` bị chặn, số Alert không đổi.
-3. **Thu hồi (REQ-03):** bấm **"🔄 Giả Lập: Sửa Điểm 8.5 & Thu Hồi"** → điểm của Linh thành 8.5 (`version` 2), không còn luật nào đúng → Alert chuyển `REVOKED` (gạch ngang), Linh rời danh sách cần chú ý.
+3. **Thu hồi (REQ-03):** bấm **"🔄 Giả Lập: Sửa Điểm 8.0 & Thu Hồi"** → điểm của Linh thành 8.0 (`version` 2), không còn luật nào đúng → Alert chuyển `REVOKED` (gạch ngang), Linh rời danh sách cần chú ý.
 4. **Hạ mức thay vì thu hồi:** tab **Cảnh báo nhanh** → "Sửa điểm IT4350 của Nguyễn Văn An 2.5 → 8.0" → An vẫn vắng LMS 17 ngày nên Alert hạ `CRITICAL → WARNING`, vẫn `ACTIVE`. Tiếp theo bấm "Bản tin version cũ của An đến muộn" → bị bỏ qua.
 5. **Nâng mức, không tạo bản ghi trùng:** "Lê Hoàng Cường vắng LMS 15 ngày" → Alert của Cường nâng `WARNING → CRITICAL` (BR-03).
 6. **Hồ sơ 360 (REQ-01):** bấm **Xem 360** ở một dòng cảnh báo để mở hồ sơ, đối chiếu 4 nguồn.

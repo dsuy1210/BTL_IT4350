@@ -24,6 +24,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const RISK_LEVEL = { CRITICAL: 'CRITICAL', WARNING: 'HIGH', INFO: 'MEDIUM' };   // severity -> current_risk_level (schema DO-05)
   const ADVISOR = 'ThS. Nguyễn Văn Minh';
   const ASSIGNED_TOTAL = 120;   // số sinh viên cố vấn được phân công (dữ liệu mô phỏng)
+  // Thống kê toàn trường cho Ban Giám hiệu (dữ liệu mô phỏng). Tổng 25.000 SV khớp giả định quy mô ~25.000 SV ở 01_vision_motivation.md mục 1.1.
+  // [Khoa/Viện, số SV, CRITICAL, WARNING, INFO]
+  const BOARD_ROWS = [['Viện CNTT & Truyền thông', 9200, 70, 150, 50], ['Viện Điện', 7300, 50, 110, 35],
+                      ['Viện Cơ khí', 5300, 30, 75, 32], ['Viện Kinh tế & Quản lý', 3200, 15, 40, 18]];
+  const BOARD_SUM = i => BOARD_ROWS.reduce((t, r) => t + r[i], 0);
+  const BOARD_TOTAL = BOARD_SUM(1), BOARD_RISK = BOARD_SUM(2) + BOARD_SUM(3) + BOARD_SUM(4);
+  const fmtInt = n => n.toLocaleString('vi-VN');
+  const BOARD_RATE = (BOARD_RISK / BOARD_TOTAL * 100).toFixed(1) + '%';
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -91,8 +99,14 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   let demoIdx = 0;
   function makeDemoStudent() {
-    const [id, name, cls, school] = DEMO_POOL[demoIdx % DEMO_POOL.length];
+    const id = DEMO_POOL[demoIdx % DEMO_POOL.length][0];
     demoIdx += 1;
+    return ensureDemoStudent(id);
+  }
+  // Tạo hồ sơ mẫu (phần batch: tuyển sinh, việc làm) cho sinh viên demo; nameHint do ui_bridge.js gửi sang khi chạy qua Mock API
+  function ensureDemoStudent(id, nameHint) {
+    const p = DEMO_POOL.find(x => x[0] === id);
+    const [name, cls, school] = p ? [p[1], p[2], p[3]] : [nameHint || `Sinh viên ${id}`, 'K66 - CNTT 01', 'THPT Kim Liên, Hà Nội'];
     if (!students[id]) {
       const local = name.split(' ').pop().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace('đ', 'd');
       students[id] = {
@@ -242,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabTitles = {
     dashboard: { title: 'Dashboard Giám Sát Học Vụ & Cảnh Báo Sớm', subtitle: 'Hệ thống tích hợp dữ liệu tập trung Student 360 & Động cơ cảnh báo nhanh thời gian thực' },
     profile: { title: 'Hồ Sơ Toàn Diện Sinh Viên (Student 360 Profile)', subtitle: 'Hợp nhất từ 4 nguồn: Tuyển sinh, Quản lý điểm, LMS Học tập & Việc làm cựu sinh viên' },
-    alerts: { title: 'Trung Tâm Cảnh Báo Nhanh (Fast Alerting Engine)', subtitle: 'Giám sát và đánh giá quy tắc thời gian thực theo Biến thể B (SLA < 30 giây & Xử lý ngoại lệ)' }
+    alerts: { title: 'Trung Tâm Cảnh Báo Nhanh (Fast Alerting Engine)', subtitle: 'Đánh giá quy tắc theo Biến thể B (mục tiêu SLA < 30 giây) & xử lý ngoại lệ — prototype kiểm chứng logic, độ trễ là giá trị mô phỏng' }
   };
   function showTab(tab) {
     document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === tab));
@@ -262,10 +276,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const latest = alerts.filter(a => students[a.studentId].advisor === ADVISOR).sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0];
     if (role === 'board') {
       $('kpi-total-label').innerText = 'Tổng Sinh Viên Toàn Trường';
-      $('kpi-total').innerText = '1,420';
-      $('kpi-total-sub').innerText = '↑ 100% hồ sơ từ Tuyển sinh';
-      $('kpi-risk-count').innerText = '38';
-      $('kpi-risk-sub').innerText = 'Chiếm 2.7% tổng số (toàn trường)';
+      $('kpi-total').innerText = fmtInt(BOARD_TOTAL);
+      $('kpi-total-sub').innerText = '↑ 100% hồ sơ từ Tuyển sinh (mô phỏng)';
+      $('kpi-risk-count').innerText = fmtInt(BOARD_RISK);
+      $('kpi-risk-sub').innerText = `Chiếm ${BOARD_RATE} tổng số (toàn trường, mô phỏng)`;
     } else {
       $('kpi-total-label').innerText = 'Sinh Viên Được Phân Công';
       $('kpi-total').innerText = String(ASSIGNED_TOTAL);
@@ -276,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     if (!bridgeOn()) {
-      const n = role === 'board' ? 38 : active.length;
+      const n = role === 'board' ? fmtInt(BOARD_RISK) : active.length;
       $('kpi-active-alerts').innerText = String(n);
       $('alert-counter').innerText = String(role === 'student' ? alerts.filter(a => a.status === 'ACTIVE' && a.studentId === ROLES.student.self).length : active.length);
     }
@@ -288,12 +302,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderRiskTable() {
     const tbody = $('risk-students-tbody');
     if (role === 'board') {
-      const count = sev => 0 + { CRITICAL: 9, WARNING: 21, INFO: 8 }[sev];
       $('risk-card-title').innerText = 'Thống Kê Cảnh Báo Toàn Trường (chỉ số tổng hợp — FR-15)';
       $('risk-thead').innerHTML = '<tr><th>Khoa / Viện</th><th>Số SV</th><th>CRITICAL</th><th>WARNING</th><th>INFO</th><th>Tỷ lệ có nguy cơ</th></tr>';
-      const rows = [['Viện CNTT & Truyền thông', 520, 4, 9, 3], ['Viện Điện', 410, 3, 6, 2], ['Viện Cơ khí', 300, 1, 4, 2], ['Viện Kinh tế & Quản lý', 190, 1, 2, 1]];
-      tbody.innerHTML = rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${((r[2] + r[3] + r[4]) / r[1] * 100).toFixed(1)}%</td></tr>`).join('') +
-        `<tr><td><strong>Toàn trường</strong></td><td><strong>1,420</strong></td><td><strong>${count('CRITICAL')}</strong></td><td><strong>${count('WARNING')}</strong></td><td><strong>${count('INFO')}</strong></td><td><strong>2.7%</strong></td></tr>`;
+      tbody.innerHTML = BOARD_ROWS.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${fmtInt(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${((r[2] + r[3] + r[4]) / r[1] * 100).toFixed(1)}%</td></tr>`).join('') +
+        `<tr><td><strong>Toàn trường</strong></td><td><strong>${fmtInt(BOARD_TOTAL)}</strong></td><td><strong>${BOARD_SUM(2)}</strong></td><td><strong>${BOARD_SUM(3)}</strong></td><td><strong>${BOARD_SUM(4)}</strong></td><td><strong>${BOARD_RATE}</strong></td></tr>`;
       return;
     }
     $('risk-card-title').innerText = 'Danh Sách Sinh Viên Cần Chú Ý Trong Kỳ (Trích xuất từ Student 360)';
@@ -380,14 +392,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('profile-cpa').textContent = `${p.cpa.toFixed(2)} / 4.0`;
     $('profile-cpa').className = p.cpa < 2.5 ? 'text-danger' : 'text-success';
     set('gpa', p.gpa.toFixed(2)); set('credits', `${p.creditsAcc} / ${p.creditsDebt} tín chỉ`);
-    $('profile-grades').innerHTML = p.grades.length ? p.grades.map(g => {
-      const cls = g.score < RULES.POOR ? 'text-danger' : g.score < RULES.NEAR ? 'text-warning' : 'text-success';
-      const note = g.score < RULES.POOR ? 'BR-01' : g.score < RULES.NEAR ? 'BR-04' : 'Đạt';
-      return `<li><span>${g.course} (${esc(g.courseName)}) · ${g.exam}:</span> <strong class="${cls}">${g.score.toFixed(1)} <small>v${g.version} · ${note}</small></strong></li>`;
-    }).join('') : '<li><span>Điểm học phần trong kỳ:</span> <strong>Chưa có sự kiện điểm</strong></li>';
-    const inactive = p.lms.daysInactive > RULES.INACTIVE_DAYS, absent = p.lms.absent > RULES.ABSENT;
-    $('profile-lastlogin').textContent = `${p.lms.daysInactive} ngày trước${inactive ? ' (BR-02)' : ''}`;
-    $('profile-lastlogin').className = inactive ? 'text-danger' : '';
+    renderGrades(p.grades);
+    const absent = p.lms.absent > RULES.ABSENT;
+    renderLastLogin(p.lms.daysInactive, false);
     $('profile-absent').textContent = `${p.lms.absent} buổi${absent ? ' (BR-02: > 3 buổi)' : ''}`;
     $('profile-absent').className = absent ? 'text-danger' : '';
     set('submitRate', p.lms.submitRate); set('forum', p.lms.forum);
@@ -397,7 +404,100 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Không có cảnh báo ACTIVE. ' + (alerts.some(x => x.studentId === sid) ? `Lịch sử: ${alerts.filter(x => x.studentId === sid).map(x => `${x.id} (${x.status})`).join(', ')}` : '');
     $('profile-actions').style.display = role === 'advisor' ? '' : 'none';
     $('profile-search-input').value = sid;
+    overlayLive(sid);
   }
+
+  function renderGrades(list, liveCourses) {
+    $('profile-grades').innerHTML = list.length ? list.map(g => {
+      const cls = g.score < RULES.POOR ? 'text-danger' : g.score < RULES.NEAR ? 'text-warning' : 'text-success';
+      const note = g.score < RULES.POOR ? 'BR-01' : g.score < RULES.NEAR ? 'BR-04' : 'Đạt';
+      const src = liveCourses && liveCourses.has(g.course) ? ' · API' : '';
+      return `<li><span>${g.course} (${esc(g.courseName)}) · ${esc(g.exam)}:</span> <strong class="${cls}">${g.score.toFixed(1)} <small>v${g.version} · ${note}${src}</small></strong></li>`;
+    }).join('') : '<li><span>Điểm học phần trong kỳ:</span> <strong>Chưa có sự kiện điểm</strong></li>';
+  }
+  function renderLastLogin(days, live) {
+    const inactive = days > RULES.INACTIVE_DAYS;
+    $('profile-lastlogin').textContent = `${days} ngày không hoạt động${inactive ? ' (BR-02: > 14 ngày)' : ''}${live ? ' · API' : ''}`;
+    $('profile-lastlogin').className = inactive ? 'text-danger' : '';
+  }
+
+  // ------------------------------------------------------------------ Hồ sơ 360 nối Mock API (REQ-01)
+  // Khi chạy qua Mock API (http://localhost:8000/ui/): điểm, số ngày không hoạt động LMS và Academic Alert lấy từ API
+  // (nhánh Stream: EXT-04, EXT-03). Tuyển sinh, việc làm (nhánh Batch: EXT-01, EXT-02) chưa có mock nên vẫn là dữ liệu mẫu.
+  // Khi API không chạy: giữ nguyên dữ liệu tĩnh như cũ.
+  const API_BASE = location.pathname.indexOf('/ui') === 0 ? '' : (window.MOCK_API_BASE || 'http://localhost:8000');
+  const COURSE_NAMES = { IT4350: 'Kiến trúc HTTT', IT4010: 'Hệ thống thông tin quản lý', IT3040: 'Kỹ thuật lập trình' };
+  let liveSeq = 0;
+  function setSourceMode(mode, sid) {
+    const live = mode === 'live';
+    $('src-grade').textContent = live ? 'Stream · EXT-04 · Mock API' : 'Stream · EXT-04 (CDC)';
+    $('src-lms').textContent = live ? 'Stream · EXT-03 · Mock API' : 'Stream · EXT-03 (Webhook)';
+    const note = $('profile-live-note');
+    if (mode === 'live') {
+      note.className = 'profile-live-note live';
+      note.innerHTML = `🔗 <strong>Dữ liệu sống từ Mock API</strong> (cập nhật ${nowStr().slice(11)}): điểm học phần, số ngày không hoạt động LMS và cảnh báo lấy từ <code>GET /api/v1/students/${esc(sid)}/profile</code> và <code>GET /api/v1/alerts</code>. ` +
+        'Tuyển sinh, việc làm, CPA/GPA, tỷ lệ nộp bài, số buổi vắng: <em>dữ liệu mẫu</em> (nhánh Batch SVC-01 chưa có mock).';
+    } else if (mode === 'empty') {
+      note.className = 'profile-live-note';
+      note.innerHTML = `🔗 Mock API đang chạy nhưng chưa có sự kiện nào của <code>${esc(sid)}</code>: hồ sơ đang hiện <em>dữ liệu mẫu</em>.`;
+    } else if (mode === 'err') {
+      note.className = 'profile-live-note';
+      note.innerHTML = '⚠️ Không đọc được Mock API: hồ sơ đang hiện <em>dữ liệu mẫu</em>.';
+    } else {
+      note.className = 'profile-live-note';
+      note.innerHTML = 'Chế độ độc lập: toàn bộ hồ sơ là <em>dữ liệu mẫu</em>. Mở <code>http://localhost:8000/ui/</code> (chạy Mock API) để điểm, LMS và cảnh báo lấy từ API.';
+    }
+  }
+  function overlayLive(sid) {
+    if (!bridgeOn()) { setSourceMode('off', sid); return; }
+    const my = ++liveSeq;
+    const get = path => fetch(API_BASE + path).then(r => r.json());
+    Promise.all([get(`/api/v1/students/${encodeURIComponent(sid)}/profile?optional=1`), get('/api/v1/alerts')])
+      .then(([prof, al]) => {
+        if (my !== liveSeq || sid !== currentProfileId || $('profile-content').style.display === 'none') return;
+        applyLive(sid, prof, al.alerts || []);
+      })
+      .catch(() => { if (my === liveSeq) setSourceMode('err', sid); });
+  }
+  function applyLive(sid, prof, apiAlerts) {
+    const mine = apiAlerts.filter(a => a.student_id === sid);
+    if (prof.exists === false && !mine.length) { setSourceMode('empty', sid); return; }
+    // Điểm: bản ghi API (version cao nhất) ghi đè bản tĩnh cùng môn; môn mới từ API được thêm vào
+    const merged = students[sid].grades.map(g => ({ ...g }));
+    const liveCourses = new Set();
+    (prof.grades || []).forEach(x => {
+      liveCourses.add(x.course_id);
+      const g = merged.find(m => m.course === x.course_id);
+      if (g) Object.assign(g, { score: x.score, version: x.version });
+      else merged.push({ course: x.course_id, courseName: COURSE_NAMES[x.course_id] || x.course_id, exam: 'Sự kiện điểm', score: x.score, version: x.version });
+    });
+    renderGrades(merged, liveCourses);
+    if (prof.exists !== false) renderLastLogin((prof.lms || {}).days_inactive || 0, true);
+    // Cảnh báo: mỗi sinh viên tối đa 1 Alert ACTIVE (ADR-02 mục 5.1)
+    const act = mine.find(a => a.status === 'ACTIVE');
+    const tag = $('profile-risk-tag');
+    if (act) {
+      const label = { CRITICAL: 'NGUY CƠ RẤT CAO', WARNING: 'NGUY CƠ', INFO: 'CẦN THEO DÕI' }[act.severity];
+      tag.textContent = `${label} · ${act.severity} (${act.rule})`;
+      tag.className = `badge ${act.severity === 'CRITICAL' ? 'badge-danger' : act.severity === 'WARNING' ? 'badge-warning' : 'badge-info'}`;
+      $('profile-alert-line').innerHTML = `Cảnh báo hiện tại: <code>${esc(act.alert_id)}</code> ${sevBadge(act.severity)} — ${esc(act.reason)}`;
+    } else {
+      tag.textContent = 'BÌNH THƯỜNG · không có cảnh báo ACTIVE'; tag.className = 'badge badge-success';
+      $('profile-alert-line').innerHTML = 'Không có cảnh báo ACTIVE.' + (mine.length ? ` Lịch sử: ${mine.map(a => `<code>${esc(a.alert_id)}</code> (${esc(a.status)})`).join(', ')}` : '');
+    }
+    setSourceMode('live', sid);
+  }
+  // ui_bridge.js báo dữ liệu API vừa đổi -> vẽ lại hồ sơ đang mở
+  document.addEventListener('mockapi:changed', () => {
+    if (role !== 'board' && $('profile-content').style.display !== 'none') overlayLive(currentProfileId);
+  });
+  // ui_bridge.js báo sinh viên vừa dùng trong kịch bản demo -> tab Hồ sơ 360 mở sẵn sinh viên đó (vai trò Cố vấn)
+  document.addEventListener('mockapi:demo-student', e => {
+    const { sid, name } = e.detail || {};
+    if (!sid || role !== 'advisor') return;
+    ensureDemoStudent(sid, name);
+    renderProfile(sid);
+  });
 
   function openProfile(sid, fromSearch) {
     const r = canView(sid);
@@ -444,7 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lastEvent = evt; lastDemoSid = sid;
     renderAll();
     if (r.kind === 'created') {
-      showToast('PHÁT HIỆN CẢNH BÁO HỌC VỤ MỚI (< 30s SLA)',
+      showToast('PHÁT HIỆN CẢNH BÁO HỌC VỤ MỚI',
         `${students[sid].name} (${sid}) vừa nhận điểm giữa kỳ ${COURSE.id} = 2.0. Fast Alerting Engine áp luật BR-01 và tạo ${r.alert.id} (${r.alert.severity}).`,
         `⏱️ Từ sự kiện đến UI: ${r.alert.latency.toFixed(1)} giây (mô phỏng) · Email nhắc tới ${students[sid].email} đã xếp hàng`, 'danger');
     } else {
@@ -468,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-demo-revoke').addEventListener('click', () => {
     const sid = lastDemoSid && activeAlertOf(lastDemoSid) ? lastDemoSid : null;
     if (!sid) { showToast('CHƯA CÓ CẢNH BÁO ĐỂ THU HỒI', 'Hãy bấm "Giả lập: Điểm giữa kỳ < 3.0" trước; nút này sửa điểm của chính sinh viên vừa bị cảnh báo.', 'Muốn xem trường hợp hạ mức, dùng kịch bản ở tab Cảnh báo nhanh', 'warning'); return; }
-    applyCorrection(sid, COURSE.id, 8.5);
+    applyCorrection(sid, COURSE.id, 8.0);
   });
 
   function applyCorrection(sid, course, score) {
