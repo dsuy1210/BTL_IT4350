@@ -1,0 +1,127 @@
+{
+  "scenario_id": "TC-18",
+  "name": "Bản tin đúng Hợp đồng chung DO-03 được nhận; Alert có trigger_reason đúng DO-06",
+  "description": "Hợp đồng chung định nghĩa DO-03 gồm event_id, student_id, course_id, exam_type, score, timestamp, version (không có event_type). Bản tin đúng hợp đồng phải được xử lý, không vào DLQ; Alert trả về có trường trigger_reason như DO-06.",
+  "traceability": {
+    "req": [
+      "REQ-02"
+    ],
+    "nfr": [
+      "NFR-04"
+    ],
+    "contract": [
+      "DO-03",
+      "DO-06"
+    ]
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Bản tin đúng DO-03, không có event_type",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-C-1",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "MIDTERM",
+          "score": 2.0,
+          "timestamp": "2026-12-15T09:00:00+07:00",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "is_duplicate": false
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Không có bản tin nào vào DLQ",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dlq"
+      },
+      "expect": {
+        "http_status": 200,
+        "dlq_count": 0
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Alert có trigger_reason (DO-06)",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "ACTIVE",
+            "trigger_reason": "Điểm IT4350 giữa kỳ = 2.0 (< 3.0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Thiếu trường bắt buộc khác (score) vẫn bị từ chối và vào DLQ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-C-BAD",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "MIDTERM",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 400,
+        "json": {
+          "sent_to_dlq": true
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "note": "exam_type sai giá trị bị từ chối",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-C-BAD2",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "HOMEWORK",
+          "score": 5.0,
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 400,
+        "json": {
+          "sent_to_dlq": true
+        }
+      }
+    }
+  ]
+}

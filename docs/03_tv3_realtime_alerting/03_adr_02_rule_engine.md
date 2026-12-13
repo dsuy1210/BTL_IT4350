@@ -115,7 +115,7 @@ Chọn **Phương án 2: In-memory Stream Rule Engine** cho `Fast Alerting Engin
 ### 5.1 Mô hình đánh giá luật trên luồng
 
 - **Khóa phân vùng:** `student_id`. Mọi sự kiện của một sinh viên đi tuần tự qua cùng một phân vùng, nên không cần khóa phân tán (`NFR-05`).
-- **State store theo `(student_id, course_id)`:** `version` cao nhất đã áp dụng, điểm hiện tại, mức độ Alert đang `ACTIVE` (nếu có).
+- **State store theo `(student_id, course_id, exam_type)`** (mỗi bài thi một bộ đếm): `version` cao nhất đã áp dụng, điểm hiện tại, mức độ Alert đang `ACTIVE` (nếu có).
 - **Chỉ số tổng hợp** (số ngày không hoạt động LMS, CPA): do `SVC-03` ghi vào Redis, engine đọc bằng một lệnh O(1) trong bộ nhớ (khớp C4 của TV2).
 - **Mỗi sự kiện** qua ba bước: (1) so sánh `version` và bỏ bản cũ (`NFR-05`); (2) đánh giá `BR-01`, `BR-04`, và `BR-03` nếu `BR-02` đang đúng; (3) so kết quả với Alert đang `ACTIVE`, rồi tạo mới, nâng mức, hạ mức hoặc thu hồi.
 - **Khóa Alert:** `alert_key = student_id`, tức **mỗi sinh viên có tối đa một Alert `ACTIVE`** (đúng `FR-09` của TV2 và màn hình Alert của TV2, nơi một Alert gộp nhiều lý do, ví dụ "điểm 2.5 và vắng LMS 17 ngày"). Alert lưu danh sách `triggers` (luật và môn đang vi phạm); luật chính và mức độ được tính lại sau mỗi sự kiện: `BR-03` (`CRITICAL`) khi cả `BR-01` và `BR-02` đúng, nếu không thì `BR-01` hoặc `BR-02` (`WARNING`), rồi `BR-04` (`INFO`). Alert chỉ bị thu hồi khi **không còn** trigger nào. Mô hình này cần TV2 xác nhận.

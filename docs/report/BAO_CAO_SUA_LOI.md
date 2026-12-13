@@ -143,3 +143,60 @@ git commit -m "fix: thống nhất điểm sửa 8.0, nối Hồ sơ 360 với M
 git push -u origin feature/tv2-review-fixes
 ```
 Lưu ý: thư mục gốc có một file lạ không được git theo dõi, tên `e main --exec git commit --amend --no-edit --reset-author` (có vẻ do gõ nhầm lệnh git). Lệnh `git add` ở trên đã loại trừ nó; nên xoá file này trước khi push.
+
+---
+---
+
+# Đợt 2: Sửa khóa điểm theo bài thi (`exam_type`) và lệch Hợp đồng chung
+
+**Nhánh:** `fix/grade-exam-type` · **Kiểm chứng:** `python mock-api/test_api.py` → **20/20 PASS** (18 cũ + 2 mới); chạy lại 6 bước của người review trên Mock API; giao diện `/ui/` chạy đủ kịch bản demo, không lỗi console.
+
+> **Cần TV3 review:** sửa `mock-api/server.py`, test, NFR, ADR-02, tài liệu hạ tầng và sơ đồ BPMN 2 đều là phần của TV3. **TV2** xem schema mục 3.3 và `mock-ui/app.js`.
+
+## 1. Lỗi được báo (đã tái hiện được)
+
+| Bước | Gửi vào | Trước khi sửa | Sau khi sửa |
+|:---:|:---|:---|:---|
+| 1 | Giữa kỳ 2.0, v1 | Tạo Alert BR-01 | Như cũ |
+| 2 | Cuối kỳ 8.0, v1 | `is_stale: true`: **điểm cuối kỳ bị bỏ qua** | Được nhận, không thu hồi cảnh báo |
+| 3 | Cuối kỳ 8.0, v2 | `alert_revoked: true`: **thu hồi oan** như thể sửa điểm giữa kỳ | Là bản sửa của bài cuối kỳ; cảnh báo giữa kỳ vẫn `ACTIVE` |
+| 4 | Bản tin đúng DO-03 (có `exam_type`, `timestamp`, không có `event_type`) | **Lỗi 400**, đẩy vào DLQ | Được nhận |
+| 5 | Xem hồ sơ | Chỉ còn 1 điểm (giữa kỳ bị ghi đè) | Đủ 2 điểm, mỗi điểm có `exam_type` |
+| 6 | Xem Alert | Có `reason`, **không có `trigger_reason`** (DO-06) | Có cả `trigger_reason` lẫn `reason` |
+
+## 2. Nguyên nhân
+
+- **Lỗi 1, 3, 5:** `version` được đếm theo `(student_id, course_id)`, tức một bộ đếm cho cả môn, và Mock API không đọc `exam_type`. Một môn có nhiều bài thi nên điểm cuối kỳ bị hiểu thành bản tin cũ hoặc bản sửa của điểm giữa kỳ. Đây là lỗi **thiết kế**: NFR-05, schema mục 3.3, ADR-02 mục 5.1 và cơ chế M5/L2 đều ghi khóa theo môn. Code làm đúng theo thiết kế đó, và không test nào gửi hai bài thi cùng một môn nên lỗi lọt qua.
+- **Lỗi 4:** Mock API bắt buộc `event_type`, trường này không có trong DO-03 của Hợp đồng chung.
+- **Lỗi 6:** bản Mock API viết lại ngày 04/12 (`e88b975`) đổi tên trường `trigger_reason` thành `reason`.
+
+Lịch sử: hợp đồng, test mẫu và ví dụ request ban đầu (`2f8536f`, 18/11) đều có `exam_type` và `trigger_reason`; bản viết lại đã làm rơi hai trường này và thêm `event_type` bắt buộc.
+
+## 3. Cách sửa (chọn hướng ít ảnh hưởng báo cáo và sơ đồ)
+
+| Thành phần | Thay đổi |
+|:---|:---|
+| `mock-api/server.py` | Điểm lưu và so `version` theo `(student_id, course_id, exam_type)`. `exam_type` thuộc `QUIZ` / `MIDTERM` / `FINAL`; **thiếu thì coi là `MIDTERM`** (chỉ để tương thích test cũ; Grading System theo hợp đồng luôn gửi). `event_type` **không bắt buộc** (thiếu thì suy ra: v1 là nộp mới, v > 1 là bản sửa). `timestamp` nếu có phải là ISO 8601. Alert có thêm `trigger_reason`. Lý do ghi rõ bài thi ("Điểm IT4350 giữa kỳ = 2.0"); trigger dạng `BR-01:IT4350:MIDTERM`. Hồ sơ trả `exam_type` cho từng điểm. Xử lý lại DLQ không còn dựa vào `event_type` để phân biệt bản tin điểm và LMS |
+| Test mới | `tc17_multi_exam_same_course.json` (đúng tình huống trên), `tc18_contract_do03_do06.json` (bản tin đúng DO-03, `trigger_reason`, `exam_type` sai bị từ chối). Viết trước khi sửa code và đã xác nhận **đỏ** trên code cũ |
+| `mock-api/ui_bridge.js`, `mock-ui/app.js` | Bản tin demo gửi `exam_type: MIDTERM`; tab Hồ sơ 360 ghép điểm theo môn + bài thi, hiện đúng nhãn "Giữa kỳ / Cuối kỳ" |
+| Tài liệu (chỉ đổi chữ) | `(student_id, course_id)` → `(student_id, course_id, exam_type)` ở NFR-05 và hai dòng khác của `01_nfr_bpmn_exception.md`, M5 và L2 của `02_archimate_tech_infra.md`, ADR-02 mục 5.1, schema TV2 mục 3.3 (thêm câu giải thích `grade_version`). Thêm TC-17, TC-18 vào danh sách test; đổi "18" thành "20" ở README, README Mock API, outline. Ví dụ curl và `test_requests.http` có `exam_type` |
+| Sơ đồ | Chỉ **BPMN 2** đổi một nhãn ("So sánh version… cho (student_id, course_id, exam_type)"); đã xuất lại SVG và PNG cùng kích thước 2430×1010 |
+
+**Không thay đổi:** Hợp đồng chung (DO-03 vốn đã đúng), ArchiMate, C4, BPMN 1, sơ đồ lineage (vốn đã ghi `exam_type`), các quyết định ADR, ngân sách độ trễ, luật BR, JSON Schema.
+
+## 4. Đánh đổi đã chấp nhận
+
+- Cho phép thiếu `exam_type` (mặc định `MIDTERM`) là khoan dung hơn hợp đồng. Mục đích chỉ để 18 test cũ và các bản tin demo cũ chạy nguyên trạng. Khi bị hỏi thì nói thẳng như vậy.
+- JSON Schema giữ một `grade_version` cho mỗi môn (là version của lần cập nhật gần nhất); version của từng bài thi nằm ở state store. Cách sạch hơn là mỗi bài thi một bản ghi riêng trong schema, nhưng sẽ kéo theo sửa schema, file mẫu và bảng ánh xạ.
+- LMS: Mock API vẫn dùng bản tin tóm tắt (`days_inactive`) và bắt buộc `event_type` cho LMS, khác hình dạng `DO-02` trong hợp đồng. Không sửa lần này.
+
+## 5. Câu trả lời khi vấn đáp
+
+*"Phiên bản điểm được đếm theo từng bài thi. Điểm cuối kỳ là một sự kiện mới, không phải bản sửa của điểm giữa kỳ, nên không bị coi là bản tin cũ và không thu hồi cảnh báo của bài giữa kỳ. Cảnh báo chỉ thu hồi khi giảng viên sửa đúng bài đã gây ra cảnh báo."*
+
+## 6. Lỗi khác còn tồn tại (chưa sửa trong đợt này)
+
+- Mã giả định đã đổi từ `ASM-A*` sang `ASP-0*`, nhưng `01_vision_motivation.md` dòng 24 và `02_archimate_c4_schema.md` dòng 54, 94 vẫn dùng mã cũ. Mục 4 của đợt 1 ở trên (ghi `ASM-A4` là đúng) nay đã cũ.
+- Mục 6 "Đối chiếu thiết kế" của `01_fr_bpmn_core.md` bị mất trong merge `2c96da8`; README TV2 vẫn trỏ tới mục này.
+- `README.md` dòng 4 link tới `CONTRIBUTING.md` (đã bị xoá).
+- File rác `e main --exec git commit --amend --no-edit --reset-author` đang nằm trong `main`.

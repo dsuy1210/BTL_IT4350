@@ -67,7 +67,7 @@
   - Tình huống nhập 5.000 điểm đồng thời cuối kỳ.
   - Tình huống sửa điểm từ 2.0 lên 8.0 sau 60 giây (kịch bản gộp ADR 02 mục 7.1), kèm bản tin version cũ đến muộn ở giây thứ 62.
 - **4.3 Kết quả Thực nghiệm Prototype Mock API** (Từ `mock-api/`)
-  - Log thực tế các request JSON, thời gian phản hồi API và trạng thái bản ghi cảnh báo (18/18 kịch bản PASS).
+  - Log thực tế các request JSON, thời gian phản hồi API và trạng thái bản ghi cảnh báo (20/20 kịch bản PASS).
   - **Câu bắt buộc:** *"Prototype kiểm chứng **tính đúng của logic** (chống trùng, thu hồi, hạ mức, bản tin cũ đến muộn); SLA < 30 giây được **lập luận** qua ngân sách độ trễ từng chặng (ADR 01 mục 5, ADR 02 mục 7), chưa đo trên hạ tầng thật. `latency_seconds` của Mock API chỉ là thời gian xử lý logic trong một tiến trình."*
 
 ---

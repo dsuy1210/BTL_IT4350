@@ -32,6 +32,10 @@ RULE_REFRESH = 60             # engine nap lai bang luat moi 60 giay (ADR-02 muc
 P99_WARN = 20.0               # canh bao van hanh khi p99 > 20 s (NFR-09)
 LAG_WARN = 10                 # canh bao van hanh khi consumer lag > 10 (NFR-09)
 GRADE_TYPES = ("GRADE_SUBMITTED", "GRADE_UPDATED")
+# DO-03 Grade Event co exam_type: moi bai thi co bo dem version rieng, khoa (student_id, course_id, exam_type) (NFR-05)
+EXAM_TYPES = ("QUIZ", "MIDTERM", "FINAL")
+EXAM_LABEL = {"QUIZ": "kiểm tra", "MIDTERM": "giữa kỳ", "FINAL": "cuối kỳ"}
+DEFAULT_EXAM = "MIDTERM"      # chi de tuong thich ban tin cu thieu exam_type; Grading System theo Hop dong chung luon gui exam_type
 LMS_TYPES = ("LMS_ACTIVITY", "LMS_INACTIVITY")
 LOCK = threading.RLock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -101,17 +105,33 @@ def _nonempty_str(v):
     return isinstance(v, str) and v.strip() != ""
 
 
+def _iso_time(v):
+    if not _nonempty_str(v):
+        return False
+    try:
+        datetime.fromisoformat(v.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
+
+
 def validate_grade(b):
+    """Kiem tra theo DO-03 cua Hop dong chung: event_id, student_id, course_id, exam_type, score, timestamp, version.
+    event_type KHONG co trong DO-03 nen khong bat buoc (co thi phai hop le)."""
     if not isinstance(b, dict):
         return "body phai la JSON object"
-    missing = [k for k in ("event_id", "event_type", "student_id", "course_id", "score", "version") if k not in b]
+    missing = [k for k in ("event_id", "student_id", "course_id", "score", "version") if k not in b]
     if missing:
         return "thieu truong bat buoc: " + ", ".join(missing)
     for k in ("event_id", "student_id", "course_id"):
         if not _nonempty_str(b[k]):
             return "%s phai la chuoi khong rong" % k
-    if b["event_type"] not in GRADE_TYPES:
+    if "event_type" in b and b["event_type"] not in GRADE_TYPES:
         return "event_type phai la mot trong %s" % ", ".join(GRADE_TYPES)
+    if "exam_type" in b and b["exam_type"] not in EXAM_TYPES:
+        return "exam_type phai la mot trong %s" % ", ".join(EXAM_TYPES)
+    if "timestamp" in b and not _iso_time(b["timestamp"]):
+        return "timestamp phai theo dinh dang ISO 8601"
     sc = b["score"]
     if isinstance(sc, bool) or not isinstance(sc, (int, float)) or not 0 <= sc <= 10:
         return "score phai la so tu 0 den 10"
@@ -158,12 +178,12 @@ def evaluate(sid):
     """Danh gia BR-01..BR-04 cho mot sinh vien. Tra ve None hoac (rule, severity, course_id, triggers, reason)."""
     refresh_rules()
     rl = S.rules
-    courses = S.grades.get(sid, {})
-    br01 = sorted(c for c, g in courses.items() if g["score"] < rl["poor"])
-    br04 = sorted(c for c, g in courses.items() if rl["poor"] <= g["score"] < rl["near"])
+    exams = S.grades.get(sid, {})                                  # khoa (course_id, exam_type)
+    br01 = sorted(k for k, g in exams.items() if g["score"] < rl["poor"])
+    br04 = sorted(k for k, g in exams.items() if rl["poor"] <= g["score"] < rl["near"])
     days = S.lms.get(sid, 0)
     br02 = days > rl["inactive_days"] and S.redis == "UP"   # Redis chet: chi so hien tai khong doc duoc, tam hoan BR-02
-    triggers = ["BR-01:" + c for c in br01] + (["BR-02"] if br02 else []) + ["BR-04:" + c for c in br04]
+    triggers = ["BR-01:%s:%s" % k for k in br01] + (["BR-02"] if br02 else []) + ["BR-04:%s:%s" % k for k in br04]
     if br01 and br02:
         rule, sev = "BR-03", "CRITICAL"
     elif br01:
@@ -175,13 +195,13 @@ def evaluate(sid):
     else:
         return None
     parts = []
-    for c in br01:
-        parts.append("Điểm %s = %.1f (< %.1f)" % (c, courses[c]["score"], rl["poor"]))
+    for c, e in br01:
+        parts.append("Điểm %s %s = %.1f (< %.1f)" % (c, EXAM_LABEL[e], exams[(c, e)]["score"], rl["poor"]))
     if br02:
         parts.append("vắng LMS %s ngày (> %s)" % (days, rl["inactive_days"]))
-    for c in br04:
-        parts.append("Điểm %s = %.1f (sát ngưỡng)" % (c, courses[c]["score"]))
-    course = (br01 or br04 or ["*"])[0]
+    for c, e in br04:
+        parts.append("Điểm %s %s = %.1f (sát ngưỡng)" % (c, EXAM_LABEL[e], exams[(c, e)]["score"]))
+    course = (br01 or br04 or [("*", None)])[0][0]
     return rule, sev, course, triggers, "; ".join(parts)
 
 
@@ -220,7 +240,7 @@ def reconcile(sid, t0, ev, correction):
         S.seq += 1
         a = {"alert_id": "ALT-%s-%03d" % (datetime.now().strftime("%Y%m%d"), S.seq),
              "alert_key": sid, "student_id": sid, "course_id": course, "rule": rule, "severity": sev,
-             "status": "ACTIVE", "reason": reason, "triggers": triggers, "source_event_id": ev,
+             "status": "ACTIVE", "reason": reason, "trigger_reason": reason, "triggers": triggers, "source_event_id": ev,
              "created_at": now_iso(), "updated_at": now_iso(), "revoked_at": None,
              "latency_seconds": round(time.time() - t0, 4),
              "history": [{"at": now_iso(), "change": "CREATED", "rule": rule, "severity": sev, "event_id": ev}]}
@@ -240,7 +260,7 @@ def reconcile(sid, t0, ev, correction):
             out["alert_updated"] = True
             notify(sid, active, "REMINDER" if move == "ESCALATED" else "CORRECTION")
         active.update({"rule": rule, "severity": sev, "course_id": course, "triggers": triggers,
-                       "reason": reason, "updated_at": now_iso()})
+                       "reason": reason, "trigger_reason": reason, "updated_at": now_iso()})
         publish("alert_updated", active)
     out.update({"alert_id": active["alert_id"], "severity": active["severity"], "rule": active["rule"]})
     return out
@@ -267,15 +287,17 @@ def _rank(sev):
 
 def apply_grade(b, t0):
     sid, cid, ver = b["student_id"], b["course_id"], b["version"]
-    cur = S.grades.get(sid, {}).get(cid)
+    key = (cid, b.get("exam_type", DEFAULT_EXAM))                 # version dem theo tung bai thi
+    cur = S.grades.get(sid, {}).get(key)
     base = {"event_id": b["event_id"], "is_duplicate": False, "is_stale": False, "queued": False,
             "alert_created": False, "alert_revoked": False, "alert_updated": False}
     if cur and ver <= cur["version"]:                              # lop L2: bo ban tin cu / den muon
         S.stats["stale_ignored"] += 1
         base["is_stale"] = True
         return base
-    S.grades.setdefault(sid, {})[cid] = {"score": b["score"], "version": ver, "event_id": b["event_id"],
-                                         "event_type": b["event_type"], "updated_at": now_iso()}
+    S.grades.setdefault(sid, {})[key] = {"score": b["score"], "version": ver, "event_id": b["event_id"],
+                                         "event_type": b.get("event_type") or ("GRADE_SUBMITTED" if ver == 1 else "GRADE_UPDATED"),
+                                         "timestamp": b.get("timestamp"), "updated_at": now_iso()}
     S.stats["processed"] += 1
     base.update(reconcile(sid, t0, b["event_id"], correction=cur is not None))
     return base
@@ -358,7 +380,7 @@ def replay_dlq(eid, fix, t0):
         return 400, {"error": "ban tin goc khong phai JSON object, khong the xu ly lai"}
     body = dict(entry["payload"])
     body.update(fix or {})
-    kind = "grade" if body.get("event_type") in GRADE_TYPES else "lms"
+    kind = "lms" if body.get("event_type") in LMS_TYPES else "grade"
     err = validate_grade(body) if kind == "grade" else validate_lms(body)
     if err:
         return 400, {"error": err, "still_in_dlq": True}
@@ -412,8 +434,8 @@ def profile_payload(sid, optional=False):
         if optional:      # ?optional=1: tra ve ho so rong thay vi 404 (giao dien dung de kiem tra "da co du lieu chua")
             return 200, {"student_id": sid, "exists": False, "grades": [], "lms": {"days_inactive": 0}, "alert_ids": []}
         return 404, {"error": "khong tim thay sinh vien " + sid}
-    grades = [{"course_id": c, "score": g["score"], "version": g["version"], "event_id": g["event_id"]}
-              for c, g in sorted(S.grades.get(sid, {}).items())]
+    grades = [{"course_id": c, "exam_type": e, "score": g["score"], "version": g["version"], "event_id": g["event_id"]}
+              for (c, e), g in sorted(S.grades.get(sid, {}).items())]
     mine = [a["alert_id"] for a in S.alerts if a["student_id"] == sid]
     return 200, {"student_id": sid, "grades": grades,
                  "lms": {"days_inactive": S.lms.get(sid, 0)}, "alert_ids": mine,

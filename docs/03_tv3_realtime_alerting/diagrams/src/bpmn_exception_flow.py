@@ -91,7 +91,7 @@ flow([(1250, C[1] + 26), (1250, C[2]), (1340, C[2])])
 event(1700, C[2], "end", "Hồ sơ 360 giữ điểm version mới nhất", lab_w=22)
 flow([(1540, C[2]), (1683, C[2])])
 # ---- Lane 3: Fast Alerting Engine
-task(1440, C[3], "So sánh version bản tin với version đã áp dụng cho (student_id, course_id)", w=200)
+task(1440, C[3], "So sánh version bản tin với version đã áp dụng cho (student_id, course_id, exam_type)", w=200)
 flow([(1250, C[2]), (1250, C[3]), (1340, C[3])])
 gateway(1640, C[3], "xor", "Version mới hơn?")
 flow([(1540, C[3]), (1614, C[3])])

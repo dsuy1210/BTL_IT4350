@@ -25,6 +25,8 @@ Thư mục này lưu các kịch bản kiểm thử mẫu dạng JSON cho Biến
 | `tc14_metrics_ops_alarm.json` | TC-14 | Số đo vận hành p50/p95/p99 và cảnh báo vận hành (consumer lag > 10) | `REQ-02` | NFR-09, 01 |
 | `tc15_redis_down_failopen.json` | TC-15 | Redis chết: fail-open, lớp version vẫn chặn trùng; `BR-02` tạm hoãn | `REQ-03` | NFR-03, 04 |
 | `tc16_dlq_replay.json` | TC-16 | Xử lý lại bản tin trong DLQ sau khi sửa | `REQ-03` | NFR-08 |
+| `tc17_multi_exam_same_course.json` | TC-17 | Nhiều bài thi trong một môn: điểm cuối kỳ không bị coi là bản sửa của điểm giữa kỳ | `REQ-02`, `REQ-03` | NFR-05, 06 |
+| `tc18_contract_do03_do06.json` | TC-18 | Bản tin đúng Hợp đồng chung `DO-03` được nhận; Alert có `trigger_reason` (`DO-06`) | `REQ-02` | NFR-04 |
 | `adr02_state_transitions.json` | ADR02-5.4 | 6 case của bảng chuyển trạng thái khi sửa điểm | `REQ-03` | NFR-06 |
 | `adr02_end_of_term_scenario.json` | ADR02-7 | Kịch bản gộp cuối kỳ ở ADR 02 mục 7 | `REQ-02`, `REQ-03` | NFR-01, 02, 04..07 |
 

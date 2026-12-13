@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('profile-grades').innerHTML = list.length ? list.map(g => {
       const cls = g.score < RULES.POOR ? 'text-danger' : g.score < RULES.NEAR ? 'text-warning' : 'text-success';
       const note = g.score < RULES.POOR ? 'BR-01' : g.score < RULES.NEAR ? 'BR-04' : 'Đạt';
-      const src = liveCourses && liveCourses.has(g.course) ? ' · API' : '';
+      const src = liveCourses && liveCourses.has(`${g.course}|${g.exam}`) ? ' · API' : '';
       return `<li><span>${g.course} (${esc(g.courseName)}) · ${esc(g.exam)}:</span> <strong class="${cls}">${g.score.toFixed(1)} <small>v${g.version} · ${note}${src}</small></strong></li>`;
     }).join('') : '<li><span>Điểm học phần trong kỳ:</span> <strong>Chưa có sự kiện điểm</strong></li>';
   }
@@ -427,6 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Khi API không chạy: giữ nguyên dữ liệu tĩnh như cũ.
   const API_BASE = location.pathname.indexOf('/ui') === 0 ? '' : (window.MOCK_API_BASE || 'http://localhost:8000');
   const COURSE_NAMES = { IT4350: 'Kiến trúc HTTT', IT4010: 'Hệ thống thông tin quản lý', IT3040: 'Kỹ thuật lập trình' };
+  const EXAM_VI = { QUIZ: 'Kiểm tra', MIDTERM: 'Giữa kỳ', FINAL: 'Cuối kỳ' };   // exam_type của DO-03 -> nhãn hiển thị
   let liveSeq = 0;
   function setSourceMode(mode, sid) {
     const live = mode === 'live';
@@ -462,14 +463,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyLive(sid, prof, apiAlerts) {
     const mine = apiAlerts.filter(a => a.student_id === sid);
     if (prof.exists === false && !mine.length) { setSourceMode('empty', sid); return; }
-    // Điểm: bản ghi API (version cao nhất) ghi đè bản tĩnh cùng môn; môn mới từ API được thêm vào
+    // Điểm: mỗi bài thi (course_id, exam_type) là một bản ghi riêng; bản API ghi đè bản tĩnh cùng môn + cùng bài, bài mới thì thêm vào
     const merged = students[sid].grades.map(g => ({ ...g }));
     const liveCourses = new Set();
     (prof.grades || []).forEach(x => {
-      liveCourses.add(x.course_id);
-      const g = merged.find(m => m.course === x.course_id);
+      const exam = EXAM_VI[x.exam_type] || EXAM_VI.MIDTERM;
+      liveCourses.add(`${x.course_id}|${exam}`);
+      const g = merged.find(m => m.course === x.course_id && m.exam === exam);
       if (g) Object.assign(g, { score: x.score, version: x.version });
-      else merged.push({ course: x.course_id, courseName: COURSE_NAMES[x.course_id] || x.course_id, exam: 'Sự kiện điểm', score: x.score, version: x.version });
+      else merged.push({ course: x.course_id, courseName: COURSE_NAMES[x.course_id] || x.course_id, exam, score: x.score, version: x.version });
     });
     renderGrades(merged, liveCourses);
     if (prof.exists !== false) renderLastLogin((prof.lms || {}).days_inactive || 0, true);
