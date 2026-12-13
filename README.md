@@ -1,4 +1,3 @@
-# 🎓 BÀI TẬP LỚN: KIẾN TRÚC HỆ THỐNG THÔNG TIN VÀ ỨNG DỤNG (IT4350)
 ## Chủ đề VIII: Student 360 & Data Hub — Biến thể B: Cảnh báo nhanh
 
 [![PR Validation CI](https://github.com/dsuy1210/BTL_IT4350/actions/workflows/pr-check.yml/badge.svg)](https://github.com/dsuy1210/BTL_IT4350/actions)
@@ -8,25 +7,7 @@
 
 ---
 
-## ⛔ QUY TẮC LÀM VIỆC BẮT BUỘC (GIT WORKFLOW)
-
-> 🚨 **YÊU CẦU CỐT TỬ CỦA NHÓM TRƯỞNG:**
-> 1. **TUYỆT ĐỐI KHÔNG PUSH TRỰC TIẾP LÊN NHÁNH `main`**.
-> 2. Mọi thành viên khi thực hiện công việc **BẮT BUỘC PHẢI TẠO BRANCH RIÊNG** theo cú pháp:
->    - `feature/tv1-...` (Thành viên 1)
->    - `feature/tv2-...` (Thành viên 2)
->    - `feature/tv3-...` (Thành viên 3)
-> 3. Sau khi hoàn thành, tạo **Pull Request (PR)** vào `main` và điền đầy đủ checklist.
-> 4. **CHỈ KHI NHÓM TRƯỞNG REVIEW VÀ APPROVE THÌ CODE/DOC MỚI ĐƯỢC MERGE VÀO `main`**.
->
-> 📖 *Xem hướng dẫn chi tiết quy trình Git và cấu hình bảo vệ nhánh tại:* [CONTRIBUTING.md](CONTRIBUTING.md)
-
----
-
-## 📜 BƯỚC 0: "HỢP ĐỒNG CHUNG" (UNIVERSAL CONTRACT)
-
-Để cả 3 thành viên làm việc song song độc lập **"Không ai phải đợi ai"**, toàn bộ tài liệu, sơ đồ BPMN, ArchiMate, ADR, Mock UI và Mock API dùng chính xác bộ danh pháp đã chốt cứng tại [docs/00_universal_contract.md](docs/00_universal_contract.md):
-
+## BƯỚC 0: "HỢP ĐỒNG CHUNG" (UNIVERSAL CONTRACT)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                            4 NGUỒN ĐẦU VÀO (EXTERNAL)                         │
@@ -59,9 +40,9 @@
 
 ---
 
-## 👥 PHÂN CÔNG TRÁCH NHIỆM 3 NHÁNH ĐỘC LẬP
+## PHÂN CÔNG TRÁCH NHIỆM 3 NHÁNH ĐỘC LẬP
 
-| Tiêu chí | 👤 Thành viên 1 (TV1)<br>**Quản trị, TOGAF & Chuyển đổi** | 👤 Thành viên 2 (TV2)<br>**Luồng Chính, Dữ liệu & Mock UI** | 👤 Thành viên 3 (TV3)<br>**Biến thể B, Hạ tầng & Mock API** |
+| Tiêu chí | Thành viên 1 (TV1)<br>**Quản trị, TOGAF & Chuyển đổi** | Thành viên 2 (TV2)<br>**Luồng Chính, Dữ liệu & Mock UI** | Thành viên 3 (TV3)<br>**Biến thể B, Hạ tầng & Mock API** |
 |---|---|---|---|
 | **Thư mục làm việc** | `docs/01_tv1_governance_togaf/` | `docs/02_tv2_core_student360/`<br>`mock-ui/` | `docs/03_tv3_realtime_alerting/`<br>`mock-api/` |
 | **Phần Báo cáo phụ trách** | **Chương 1** (Bối cảnh, Tầm nhìn, Motivation)<br>**Chương 5** (Gap, Roadmap, Rủi ro, Truy vết) | **Chương 2** (Nghiệp vụ, Ứng dụng & Dữ liệu Student 360 + ADR 01) | **Chương 3** (Công nghệ Real-time)<br>**Chương 4** (Ngoại lệ + ADR 02 + Kiểm chứng) |
@@ -69,7 +50,7 @@
 
 ---
 
-## 📂 CẤU TRÚC THƯ MỤC DỰ ÁN
+## CẤU TRÚC THƯ MỤC DỰ ÁN
 
 ```
 BTL_IT4350/
@@ -119,7 +100,7 @@ BTL_IT4350/
 
 ---
 
-## ⚡ HƯỚNG DẪN KHỞI CHẠY PROTOTYPE
+## HƯỚNG DẪN KHỞI CHẠY PROTOTYPE
 
 ### 1. Trải nghiệm Prototype Mock UI (TV2)
 Không cần cài đặt bất cứ thư viện nào:
