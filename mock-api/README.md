@@ -67,7 +67,7 @@ Muốn gắn cố định (mở `mock-ui/index.html` trực tiếp, không qua `
 | `GET` | `/api/v1/alerts` | Danh sách `Academic Alert` (lọc `?status=` hoặc `?student_id=`), kèm số đếm và nhật ký audit |
 | `GET` | `/api/v1/students/{id}/profile` | Hồ sơ Student 360 (điểm, số ngày không hoạt động LMS, Alert) |
 | `POST` | `/api/v1/stream/grades` | Đẩy `Grade Event` |
-| `POST` | `/api/v1/stream/lms` | Đẩy `LMS Activity Log` (`LMS_INACTIVITY` kèm `days_inactive`, hoặc `LMS_ACTIVITY`) |
+| `POST` | `/api/v1/stream/lms` | Đẩy `LMS Activity Log` (`LMS_INACTIVITY` kèm `days_inactive`, hoặc `LMS_ACTIVITY`). Xem ghi chú về `DO-02` bên dưới |
 | `POST` | `/api/v1/alerts/{id}/resolve` | Cố vấn xử lý xong: `ACTIVE → RESOLVED` |
 | `POST` | `/api/v1/admin/engine` | `{"state": "PAUSED"}` hoặc `"RUNNING"`: tạm dừng và chạy lại engine (xử lý bù hàng đợi) |
 | `GET` | `/api/v1/dlq` | Bản tin sai schema đã vào Dead Letter Queue |
@@ -85,6 +85,8 @@ Muốn gắn cố định (mở `mock-ui/index.html` trực tiếp, không qua `
 | `GET` | `/ui/` | Giao diện của TV2 kèm cầu nối `ui_bridge.js` |
 
 Mẫu payload nằm ở `test_requests.http` (dùng được với tiện ích REST Client của VS Code).
+
+> **Ghi chú về `DO-02 LMS Activity Log`.** Hợp đồng chung định nghĩa `DO-02` là nhật ký từng lần hoạt động (`activity_id`, `student_id`, `course_id`, `login_time`, `assignment_status`, `last_access`). Để giữ prototype gọn, endpoint `/api/v1/stream/lms` nhận **chỉ số đã tổng hợp** `days_inactive` (số ngày không hoạt động) thay cho từng bản ghi hoạt động. Trong kiến trúc đích, việc tổng hợp này do `SVC-03` làm khi gom `LMS Activity Log` vào `lms_summary.days_inactive` của `DO-05`, rồi bộ hẹn giờ `BR-02` của `SVC-04` đọc chỉ số đó (ADR 02 mục 5.3). Vì vậy prototype kiểm chứng đúng **logic luật** `BR-02` / `BR-03`, nhưng không kiểm chứng bước tổng hợp từ nhật ký thô.
 
 ## 🧪 Kịch bản kiểm thử mẫu bằng cURL
 

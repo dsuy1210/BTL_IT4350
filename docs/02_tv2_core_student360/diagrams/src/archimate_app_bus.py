@@ -16,6 +16,8 @@ s.defs.append('<marker id="serve" viewBox="0 0 10 10" refX="9" refY="5" markerWi
               '<path d="M1,1 L11,6 L1,11 z" fill="#fff" stroke="#111" stroke-width="1.4"/></marker>'
               '<marker id="acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
               '<path d="M1,1 L9,5 L1,9" fill="none" stroke="#111" stroke-width="1.4"/></marker>'
+              '<marker id="accs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+              '<path d="M1,1 L9,5 L1,9" fill="none" stroke="#111" stroke-width="1.4"/></marker>'
               '<marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7">'
               '<circle cx="5" cy="5" r="4" fill="#111"/></marker>')
 
@@ -156,6 +158,10 @@ access_w(dob(730, 150, "DO-05", "Student 360 Profile"))
 d6 = dob(1225, 130, "DO-06", "Academic Alert")
 access_w(d6)
 access_r(1330, 1420, 625)   # SVC-05 đọc DO-06
+# SVC-04 đọc chỉ số hiện tại và ghi risk_assessment vào DO-05 (Access đọc/ghi: mũi tên hai đầu)
+s.line([(1160, Y_C), (1160, 618), (860, 618), (860, Y_D + 44)], dash="2 3", marker="acc", mstart="accs")
+# SVC-05 đọc DO-05 để hiển thị hồ sơ trên Portal (mũi tên về Component)
+s.line([(870, Y_D), (870, 540), (1480, 540), (1480, Y_C)], dash="2 3", marker="acc")
 
 # ---- Application serves business
 serving([(330, Y_C), (330, Y_P + 70)])                            # SVC-01 -> P3

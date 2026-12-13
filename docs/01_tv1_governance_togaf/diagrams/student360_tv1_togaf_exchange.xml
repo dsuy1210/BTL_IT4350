@@ -32,6 +32,9 @@
     <element identifier="bp_adv" xsi:type="BusinessProcess">
       <name>Tư vấn Học tập &amp; Can thiệp Cá nhân hóa</name>
     </element>
+    <element identifier="be_evt" xsi:type="BusinessEvent">
+      <name>Điểm mới / sửa điểm / hoạt động LMS phát sinh</name>
+    </element>
     <element identifier="svc_1" xsi:type="ApplicationComponent">
       <name>SVC-01: Batch Ingestion Service</name>
     </element>
@@ -76,6 +79,84 @@
     </element>
     <element identifier="do_6" xsi:type="DataObject">
       <name>DO-06: Academic Alert</name>
+    </element>
+    <element identifier="tech_node_batch" xsi:type="Node">
+      <name>Batch Node</name>
+    </element>
+    <element identifier="tech_ss_batch" xsi:type="SystemSoftware">
+      <name>Apache Airflow + Python</name>
+    </element>
+    <element identifier="tech_node_apigw" xsi:type="Node">
+      <name>API Gateway Node (vùng DMZ)</name>
+    </element>
+    <element identifier="tech_ss_apigw" xsi:type="SystemSoftware">
+      <name>Kong / NGINX + Schema Registry</name>
+    </element>
+    <element identifier="tech_node_connect" xsi:type="Node">
+      <name>Connect Node</name>
+    </element>
+    <element identifier="tech_ss_connect" xsi:type="SystemSoftware">
+      <name>Kafka Connect + Debezium (CDC)</name>
+    </element>
+    <element identifier="tech_node_s360" xsi:type="Node">
+      <name>Student 360 App Node ×2</name>
+    </element>
+    <element identifier="tech_ss_s360" xsi:type="SystemSoftware">
+      <name>Spring Boot</name>
+    </element>
+    <element identifier="tech_node_stream" xsi:type="Node">
+      <name>Stream Processing Node ×2</name>
+    </element>
+    <element identifier="tech_ss_stream" xsi:type="SystemSoftware">
+      <name>Kafka Streams (Flink là phương án thay thế)</name>
+    </element>
+    <element identifier="tech_node_portal" xsi:type="Node">
+      <name>Portal Node ×2</name>
+    </element>
+    <element identifier="tech_ss_portal" xsi:type="SystemSoftware">
+      <name>Node.js REST + WebSocket, SMTP client</name>
+    </element>
+    <element identifier="tech_node_cache" xsi:type="Node">
+      <name>Cache Node</name>
+    </element>
+    <element identifier="tech_ss_cache" xsi:type="SystemSoftware">
+      <name>Redis (idempotency SET NX EX, chỉ số hiện tại, pub/sub)</name>
+    </element>
+    <element identifier="tech_node_kafka" xsi:type="Node">
+      <name>Message Broker Cluster (RF = 3)</name>
+    </element>
+    <element identifier="tech_ss_kafka" xsi:type="SystemSoftware">
+      <name>Apache Kafka: evt.grade.v1, evt.lms.v1, alert.academic.v1</name>
+    </element>
+    <element identifier="tech_node_db" xsi:type="Node">
+      <name>Database Node</name>
+    </element>
+    <element identifier="tech_ss_db" xsi:type="SystemSoftware">
+      <name>PostgreSQL (JSONB): hồ sơ 360, Alerts &amp; Audit Store</name>
+    </element>
+    <element identifier="tech_node_mon" xsi:type="Node">
+      <name>Monitoring Node</name>
+    </element>
+    <element identifier="tech_ss_mon" xsi:type="SystemSoftware">
+      <name>Prometheus + Grafana + Alertmanager</name>
+    </element>
+    <element identifier="tech_art_batch" xsi:type="Artifact">
+      <name>batch-etl-dags</name>
+    </element>
+    <element identifier="tech_art_apigw" xsi:type="Artifact">
+      <name>stream-ingestion-gw.jar</name>
+    </element>
+    <element identifier="tech_art_connect" xsi:type="Artifact">
+      <name>cdc-connector (cấu hình)</name>
+    </element>
+    <element identifier="tech_art_s360" xsi:type="Artifact">
+      <name>student360-service.jar</name>
+    </element>
+    <element identifier="tech_art_stream" xsi:type="Artifact">
+      <name>alerting-engine.jar</name>
+    </element>
+    <element identifier="tech_art_portal" xsi:type="Artifact">
+      <name>portal-api, web-spa</name>
     </element>
     <element identifier="stk_01" xsi:type="Stakeholder">
       <name>STK-01: Ban Giám hiệu
@@ -265,13 +346,20 @@
     <relationship identifier="rel_0150" source="svc_4" target="req_02" xsi:type="Realization" />
     <relationship identifier="rel_0151" source="svc_2" target="req_03" xsi:type="Realization" />
     <relationship identifier="rel_0152" source="svc_5" target="req_02" xsi:type="Realization" />
+    <relationship identifier="rel_svc2_req1" source="svc_2" target="req_01" xsi:type="Realization" />
+    <relationship identifier="rel_svc5_req1" source="svc_5" target="req_01" xsi:type="Realization" />
+    <relationship identifier="rel_svc2_req2" source="svc_2" target="req_02" xsi:type="Realization" />
+    <relationship identifier="rel_svc3_req3" source="svc_3" target="req_03" xsi:type="Realization" />
+    <relationship identifier="rel_svc4_req3" source="svc_4" target="req_03" xsi:type="Realization" />
+    <relationship identifier="rel_svc5_req3" source="svc_5" target="req_03" xsi:type="Realization" />
     <relationship identifier="rel_0153" source="bs_rep" target="ba_bgh" xsi:type="Serving" />
     <relationship identifier="rel_0154" source="bs_alt" target="ba_cv" xsi:type="Serving" />
     <relationship identifier="rel_0155" source="bs_360" target="ba_cv" xsi:type="Serving" />
     <relationship identifier="rel_0156" source="bs_360" target="ba_sv" xsi:type="Serving" />
-    <relationship identifier="rel_0157" source="ba_gv" target="bp_mon" xsi:type="Triggering">
+    <relationship identifier="rel_0157" source="ba_gv" target="be_evt" xsi:type="Association">
       <name>nhập điểm / giao bài</name>
     </relationship>
+    <relationship identifier="rel_evt_mon" source="be_evt" target="bp_mon" xsi:type="Triggering" />
     <relationship identifier="rel_0158" source="bp_sync" target="bs_rep" xsi:type="Realization" />
     <relationship identifier="rel_0159" source="bp_mon" target="bs_alt" xsi:type="Realization" />
     <relationship identifier="rel_0160" source="bp_adv" target="bs_360" xsi:type="Realization" />
@@ -318,6 +406,56 @@
     <relationship identifier="rel_0181" source="svc_4" target="do_6" xsi:type="Access" accessType="Write" />
     <relationship identifier="rel_0182" source="svc_5" target="do_5" xsi:type="Access" accessType="Read" />
     <relationship identifier="rel_0183" source="svc_5" target="do_6" xsi:type="Access" accessType="Read" />
+    <relationship identifier="rel_s4_do5" source="svc_4" target="do_5" xsi:type="Access" accessType="ReadWrite" />
+    <relationship identifier="rel_t_asg_batch" source="tech_node_batch" target="tech_art_batch" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_batch" source="tech_art_batch" target="svc_1" xsi:type="Realization" />
+    <relationship identifier="rel_t_asg_apigw" source="tech_node_apigw" target="tech_art_apigw" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_apigw" source="tech_art_apigw" target="svc_2" xsi:type="Realization" />
+    <relationship identifier="rel_t_asg_connect" source="tech_node_connect" target="tech_art_connect" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_connect" source="tech_art_connect" target="svc_2" xsi:type="Realization" />
+    <relationship identifier="rel_t_asg_s360" source="tech_node_s360" target="tech_art_s360" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_s360" source="tech_art_s360" target="svc_3" xsi:type="Realization" />
+    <relationship identifier="rel_t_asg_stream" source="tech_node_stream" target="tech_art_stream" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_stream" source="tech_art_stream" target="svc_4" xsi:type="Realization" />
+    <relationship identifier="rel_t_asg_portal" source="tech_node_portal" target="tech_art_portal" xsi:type="Assignment" />
+    <relationship identifier="rel_t_real_portal" source="tech_art_portal" target="svc_5" xsi:type="Realization" />
+    <relationship identifier="rel_t_cmp_batch" source="tech_node_batch" target="tech_ss_batch" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_apigw" source="tech_node_apigw" target="tech_ss_apigw" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_connect" source="tech_node_connect" target="tech_ss_connect" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_s360" source="tech_node_s360" target="tech_ss_s360" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_stream" source="tech_node_stream" target="tech_ss_stream" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_portal" source="tech_node_portal" target="tech_ss_portal" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_cache" source="tech_node_cache" target="tech_ss_cache" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_kafka" source="tech_node_kafka" target="tech_ss_kafka" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_db" source="tech_node_db" target="tech_ss_db" xsi:type="Composition" />
+    <relationship identifier="rel_t_cmp_mon" source="tech_node_mon" target="tech_ss_mon" xsi:type="Composition" />
+    <relationship identifier="rel_t_flow_apigw_cache" source="tech_node_apigw" target="tech_node_cache" xsi:type="Flow">
+      <name>SETNX event_id</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_apigw_kafka" source="tech_node_apigw" target="tech_node_kafka" xsi:type="Flow">
+      <name>publish</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_connect_kafka" source="tech_node_connect" target="tech_node_kafka" xsi:type="Flow">
+      <name>CDC</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_kafka_s360" source="tech_node_kafka" target="tech_node_s360" xsi:type="Flow">
+      <name>consume</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_kafka_stream" source="tech_node_kafka" target="tech_node_stream" xsi:type="Flow">
+      <name>consume</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_kafka_portal" source="tech_node_kafka" target="tech_node_portal" xsi:type="Flow">
+      <name>alert.academic.v1</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_stream_db" source="tech_node_stream" target="tech_node_db" xsi:type="Flow">
+      <name>ghi Alert (bất đồng bộ)</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_s360_db" source="tech_node_s360" target="tech_node_db" xsi:type="Flow">
+      <name>hồ sơ 360</name>
+    </relationship>
+    <relationship identifier="rel_t_flow_batch_s360" source="tech_node_batch" target="tech_node_s360" xsi:type="Flow">
+      <name>REST upsert</name>
+    </relationship>
   </relationships>
   <views>
     <diagrams>
@@ -1116,8 +1254,8 @@
               <color r="0" g="0" b="0" />
             </font>
           </style>
-          <bendpoint x="1029" y="685" />
-          <bendpoint x="1029" y="290" />
+          <bendpoint x="1030" y="685" />
+          <bendpoint x="1030" y="290" />
           <bendpoint x="912" y="290" />
           <bendpoint x="912" y="165" />
         </connection>
@@ -1146,9 +1284,9 @@
               <color r="0" g="0" b="0" />
             </font>
           </style>
-          <bendpoint x="1519" y="681" />
-          <bendpoint x="1519" y="175" />
-          <bendpoint x="1459" y="175" />
+          <bendpoint x="1520" y="681" />
+          <bendpoint x="1520" y="175" />
+          <bendpoint x="1460" y="175" />
         </connection>
       </view>
       <view identifier="view_bus_app" xsi:type="Diagram">
@@ -1244,6 +1382,15 @@
             </style>
           </node>
           <node identifier="dobj_0285" elementRef="bp_adv" xsi:type="Element" x="1210" y="272" w="300" h="70">
+            <style>
+              <fillColor r="255" g="255" b="181" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_be_evt" elementRef="be_evt" xsi:type="Element" x="375" y="272" w="230" h="70">
             <style>
               <fillColor r="255" g="255" b="181" a="100" />
               <lineColor r="92" g="92" b="92" a="100" />
@@ -1410,14 +1557,13 @@
             </style>
           </node>
         </node>
-        <connection identifier="conn_0307" relationshipRef="rel_0157" xsi:type="Relationship" source="dobj_0277" target="dobj_0284">
+        <connection identifier="conn_0307" relationshipRef="rel_0157" xsi:type="Relationship" source="dobj_0277" target="dobj_be_evt">
           <style>
             <lineColor r="0" g="0" b="0" />
             <font name="Segoe UI" size="9">
               <color r="0" g="0" b="0" />
             </font>
           </style>
-          <bendpoint x="490" y="307" />
         </connection>
         <connection identifier="conn_0303" relationshipRef="rel_0153" xsi:type="Relationship" source="dobj_0280" target="dobj_0276">
           <style>
@@ -1470,6 +1616,14 @@
           </style>
         </connection>
         <connection identifier="conn_0310" relationshipRef="rel_0160" xsi:type="Relationship" source="dobj_0285" target="dobj_0282">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_evt_mon" relationshipRef="rel_evt_mon" xsi:type="Relationship" source="dobj_be_evt" target="dobj_0284">
           <style>
             <lineColor r="0" g="0" b="0" />
             <font name="Segoe UI" size="9">
@@ -1607,6 +1761,16 @@
             </font>
           </style>
         </connection>
+        <connection identifier="conn_s4_do5" relationshipRef="rel_s4_do5" xsi:type="Relationship" source="dobj_0290" target="dobj_0296">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1000" y="620" />
+          <bendpoint x="840" y="620" />
+        </connection>
         <connection identifier="conn_0314" relationshipRef="rel_0164" xsi:type="Relationship" source="dobj_0291" target="dobj_0284">
           <style>
             <lineColor r="0" g="0" b="0" />
@@ -1688,6 +1852,506 @@
           <bendpoint x="618" y="795" />
           <bendpoint x="618" y="608" />
           <bendpoint x="545" y="608" />
+        </connection>
+      </view>
+      <view identifier="view_tech" xsi:type="Diagram">
+        <name>04 - Technology Layer (Đồng bộ TV3)</name>
+        <node identifier="grp_t_app" x="20" y="20" w="1480" h="110" xsi:type="Container">
+          <label>APPLICATION LAYER — 5 Core Services (Đồng bộ TV2)</label>
+          <style>
+            <fillColor r="234" g="255" b="255" a="100" />
+            <lineColor r="0" g="140" b="140" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_t_svc_1" elementRef="svc_1" xsi:type="Element" x="40" y="50" w="220" h="60">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_svc_2" elementRef="svc_2" xsi:type="Element" x="280" y="50" w="410" h="60">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_svc_3" elementRef="svc_3" xsi:type="Element" x="710" y="50" w="220" h="60">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_svc_4" elementRef="svc_4" xsi:type="Element" x="950" y="50" w="240" h="60">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_svc_5" elementRef="svc_5" xsi:type="Element" x="1210" y="50" w="270" h="60">
+            <style>
+              <fillColor r="181" g="255" b="255" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <node identifier="grp_t_tech" x="20" y="150" w="1480" h="500" xsi:type="Container">
+          <label>TECHNOLOGY LAYER — Node, System Software &amp; Artifact (Đồng bộ TV3, 02_archimate_tech_infra.md)</label>
+          <style>
+            <fillColor r="240" g="249" b="235" a="100" />
+            <lineColor r="91" g="140" b="58" a="100" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <node identifier="dobj_t_node_batch" elementRef="tech_node_batch" xsi:type="Element" x="40" y="260" w="220" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_batch" elementRef="tech_ss_batch" xsi:type="Element" x="50" y="305" w="200" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_apigw" elementRef="tech_node_apigw" xsi:type="Element" x="280" y="260" w="200" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_apigw" elementRef="tech_ss_apigw" xsi:type="Element" x="290" y="305" w="180" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_connect" elementRef="tech_node_connect" xsi:type="Element" x="490" y="260" w="200" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_connect" elementRef="tech_ss_connect" xsi:type="Element" x="500" y="305" w="180" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_s360" elementRef="tech_node_s360" xsi:type="Element" x="710" y="260" w="220" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_s360" elementRef="tech_ss_s360" xsi:type="Element" x="720" y="305" w="200" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_stream" elementRef="tech_node_stream" xsi:type="Element" x="950" y="260" w="240" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_stream" elementRef="tech_ss_stream" xsi:type="Element" x="960" y="305" w="220" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_portal" elementRef="tech_node_portal" xsi:type="Element" x="1210" y="260" w="270" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_portal" elementRef="tech_ss_portal" xsi:type="Element" x="1220" y="305" w="250" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_cache" elementRef="tech_node_cache" xsi:type="Element" x="280" y="440" w="200" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_cache" elementRef="tech_ss_cache" xsi:type="Element" x="290" y="485" w="180" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_kafka" elementRef="tech_node_kafka" xsi:type="Element" x="500" y="440" w="450" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_kafka" elementRef="tech_ss_kafka" xsi:type="Element" x="510" y="485" w="430" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_db" elementRef="tech_node_db" xsi:type="Element" x="970" y="440" w="240" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_db" elementRef="tech_ss_db" xsi:type="Element" x="980" y="485" w="220" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_node_mon" elementRef="tech_node_mon" xsi:type="Element" x="1230" y="440" w="250" h="120">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+            <node identifier="dobj_t_ss_mon" elementRef="tech_ss_mon" xsi:type="Element" x="1240" y="485" w="230" h="60">
+              <style>
+                <fillColor r="201" g="231" b="183" a="100" />
+                <lineColor r="92" g="92" b="92" a="100" />
+                <font name="Segoe UI" size="9">
+                  <color r="0" g="0" b="0" />
+                </font>
+              </style>
+            </node>
+          </node>
+          <node identifier="dobj_t_art_batch" elementRef="tech_art_batch" xsi:type="Element" x="50" y="180" w="200" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_art_apigw" elementRef="tech_art_apigw" xsi:type="Element" x="290" y="180" w="180" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_art_connect" elementRef="tech_art_connect" xsi:type="Element" x="500" y="180" w="180" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_art_s360" elementRef="tech_art_s360" xsi:type="Element" x="720" y="180" w="200" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_art_stream" elementRef="tech_art_stream" xsi:type="Element" x="960" y="180" w="220" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="dobj_t_art_portal" elementRef="tech_art_portal" xsi:type="Element" x="1220" y="180" w="250" h="46">
+            <style>
+              <fillColor r="201" g="231" b="183" a="100" />
+              <lineColor r="92" g="92" b="92" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+          <node identifier="note_0334" xsi:type="Label" x="40" y="590" w="1440" h="50">
+            <label>Đồng bộ 02_archimate_tech_infra.md (TV3) và ADR 02: Node chứa System Software (Composition, vẽ lồng); Node được gán (Assignment) Artifact; Artifact hiện thực hóa (Realization) Core Service. Redis dùng chung bởi SVC-02 (idempotency), SVC-03 (ghi chỉ số hiện tại), SVC-04 (đọc chỉ số) và SVC-05 (pub/sub); Monitoring Node thu số đo của mọi node (không vẽ để sơ đồ gọn). Prototype Mock API không triển khai tầng này.</label>
+            <style>
+              <fillColor r="254" g="252" b="232" a="100" />
+              <lineColor r="202" g="138" b="4" a="100" />
+              <font name="Segoe UI" size="9">
+                <color r="0" g="0" b="0" />
+              </font>
+            </style>
+          </node>
+        </node>
+        <connection identifier="conn_t_asg_batch" relationshipRef="rel_t_asg_batch" xsi:type="Relationship" source="dobj_t_node_batch" target="dobj_t_art_batch">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_batch_s360" relationshipRef="rel_t_flow_batch_s360" xsi:type="Relationship" source="dobj_t_node_batch" target="dobj_t_node_s360">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="150" y="400" />
+          <bendpoint x="760" y="400" />
+          <bendpoint x="760" y="380" />
+        </connection>
+        <connection identifier="conn_t_asg_apigw" relationshipRef="rel_t_asg_apigw" xsi:type="Relationship" source="dobj_t_node_apigw" target="dobj_t_art_apigw">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_apigw_cache" relationshipRef="rel_t_flow_apigw_cache" xsi:type="Relationship" source="dobj_t_node_apigw" target="dobj_t_node_cache">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_apigw_kafka" relationshipRef="rel_t_flow_apigw_kafka" xsi:type="Relationship" source="dobj_t_node_apigw" target="dobj_t_node_kafka">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="440" y="420" />
+          <bendpoint x="540" y="420" />
+          <bendpoint x="540" y="440" />
+        </connection>
+        <connection identifier="conn_t_asg_connect" relationshipRef="rel_t_asg_connect" xsi:type="Relationship" source="dobj_t_node_connect" target="dobj_t_art_connect">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_connect_kafka" relationshipRef="rel_t_flow_connect_kafka" xsi:type="Relationship" source="dobj_t_node_connect" target="dobj_t_node_kafka">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="590" y="440" />
+        </connection>
+        <connection identifier="conn_t_asg_s360" relationshipRef="rel_t_asg_s360" xsi:type="Relationship" source="dobj_t_node_s360" target="dobj_t_art_s360">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_s360_db" relationshipRef="rel_t_flow_s360_db" xsi:type="Relationship" source="dobj_t_node_s360" target="dobj_t_node_db">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="840" y="395" />
+          <bendpoint x="1000" y="395" />
+          <bendpoint x="1000" y="440" />
+        </connection>
+        <connection identifier="conn_t_asg_stream" relationshipRef="rel_t_asg_stream" xsi:type="Relationship" source="dobj_t_node_stream" target="dobj_t_art_stream">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_stream_db" relationshipRef="rel_t_flow_stream_db" xsi:type="Relationship" source="dobj_t_node_stream" target="dobj_t_node_db">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="1070" y="440" />
+        </connection>
+        <connection identifier="conn_t_asg_portal" relationshipRef="rel_t_asg_portal" xsi:type="Relationship" source="dobj_t_node_portal" target="dobj_t_art_portal">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_flow_kafka_s360" relationshipRef="rel_t_flow_kafka_s360" xsi:type="Relationship" source="dobj_t_node_kafka" target="dobj_t_node_s360">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="800" y="440" />
+        </connection>
+        <connection identifier="conn_t_flow_kafka_stream" relationshipRef="rel_t_flow_kafka_stream" xsi:type="Relationship" source="dobj_t_node_kafka" target="dobj_t_node_stream">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="900" y="440" />
+          <bendpoint x="900" y="410" />
+          <bendpoint x="1070" y="410" />
+        </connection>
+        <connection identifier="conn_t_flow_kafka_portal" relationshipRef="rel_t_flow_kafka_portal" xsi:type="Relationship" source="dobj_t_node_kafka" target="dobj_t_node_portal">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="940" y="440" />
+          <bendpoint x="940" y="425" />
+          <bendpoint x="1345" y="425" />
+        </connection>
+        <connection identifier="conn_t_real_batch" relationshipRef="rel_t_real_batch" xsi:type="Relationship" source="dobj_t_art_batch" target="dobj_t_svc_1">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_real_apigw" relationshipRef="rel_t_real_apigw" xsi:type="Relationship" source="dobj_t_art_apigw" target="dobj_t_svc_2">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="380" y="110" />
+        </connection>
+        <connection identifier="conn_t_real_connect" relationshipRef="rel_t_real_connect" xsi:type="Relationship" source="dobj_t_art_connect" target="dobj_t_svc_2">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+          <bendpoint x="590" y="110" />
+        </connection>
+        <connection identifier="conn_t_real_s360" relationshipRef="rel_t_real_s360" xsi:type="Relationship" source="dobj_t_art_s360" target="dobj_t_svc_3">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_real_stream" relationshipRef="rel_t_real_stream" xsi:type="Relationship" source="dobj_t_art_stream" target="dobj_t_svc_4">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="conn_t_real_portal" relationshipRef="rel_t_real_portal" xsi:type="Relationship" source="dobj_t_art_portal" target="dobj_t_svc_5">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
         </connection>
       </view>
     </diagrams>

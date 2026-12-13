@@ -21,7 +21,7 @@
 3. **Thiếu tin cậy khi dữ liệu thay đổi:** Khi giảng viên nhập nhầm điểm rồi sửa lại, hoặc khi LMS gửi lặp sự kiện do lỗi mạng, nếu thiếu cơ chế kiểm soát phiên bản và lọc trùng thì hệ thống dễ phát cảnh báo giả, gây hoang mang cho Cố vấn và sinh viên.
 
 ### 1.3 Giá trị nghiệp vụ của cảnh báo nhanh (vì sao cần nhanh)
-Đề bài chỉ yêu cầu điểm và hoạt động học tập phản ánh lên cảnh báo *"trong thời gian ngắn"*. Con số **< 30 giây** là giả định `ASM-A4` của nhóm, dùng để biến yêu cầu định tính thành chỉ tiêu kiểm chứng được. Cố vấn học tập không phản ứng trong 30 giây, nên giá trị của cảnh báo nhanh không nằm ở bản thân con số 30 giây mà ở ba điểm sau:
+Đề bài chỉ yêu cầu điểm và hoạt động học tập phản ánh lên cảnh báo *"trong thời gian ngắn"*. Con số **< 30 giây** là giả định `ASP-04` của nhóm (mục 2), dùng để biến yêu cầu định tính thành chỉ tiêu kiểm chứng được. Cố vấn học tập không phản ứng trong 30 giây, nên giá trị của cảnh báo nhanh không nằm ở bản thân con số 30 giây mà ở ba điểm sau:
 
 1. **Kịp can thiệp trong kỳ, không phải cuối kỳ.** Cảnh báo đến ngay trong buổi giảng viên nhập điểm, khi sinh viên còn đủ thời gian trước các mốc như hạn rút học phần, hạn đăng ký học lại hay kỳ thi cuối kỳ. Hiện trạng (mục 1.2) là chỉ phát hiện khi hội đồng xét học vụ họp cuối kỳ.
 2. **Thu hồi cảnh báo sai trước khi gây hại (`REQ-03`).** Khi giảng viên sửa điểm nhập nhầm, cảnh báo cũ phải được thu hồi hoặc hạ mức gần như ngay lập tức. Nếu thu hồi chậm (ví dụ chờ lô ETL hằng đêm), email cảnh báo sai đã đến sinh viên. Đây là lý do thực sự cần độ trễ tính bằng giây chứ không phải giờ.
