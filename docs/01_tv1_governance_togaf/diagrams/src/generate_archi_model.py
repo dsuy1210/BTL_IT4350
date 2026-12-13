@@ -1,9 +1,11 @@
-"""Sinh file mô hình chuẩn Archi 5.x (.archimate) gồm 3 View đồng bộ toàn bộ kiến trúc:
+"""Sinh file mô hình chuẩn Archi 5.x (.archimate) gồm 4 View đồng bộ toàn bộ kiến trúc:
   1. 01 - Motivation Layer (TV1)
   2. 02 - Implementation & Migration Layer (TV1)
   3. 03 - Business & Application Layer (Đồng bộ TV2)
+  4. 04 - Technology Layer (Đồng bộ TV3)
 
-Chạy: python generate_archi_model.py
+Chạy: python generate_archi_model.py   (sau đó python export_exchange.py để cập nhật file _exchange.xml)
+Phần tử / quan hệ / hình thêm sau đợt 3 dùng id cố định để không làm lệch id tự sinh của phần cũ.
 Sau đó mở trực tiếp file ../student360_tv1_togaf.archimate bằng phần mềm Archi!
 """
 from xml.sax.saxutils import escape
@@ -198,9 +200,9 @@ class ArchiView:
         n = self.node_by_id[obj_id]
         return n["abs_x"] + n["w"] / 2, n["abs_y"] + n["h"] / 2
 
-    def connect(self, rel_id, src_obj_id, tgt_obj_id, waypoints=None, line_color=None, text_pos=1):
+    def connect(self, rel_id, src_obj_id, tgt_obj_id, waypoints=None, line_color=None, text_pos=1, conn_id=None):
         """Kết nối 2 DiagramObject với waypoints là tọa độ tuyệt đối (x, y) trên canvas."""
-        cid = self.builder.next_id("conn")
+        cid = conn_id or self.builder.next_id("conn")
         bendpoints = []
         if waypoints:
             sx_c, sy_c = self.center(src_obj_id)
@@ -350,6 +352,7 @@ def build_model():
     bp_sync = m.add_element("business", "BusinessProcess", "Đồng bộ Dữ liệu Tuyển sinh & Cựu sinh viên", "bp_sync")
     bp_mon = m.add_element("business", "BusinessProcess", "Giám sát Học vụ & Cảnh báo Sớm (Early Warning)", "bp_mon")
     bp_adv = m.add_element("business", "BusinessProcess", "Tư vấn Học tập & Can thiệp Cá nhân hóa", "bp_adv")
+    be_evt = m.add_element("business", "BusinessEvent", "Điểm mới / sửa điểm / hoạt động LMS phát sinh", "be_evt")
 
     svc1 = m.add_element("application", "ApplicationComponent", "SVC-01: Batch Ingestion Service", "svc_1")
     svc2 = m.add_element("application", "ApplicationComponent", "SVC-02: Stream Ingestion Gateway", "svc_2")
@@ -438,13 +441,24 @@ def build_model():
     m.add_relation("RealizationRelationship", svc4, req2)
     m.add_relation("RealizationRelationship", svc2, req3)
     m.add_relation("RealizationRelationship", svc5, req2)
+    # Bổ sung đợt 3 cho khớp bảng truy vết của TV3 (03_tv3 .../01_nfr_bpmn_exception.md):
+    # REQ-01: SVC-01, 02, 03, 05 · REQ-02: SVC-02, 04, 05 · REQ-03: SVC-02, 03, 04, 05
+    m.add_relation("RealizationRelationship", svc2, req1, rel_id="rel_svc2_req1")
+    m.add_relation("RealizationRelationship", svc5, req1, rel_id="rel_svc5_req1")
+    m.add_relation("RealizationRelationship", svc2, req2, rel_id="rel_svc2_req2")
+    m.add_relation("RealizationRelationship", svc3, req3, rel_id="rel_svc3_req3")
+    m.add_relation("RealizationRelationship", svc4, req3, rel_id="rel_svc4_req3")
+    m.add_relation("RealizationRelationship", svc5, req3, rel_id="rel_svc5_req3")
 
     # Business & Application relations (TV2)
     r_rep_bgh = m.add_relation("ServingRelationship", bs_rep, ba_bgh)
     r_alt_cv = m.add_relation("ServingRelationship", bs_alt, ba_cv)
     r_360_cv = m.add_relation("ServingRelationship", bs_360, ba_cv)
     r_360_sv = m.add_relation("ServingRelationship", bs_360, ba_sv)
-    r_gv_mon = m.add_relation("TriggeringRelationship", ba_gv, bp_mon, name="nhập điểm / giao bài")
+    # Actor không kích hoạt trực tiếp Process: Giảng viên gắn (Association) với Business Event,
+    # Event kích hoạt (Triggering) quy trình Giám sát, giống Hình 2.2 của TV2.
+    r_gv_mon = m.add_relation("AssociationRelationship", ba_gv, be_evt, name="nhập điểm / giao bài")
+    r_evt_mon = m.add_relation("TriggeringRelationship", be_evt, bp_mon, rel_id="rel_evt_mon")
 
     r_psync_rep = m.add_relation("RealizationRelationship", bp_sync, bs_rep)
     r_pmon_alt = m.add_relation("RealizationRelationship", bp_mon, bs_alt)
@@ -476,6 +490,8 @@ def build_model():
     r_s4_do6 = m.add_relation("AccessRelationship", svc4, do6, access_type="0")
     r_s5_do5 = m.add_relation("AccessRelationship", svc5, do5, access_type="1")
     r_s5_do6 = m.add_relation("AccessRelationship", svc5, do6, access_type="1")
+    # SVC-04 đọc chỉ số hiện tại từ DO-05 và ghi lại risk_assessment (tài liệu 02 của TV2, mục 1 và 3.1)
+    r_s4_do5 = m.add_relation("AccessRelationship", svc4, do5, access_type="3", rel_id="rel_s4_do5")
 
     # =========================================================================
     # VIEW 1: MOTIVATION LAYER (TV1)
@@ -701,7 +717,8 @@ def build_model():
     v3.connect(r_alt_cv, o_bs_alt, o_cv)
     v3.connect(r_360_cv, o_bs_360, o_cv, waypoints=[(1280, 130), (1050, 130)])
     v3.connect(r_360_sv, o_bs_360, o_sv)
-    v3.connect(r_gv_mon, o_gv, o_bp_mon, waypoints=[(490, 307)])
+    o_evt = v3.add_obj(be_evt, 355, 252, 230, 70, parent_id=g_bus, obj_id="dobj_be_evt")
+    v3.connect(r_gv_mon, o_gv, o_evt)
 
     v3.connect(r_psync_rep, o_bp_sync, o_bs_rep)
     v3.connect(r_pmon_alt, o_bp_mon, o_bs_alt)
@@ -737,9 +754,105 @@ def build_model():
     v3.connect(r_s4_do6, o_s4, o_do6)
     v3.connect(r_s5_do5, o_s5, o_do5, waypoints=[(1350, 770), (795, 770)])
     v3.connect(r_s5_do6, o_s5, o_do6, waypoints=[(1310, 745), (1100, 745)])
+    v3.connect(r_evt_mon, o_evt, o_bp_mon, conn_id="conn_evt_mon")
+    v3.connect(r_s4_do5, o_s4, o_do5, waypoints=[(1000, 620), (840, 620)], conn_id="conn_s4_do5")
 
     m.views.append(v3)
+    m.views.append(build_tech_view(m, svc1, svc2, svc3, svc4, svc5))
     return m
+
+
+def build_tech_view(m, svc1, svc2, svc3, svc4, svc5):
+    """View 04: tầng Technology đồng bộ tài liệu 02_archimate_tech_infra.md của TV3.
+    Mọi id cố định (tech_*, rel_t_*, dobj_t_*, conn_t_*, grp_t_*, note_t_*) để không làm lệch id của 3 view trước."""
+    T = "technology"
+    nodes = {   # khóa: (tên Node, tên System Software)
+        "batch": ("Batch Node", "Apache Airflow + Python"),
+        "apigw": ("API Gateway Node (vùng DMZ)", "Kong / NGINX + Schema Registry"),
+        "connect": ("Connect Node", "Kafka Connect + Debezium (CDC)"),
+        "s360": ("Student 360 App Node ×2", "Spring Boot"),
+        "stream": ("Stream Processing Node ×2", "Kafka Streams (Flink là phương án thay thế)"),
+        "portal": ("Portal Node ×2", "Node.js REST + WebSocket, SMTP client"),
+        "cache": ("Cache Node", "Redis (idempotency SET NX EX, chỉ số hiện tại, pub/sub)"),
+        "kafka": ("Message Broker Cluster (RF = 3)", "Apache Kafka: evt.grade.v1, evt.lms.v1, alert.academic.v1"),
+        "db": ("Database Node", "PostgreSQL (JSONB): hồ sơ 360, Alerts & Audit Store"),
+        "mon": ("Monitoring Node", "Prometheus + Grafana + Alertmanager"),
+    }
+    nid, sid = {}, {}
+    for k, (nname, sname) in nodes.items():
+        nid[k] = m.add_element(T, "Node", nname, f"tech_node_{k}")
+        sid[k] = m.add_element(T, "SystemSoftware", sname, f"tech_ss_{k}")
+    arts = {   # khóa Node -> (tên Artifact, Core Service hiện thực hóa)
+        "batch": ("batch-etl-dags", svc1),
+        "apigw": ("stream-ingestion-gw.jar", svc2),
+        "connect": ("cdc-connector (cấu hình)", svc2),
+        "s360": ("student360-service.jar", svc3),
+        "stream": ("alerting-engine.jar", svc4),
+        "portal": ("portal-api, web-spa", svc5),
+    }
+    aid = {}
+    r_assign, r_real = {}, {}
+    for k, (aname, svc) in arts.items():
+        aid[k] = m.add_element(T, "Artifact", aname, f"tech_art_{k}")
+        r_assign[k] = m.add_relation("AssignmentRelationship", nid[k], aid[k], rel_id=f"rel_t_asg_{k}")
+        r_real[k] = m.add_relation("RealizationRelationship", aid[k], svc, rel_id=f"rel_t_real_{k}")
+    for k in nodes:
+        m.add_relation("CompositionRelationship", nid[k], sid[k], rel_id=f"rel_t_cmp_{k}")
+    flows = [   # (nguồn, đích, nhãn, waypoints tuyệt đối)
+        ("apigw", "cache", "SETNX event_id", None),
+        ("apigw", "kafka", "publish", [(440, 420), (540, 420), (540, 440)]),
+        ("connect", "kafka", "CDC", [(590, 440)]),
+        ("kafka", "s360", "consume", [(800, 440)]),
+        ("kafka", "stream", "consume", [(900, 440), (900, 410), (1070, 410)]),
+        ("kafka", "portal", "alert.academic.v1", [(940, 440), (940, 425), (1345, 425)]),
+        ("stream", "db", "ghi Alert (bất đồng bộ)", [(1070, 440)]),
+        ("s360", "db", "hồ sơ 360", [(840, 395), (1000, 395), (1000, 440)]),
+        ("batch", "s360", "REST upsert", [(150, 400), (760, 400), (760, 380)]),
+    ]
+    r_flow = []
+    for a, b, label, wp in flows:
+        r_flow.append((m.add_relation("FlowRelationship", nid[a], nid[b], name=label, rel_id=f"rel_t_flow_{a}_{b}"), a, b, wp))
+
+    v = ArchiView(m, "04 - Technology Layer (Đồng bộ TV3)", "view_tech")
+
+    def rel(gid, x, y):     # đổi tọa độ tuyệt đối sang tọa độ tương đối trong group
+        n = v.node_by_id[gid]
+        return x - n["abs_x"], y - n["abs_y"]
+
+    g_app = v.add_group("APPLICATION LAYER — 5 Core Services (Đồng bộ TV2)", 20, 20, 1480, 110,
+                        fill="#eaffff", line_color="#008c8c", group_id="grp_t_app")
+    svc_pos = {svc1: (40, 220), svc2: (280, 410), svc3: (710, 220), svc4: (950, 240), svc5: (1210, 270)}
+    o_svc = {}
+    for s_id, (x, w) in svc_pos.items():
+        o_svc[s_id] = v.add_obj(s_id, *rel(g_app, x, 50), w, 60, parent_id=g_app, obj_id=f"dobj_t_{s_id}")
+
+    g_tech = v.add_group("TECHNOLOGY LAYER — Node, System Software & Artifact (Đồng bộ TV3, 02_archimate_tech_infra.md)",
+                         20, 150, 1480, 500, fill="#f0f9eb", line_color="#5b8c3a", group_id="grp_t_tech")
+    row1 = {"batch": (40, 220), "apigw": (280, 200), "connect": (490, 200), "s360": (710, 220),
+            "stream": (950, 240), "portal": (1210, 270)}
+    row2 = {"cache": (280, 200), "kafka": (500, 450), "db": (970, 240), "mon": (1230, 250)}
+    o_node = {}
+    for row, y in ((row1, 260), (row2, 440)):
+        for k, (x, w) in row.items():
+            o_node[k] = v.add_obj(nid[k], *rel(g_tech, x, y), w, 120, parent_id=g_tech, obj_id=f"dobj_t_node_{k}")
+            v.add_obj(sid[k], 10, 45, w - 20, 60, parent_id=o_node[k], obj_id=f"dobj_t_ss_{k}")
+    o_art = {}
+    for k, (x, w) in row1.items():
+        o_art[k] = v.add_obj(aid[k], *rel(g_tech, x + 10, 180), w - 20, 46, parent_id=g_tech, obj_id=f"dobj_t_art_{k}")
+    v.add_note(
+        "Đồng bộ 02_archimate_tech_infra.md (TV3) và ADR 02: Node chứa System Software (Composition, vẽ lồng); "
+        "Node được gán (Assignment) Artifact; Artifact hiện thực hóa (Realization) Core Service. "
+        "Redis dùng chung bởi SVC-02 (idempotency), SVC-03 (ghi chỉ số hiện tại), SVC-04 (đọc chỉ số) và SVC-05 (pub/sub); "
+        "Monitoring Node thu số đo của mọi node (không vẽ để sơ đồ gọn). Prototype Mock API không triển khai tầng này.",
+        *rel(g_tech, 40, 590), 1440, 50, parent_id=g_tech)
+
+    real_wp = {"apigw": [(380, 110)], "connect": [(590, 110)]}
+    for k in arts:
+        v.connect(r_assign[k], o_node[k], o_art[k], conn_id=f"conn_t_asg_{k}")
+        v.connect(r_real[k], o_art[k], o_svc[arts[k][1]], waypoints=real_wp.get(k), conn_id=f"conn_t_real_{k}")
+    for r_id, a, b, wp in r_flow:
+        v.connect(r_id, o_node[a], o_node[b], waypoints=wp, conn_id=f"conn_t_flow_{a}_{b}")
+    return v
 
 
 if __name__ == "__main__":

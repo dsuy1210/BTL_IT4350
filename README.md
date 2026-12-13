@@ -1,7 +1,6 @@
 ## Chủ đề VIII: Student 360 & Data Hub — Biến thể B: Cảnh báo nhanh
 
 [![PR Validation CI](https://github.com/dsuy1210/BTL_IT4350/actions/workflows/pr-check.yml/badge.svg)](https://github.com/dsuy1210/BTL_IT4350/actions)
-[![Branch Protection: Enforced](https://img.shields.io/badge/Branch%20Protection-Strict%20PR%20Only-red.svg)](CONTRIBUTING.md)
 [![Team Size](https://img.shields.io/badge/Quy%20mô-3%20Thành%20viên-blue.svg)](#-phân-công-trách-nhiệm-3-nhánh-độc-lập)
 [![Architecture](https://img.shields.io/badge/Kiến%20trúc-TOGAF%20%7C%20ArchiMate%20%7C%20C4-purple.svg)](#-cấu-trúc-thư-mục-dự-án)
 

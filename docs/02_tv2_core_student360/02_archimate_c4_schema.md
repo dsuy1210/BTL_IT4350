@@ -24,7 +24,7 @@
 | `SVC-01` Batch Ingestion Service | `DO-01` Admission Record, `DO-04` Employment Record | Đồng bộ Dữ liệu Tuyển sinh & Cựu sinh viên |
 | `SVC-02` Stream Ingestion Gateway | `DO-02` LMS Activity Log, `DO-03` Grade Event | (hạ tầng nội bộ: cấp dữ liệu cho SVC-03 và SVC-04) |
 | `SVC-03` Student 360 Profile Service | `DO-05` Student 360 Profile | Giám sát Học vụ & Cảnh báo Sớm |
-| `SVC-04` Fast Alerting Engine | `DO-06` Academic Alert (ghi); đọc chỉ số từ `DO-05` | Giám sát Học vụ & Cảnh báo Sớm |
+| `SVC-04` Fast Alerting Engine | `DO-06` Academic Alert (ghi); `DO-05` (đọc chỉ số, ghi lại `risk_assessment`) | Giám sát Học vụ & Cảnh báo Sớm |
 | `SVC-05` Academic Portal & Notification Service | Đọc `DO-05`, `DO-06` | Tư vấn Học tập & Can thiệp; Giám sát Học vụ & Cảnh báo Sớm |
 
 Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
@@ -51,7 +51,7 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | `SVC-04` | Kafka Streams / Flink (luật in-memory) | Alerts & Audit Store (PostgreSQL), đọc Redis | Consume Kafka → push Alert |
 | `SVC-05` | Node.js REST + WebSocket; Web SPA | — | WebSocket + JSON/HTTPS, SMTP |
 | (dùng chung) | Email Server (SMTP) của trường | — | SMTP — gửi thư nhắc sinh viên (FR-11) |
-| (dùng chung) | SSO / Identity Provider (OIDC / CAS) | — | OIDC — xác thực và cấp vai trò cho RBAC (FR-15, giả định ASM-A6) |
+| (dùng chung) | SSO / Identity Provider (OIDC / CAS) | — | OIDC — xác thực và cấp vai trò cho RBAC (FR-15, giả định ASP-06) |
 
 ---
 
@@ -91,7 +91,7 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 
 | Vấn đề | Quy tắc |
 |:---|:---|
-| Khóa chính | `student_id`, cấp khi nhập học và dùng chung ở `EXT-01`, `EXT-03`, `EXT-04` (giả định `ASM-A3`). |
+| Khóa chính | `student_id`, cấp khi nhập học và dùng chung ở `EXT-01`, `EXT-03`, `EXT-04` (giả định `ASP-03`). |
 | Nguồn Việc làm dùng `alumni_id` | Bảng ánh xạ `alumni_student_map (alumni_id, student_id, issued_at)` do **Phòng Công tác Sinh viên** cấp khi sinh viên tốt nghiệp. `SVC-01` tra bảng này khi nạp lô `DO-04`. |
 | Không tìm thấy ánh xạ | Bản ghi vào **hàng chờ đối soát thủ công**, chưa ghi vào hồ sơ. **Không tự ghép theo họ tên / ngày sinh**, vì trùng tên rất phổ biến và ghép sai còn nguy hiểm hơn thiếu dữ liệu. |
 | Sự kiện stream có `student_id` chưa có hồ sơ | Tạo hồ sơ tạm `PLACEHOLDER` (mục 3.3), bổ sung khi lô Tuyển sinh về. |

@@ -96,7 +96,7 @@
 | Kế hoạch ghi | Thực tế |
 |:---|:---|
 | `tc03`, `tc04`, Mock API dùng 8.0 | Dùng 8.5 (đã sửa ở mục 1) |
-| Giả định "ASP-04" | Mã đúng là `ASM-A4` |
+| Giả định "ASP-04" | Lúc viết đợt 1, mã trong repo là `ASM-A4`; sau đó TV1 đổi sang `ASP-0*`, nên **`ASP-04` là đúng** (đã đồng bộ ở đợt 3) |
 | Ngân sách độ trễ ở "ADR 02 mục 5.x" | Ở **ADR 01 mục 5** và **ADR 02 mục 7** |
 | `app.js` còn "Đạt chuẩn" | Đã xoá từ commit `e8eda7f` |
 | File Archi không có Business process | Có view "03 - Business & Application Layer" với 3 BusinessProcess, 4 BusinessActor, 3 BusinessService. **Chỉ thiếu lớp Technology** |
@@ -194,9 +194,62 @@ Lịch sử: hợp đồng, test mẫu và ví dụ request ban đầu (`2f8536f
 
 *"Phiên bản điểm được đếm theo từng bài thi. Điểm cuối kỳ là một sự kiện mới, không phải bản sửa của điểm giữa kỳ, nên không bị coi là bản tin cũ và không thu hồi cảnh báo của bài giữa kỳ. Cảnh báo chỉ thu hồi khi giảng viên sửa đúng bài đã gây ra cảnh báo."*
 
-## 6. Lỗi khác còn tồn tại (chưa sửa trong đợt này)
+## 6. Lỗi khác còn tồn tại (chưa sửa trong đợt này; đã sửa ở đợt 3)
 
 - Mã giả định đã đổi từ `ASM-A*` sang `ASP-0*`, nhưng `01_vision_motivation.md` dòng 24 và `02_archimate_c4_schema.md` dòng 54, 94 vẫn dùng mã cũ. Mục 4 của đợt 1 ở trên (ghi `ASM-A4` là đúng) nay đã cũ.
 - Mục 6 "Đối chiếu thiết kế" của `01_fr_bpmn_core.md` bị mất trong merge `2c96da8`; README TV2 vẫn trỏ tới mục này.
 - `README.md` dòng 4 link tới `CONTRIBUTING.md` (đã bị xoá).
 - File rác `e main --exec git commit --amend --no-edit --reset-author` đang nằm trong `main`.
+
+---
+
+# Đợt 3: Sửa các lỗi nhất quán còn lại (nhánh `fix/consistency-round3`)
+
+Phạm vi: các lỗi người review liệt kê sau PR #10 và các mục ở "Đợt 2, mục 6". Không đổi logic Mock API, nên bộ kiểm thử vẫn **20/20 PASS**.
+
+## 1. Đã sửa
+
+| # | Lỗi | Sửa | File | Người cần xem |
+|:---:|:---|:---|:---|:---:|
+| 1 | Hình 2.2 thiếu quan hệ Access của `SVC-04` và `SVC-05` với `DO-05` | Thêm `SVC-04 ↔ DO-05` (đọc chỉ số, ghi `risk_assessment`, mũi tên hai đầu) và `SVC-05 → DO-05` (đọc). Bảng ở tài liệu 02 mục 1 ghi rõ `SVC-04` vừa đọc vừa ghi `DO-05` | `diagrams/src/archimate_app_bus.py`, `archimate_app_bus.svg` / `.png` (giữ kích thước 2248×1440), `02_archimate_c4_schema.md` | TV2 |
+| 2 | File `.archimate` thiếu Realization so với bảng truy vết của TV3 | Thêm `SVC-02, SVC-05 → REQ-01`; `SVC-02 → REQ-02`; `SVC-03, SVC-04, SVC-05 → REQ-03` | `01_tv1.../diagrams/src/generate_archi_model.py` | TV1 |
+| 3 | `.archimate` thiếu Access `SVC-04 → DO-05` | Thêm (kiểu đọc/ghi), vẽ trong View 03 | như trên | TV1 |
+| 4 | Giảng viên (Actor) kích hoạt thẳng Process "Giám sát Học vụ", sai cú pháp ArchiMate | Thêm Business Event "Điểm mới / sửa điểm / hoạt động LMS phát sinh": Giảng viên —Association→ Event —Triggering→ Process, giống Hình 2.2 của TV2 | như trên | TV1 |
+| 5 | `.archimate` không có tầng Technology | Thêm **View 04 - Technology Layer (Đồng bộ TV3)**: 10 Node (kèm System Software lồng bên trong), 6 Artifact hiện thực hóa `SVC-01..05`, 9 Flow giữa các Node, theo `02_archimate_tech_infra.md` | như trên | TV1, TV3 |
+| 6 | `student360_tv1_togaf_exchange.xml` không có cách sinh lại, sẽ lệch với `.archimate` | Thêm `export_exchange.py` sinh file exchange từ cùng mô hình. Đã kiểm: với mô hình cũ, file sinh ra trùng file Archi đã xuất, chỉ lệch 1 px ở 5 điểm uốn do làm tròn | `src/export_exchange.py`, `student360_tv1_togaf_exchange.xml`, README TV1 | TV1 |
+| 7 | Mã giả định cũ `ASM-A*` | `ASM-A4 → ASP-04` (vision 1.3), `ASM-A6 → ASP-06`, `ASM-A3 → ASP-03` (tài liệu 02 TV2). Mục 4 của đợt 1 đã sửa lại | `01_vision_motivation.md`, `02_archimate_c4_schema.md`, file này | TV1, TV2 |
+| 8 | Mục 6 "Đối chiếu thiết kế với bộ chức năng chuẩn" bị mất khi merge `2c96da8` | Khôi phục từ commit `9bbe077`, giữ nguyên mục 5 của nhóm. Cập nhật: dòng "Khóa `version`" nay theo `(student_id, course_id, exam_type)`; thêm dòng `Grade Event` đúng `DO-03` (TC-18); FR-02 nhắc TC-17 | `01_fr_bpmn_core.md` | TV2 |
+| 9 | Nhãn "WebSocket Live Feed" trong khi prototype dùng SSE | Đổi thành "Live Feed (SSE mô phỏng WebSocket)" | `mock-ui/index.html` | TV2 |
+| 10 | Mock API nhận `days_inactive` tổng hợp, khác `DO-02` nhưng không ghi ở đâu | Thêm ghi chú: hợp đồng định nghĩa `DO-02` là nhật ký từng lần hoạt động; prototype nhận chỉ số đã tổng hợp; trong kiến trúc đích `SVC-03` tổng hợp vào `lms_summary.days_inactive`. Prototype kiểm chứng logic `BR-02` / `BR-03`, không kiểm chứng bước tổng hợp | `mock-api/README.md` | TV3 |
+| 11 | Badge README trỏ tới `CONTRIBUTING.md` đã bị xoá | Bỏ badge | `README.md` | — |
+| 12 | File thừa trong repo | Xoá `TV2_diagrams_fixed.zip` và file rác `e main --exec git commit --amend --no-edit --reset-author` | — | — |
+
+## 2. Cách làm để ít ảnh hưởng
+
+- Phần tử, quan hệ và hình mới trong `.archimate` dùng **id cố định** (`be_evt`, `rel_svc2_req1`, `tech_*`...). Toàn bộ id cũ được giữ nguyên. Chỉ `rel_0157` đổi kiểu, từ Triggering sang Association. Mở lại trong Archi không mất bố cục cũ.
+- **Không** xuất lại `archimate_motivation.png` và `archimate_migration.png`, vì View 01 và 02 không đổi.
+- Sơ đồ Hình 2.2 chỉ thêm 2 đường Access, không di chuyển hình nào.
+
+## 3. Việc TV1 cần làm (máy này không có Archi)
+
+1. Mở `student360_tv1_togaf.archimate` trong Archi 5.x, kiểm tra View 03 và View 04, chỉnh vị trí nếu cần rồi **Save**. Archi sẽ sắp lại thứ tự thuộc tính trong file; đó là thay đổi hình thức, không đổi nội dung.
+2. Nếu muốn có ảnh tầng Technology cho báo cáo: View 04 → *File → Export → View As Image*.
+3. Sau khi sửa trong Archi, dùng *File → Export → Model to Open Exchange File* (ghi đè `_exchange.xml`), hoặc chạy `python export_exchange.py` nếu sửa trong mã nguồn.
+
+## 4. Kiểm tra đã chạy
+
+- `python mock-api/test_api.py` → **20/20 PASS**.
+- Hai file `.archimate` và `_exchange.xml` đọc được bằng trình phân tích XML. Đã so id với bản cũ: không mất id nào; có 125 id mới; chỉ `rel_0157` đổi.
+- Đã xem lại Hình 2.2 sau khi xuất lại, và bản xem trước của View 03 và View 04.
+
+## 5. Cách push (bạn tự làm)
+
+```bash
+git checkout fix/consistency-round3
+git add -A
+git status        # kiểm tra: 2 file bị xoá, không có file lạ
+git commit -m "fix: dong bo Hinh 2.2, ArchiMate (Realization, Access, Business Event, Technology view), ASP, muc 6 FR, ghi chu DO-02"
+git push -u origin fix/consistency-round3
+```
+
+Sau đó tạo Pull Request vào `main`. Gắn TV1 review phần `.archimate` và mã giả định, TV2 review Hình 2.2, mục 6 FR và nhãn UI, TV3 review ghi chú `DO-02` và View 04.

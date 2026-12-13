@@ -24,18 +24,20 @@ docs/01_tv1_governance_togaf/
 ├── 02_gap_roadmap.md
 ├── 03_risks_traceability.md
 └── diagrams/
-    ├── student360_tv1_togaf.archimate       # File nguồn Archi 5.x (mở trực tiếp trong Archi: Motivation, Migration, Bus/App)
+    ├── student360_tv1_togaf.archimate       # File nguồn Archi 5.x (mở trực tiếp trong Archi: Motivation, Migration, Bus/App, Technology)
     ├── student360_tv1_togaf_exchange.xml    # File Open Group ArchiMate 3.1 XML Exchange
     ├── archimate_motivation.png             # Ảnh xuất trực tiếp từ Archi 5.10 (View 1)
     ├── archimate_migration.png              # Ảnh xuất trực tiếp từ Archi 5.10 (View 2)
     └── src/
-        └── generate_archi_model.py          # Mã nguồn Python sinh .archimate
+        ├── generate_archi_model.py          # Mã nguồn Python sinh .archimate
+        └── export_exchange.py               # Sinh _exchange.xml từ cùng mô hình
 ```
 
 ## 🔁 Mở trong Archi & Sinh lại mô hình
-- **Mở trực tiếp bằng phần mềm Archi:** File $\rightarrow$ Open $\rightarrow$ `docs/01_tv1_governance_togaf/diagrams/student360_tv1_togaf.archimate` (gồm 3 View: *01 - Motivation Layer*, *02 - Implementation & Migration Layer*, *03 - Business & Application Layer (Đồng bộ TV2)*).
+- **Mở trực tiếp bằng phần mềm Archi:** File $\rightarrow$ Open $\rightarrow$ `docs/01_tv1_governance_togaf/diagrams/student360_tv1_togaf.archimate` (gồm 4 View: *01 - Motivation Layer*, *02 - Implementation & Migration Layer*, *03 - Business & Application Layer (Đồng bộ TV2)*, *04 - Technology Layer (Đồng bộ TV3)*).
 - **Sinh lại file `.archimate` từ mã nguồn:**
 ```bash
 cd docs/01_tv1_governance_togaf/diagrams/src
 python generate_archi_model.py
+python export_exchange.py      # cập nhật student360_tv1_togaf_exchange.xml cho khớp
 ```
