@@ -19,7 +19,7 @@ tgt = [
     ("personal_info + admission_record", "Họ tên, ngày sinh, email, khóa, ngành, điểm tuyển sinh, trường THPT", "REQ-01"),
     ("academic_progress", "CPA, GPA kỳ gần nhất, tín chỉ tích lũy / nợ, course_grades[] (giữa kỳ, cuối kỳ, version)", "REQ-01 · REQ-02"),
     ("lms_summary", "last_login_timestamp, days_inactive, assignment_completion_rate, missed_attendance_count", "REQ-01 · REQ-02"),
-    ("career_alumni_info", "is_graduated, current_status, target_company, skills[]", "REQ-01"),
+    ("career_alumni_info", "alumni_id (→ student_id), company, role, salary_bracket, survey_year, is_graduated", "REQ-01"),
 ]
 y0, h, gap = 110, 120, 30
 for i, (ex, do, fields, mode, col) in enumerate(src):
