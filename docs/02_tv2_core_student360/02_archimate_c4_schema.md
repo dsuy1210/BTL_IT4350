@@ -78,7 +78,7 @@ Luồng dữ liệu giữa các Core Services (chấm số trong sơ đồ):
 | Vấn đề | Quy tắc đề xuất |
 |:---|:---|
 | Khóa định danh | `student_id` là khóa duy nhất giữa 4 nguồn; `alumni_id` của `DO-04` được ánh xạ về `student_id` khi sinh viên tốt nghiệp. |
-| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id)` (một bộ đếm `grade_version` cho mỗi môn, khớp NFR-05 của TV3); các phiên bản cũ lưu ở lịch sử để truy vết. |
+| Điểm bị sửa (nhiều `version`) | Giữ `version` cao nhất của cùng `(student_id, course_id, exam_type)`: **mỗi bài thi một bộ đếm** (khớp NFR-05 của TV3), nên điểm cuối kỳ là sự kiện mới chứ không phải bản sửa của điểm giữa kỳ. Trường `grade_version` trong hồ sơ là version của lần cập nhật gần nhất của môn; version của từng bài được giữ ở state store để chống ghi đè; các phiên bản cũ lưu ở lịch sử để truy vết. |
 | Hồ sơ tạm | `profile_status = PLACEHOLDER` khi sự kiện đến trước lô Tuyển sinh, chuyển `COMPLETE` khi đủ dữ liệu. |
 | Mức rủi ro hồ sơ | `current_risk_level` suy ra từ Alert `ACTIVE`: không có → `LOW`, `INFO` → `MEDIUM`, `WARNING` → `HIGH`, `CRITICAL` → `CRITICAL`. |
 | Cảnh báo | Mỗi sinh viên tối đa một Alert `ACTIVE` (`alert_key = student_id`), lý do lưu ở `triggers[]`, lịch sử đổi trạng thái ở `status_history[]`. |

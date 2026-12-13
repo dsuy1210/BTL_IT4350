@@ -1,0 +1,197 @@
+{
+  "scenario_id": "TC-17",
+  "name": "Nhiều bài thi trong một môn: điểm cuối kỳ không bị coi là bản sửa của điểm giữa kỳ",
+  "description": "Phiên bản điểm đếm theo từng bài thi (student_id, course_id, exam_type). Điểm cuối kỳ là sự kiện mới, không bị bỏ qua như bản tin cũ và không thu hồi cảnh báo của bài giữa kỳ; chỉ khi sửa đúng bài giữa kỳ thì cảnh báo mới bị thu hồi.",
+  "traceability": {
+    "req": [
+      "REQ-02",
+      "REQ-03"
+    ],
+    "nfr": [
+      "NFR-05",
+      "NFR-06"
+    ],
+    "adr": "ADR-02 mục 5.1, 5.4"
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "note": "Xóa trạng thái để chạy lại từ đầu",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/reset"
+      },
+      "expect": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "S1",
+      "note": "Giữa kỳ 2.0 (version 1) -> BR-01",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-MID-1",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "MIDTERM",
+          "score": 2.0,
+          "timestamp": "2026-12-15T09:00:00+07:00",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_created": true,
+          "rule": "BR-01"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "note": "Cuối kỳ 8.0 (version 1 của bài cuối kỳ): sự kiện mới, không phải bản tin cũ, không thu hồi cảnh báo giữa kỳ",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-FIN-1",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "FINAL",
+          "score": 8.0,
+          "timestamp": "2026-12-15T09:00:00+07:00",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_stale": false,
+          "alert_revoked": false,
+          "alert_created": false
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "note": "Hồ sơ có đủ hai điểm của IT4350",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/students/20210001/profile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "grades": [
+            {
+              "course_id": "IT4350",
+              "exam_type": "MIDTERM",
+              "score": 2.0,
+              "version": 1
+            },
+            {
+              "course_id": "IT4350",
+              "exam_type": "FINAL",
+              "score": 8.0,
+              "version": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "note": "Cảnh báo vẫn ACTIVE vì điểm giữa kỳ 2.0 vẫn đúng BR-01",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts"
+      },
+      "expect": {
+        "http_status": 200,
+        "alerts_count": 1,
+        "alerts_contain": [
+          {
+            "student_id": "20210001",
+            "status": "ACTIVE",
+            "rule": "BR-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "note": "Bản tin cũ của bài cuối kỳ đến muộn (version 1, event_id mới) -> bỏ qua",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-FIN-LATE",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "FINAL",
+          "score": 3.5,
+          "timestamp": "2026-12-15T09:00:00+07:00",
+          "version": 1
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "is_stale": true
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "note": "Giảng viên sửa đúng bài giữa kỳ 2.0 -> 8.0 (version 2) -> hết luật -> REVOKED",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stream/grades",
+        "body": {
+          "event_id": "EVT-MID-2",
+          "student_id": "20210001",
+          "course_id": "IT4350",
+          "exam_type": "MIDTERM",
+          "score": 8.0,
+          "timestamp": "2026-12-15T09:00:00+07:00",
+          "version": 2
+        }
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "alert_revoked": true
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "note": "Hồ sơ: giữa kỳ 8.0 v2, cuối kỳ giữ 8.0 v1",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/students/20210001/profile"
+      },
+      "expect": {
+        "http_status": 200,
+        "json": {
+          "grades": [
+            {
+              "course_id": "IT4350",
+              "exam_type": "MIDTERM",
+              "score": 8.0,
+              "version": 2
+            },
+            {
+              "course_id": "IT4350",
+              "exam_type": "FINAL",
+              "score": 8.0,
+              "version": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

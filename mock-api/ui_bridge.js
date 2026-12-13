@@ -22,6 +22,7 @@
   var NAMES = { '20210001': 'Nguyễn Văn An', '20210045': 'Trần Thị Bích', '20210112': 'Lê Hoàng Cường', '20205562': 'Vũ Đức Duy' };
   var POOL = ['Phạm Minh Đức', 'Hoàng Thị Lan', 'Đặng Quốc Huy', 'Bùi Thu Hà', 'Ngô Đức Anh', 'Đỗ Khánh Linh', 'Vũ Hải Nam', 'Lý Thanh Tùng'];
   var COURSE = 'IT4350';
+  var EXAM = 'MIDTERM';   // DO-03 exam_type: các kịch bản demo đều là điểm giữa kỳ; version đếm theo từng bài thi
 
   var connected = false, started = false, paused = false, es = null, refreshTimer = null;
   var lastSent = null, lastDemo = null, seq = 0, demoN = 0, burstRun = 0;
@@ -141,7 +142,7 @@
   function currentVersion(sid) {
     return api('GET', '/api/v1/students/' + sid + '/profile?optional=1').then(function (r) {
       if (r.status !== 200 || r.json.exists === false) return 0;
-      var g = r.json.grades.filter(function (x) { return x.course_id === COURSE; })[0];
+      var g = r.json.grades.filter(function (x) { return x.course_id === COURSE && (x.exam_type || EXAM) === EXAM; })[0];
       return g ? g.version : 0;
     });
   }
@@ -157,7 +158,7 @@
 
   function demoTrigger() {
     return freshStudent().then(function (sid) {
-      var body = { event_id: eid('grade'), event_type: 'GRADE_SUBMITTED', student_id: sid, course_id: COURSE, score: 2.0, version: 1 };
+      var body = { event_id: eid('grade'), event_type: 'GRADE_SUBMITTED', student_id: sid, course_id: COURSE, exam_type: EXAM, score: 2.0, version: 1 };
       return postGrade(body).then(function (r) {
         lastSent = body; lastDemo = sid;
         announce(sid);
@@ -183,7 +184,7 @@
     }
     var sid = lastDemo;
     return currentVersion(sid).then(function (v) {
-      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, score: 8.0, version: v + 1 };
+      var body = { event_id: eid('fix'), event_type: 'GRADE_UPDATED', student_id: sid, course_id: COURSE, exam_type: EXAM, score: 8.0, version: v + 1 };
       return postGrade(body).then(function (r) {
         var j = r.json;
         if (j.alert_revoked) {
@@ -236,7 +237,7 @@
 
   function demoStale() {
     if (!lastDemo) { toast('CHƯA CÓ SINH VIÊN', 'Hãy giả lập điểm < 3.0 rồi sửa điểm trước.', '', 'warning'); return Promise.resolve(); }
-    var body = { event_id: eid('late'), event_type: 'GRADE_SUBMITTED', student_id: lastDemo, course_id: COURSE, score: 2.0, version: 1 };
+    var body = { event_id: eid('late'), event_type: 'GRADE_SUBMITTED', student_id: lastDemo, course_id: COURSE, exam_type: EXAM, score: 2.0, version: 1 };
     return postGrade(body).then(function (r) {
       var j = r.json;
       log('Bản tin version 1 đến muộn (event_id mới) -> is_stale=' + j.is_stale + ', alert_created=' + j.alert_created, j.is_stale ? 'ok' : 'warn');
@@ -259,7 +260,7 @@
     var msgs = [];
     for (var i = 0; i < 90; i++) {
       var n = String(i); while (n.length < 3) n = '0' + n;
-      msgs.push({ event_id: eid('burst' + i), event_type: 'GRADE_SUBMITTED', student_id: '22' + run + n, course_id: COURSE, score: i % 10 === 0 ? 2.5 : 6.0, version: 1 });
+      msgs.push({ event_id: eid('burst' + i), event_type: 'GRADE_SUBMITTED', student_id: '22' + run + n, course_id: COURSE, exam_type: EXAM, score: i % 10 === 0 ? 2.5 : 6.0, version: 1 });
     }
     for (var d = 0; d < 10; d++) msgs.push(msgs[d * 9]);   // 10 bản gửi lại
     var t0 = performance.now(), blocked = 0, created = 0, errors = 0;
@@ -279,9 +280,9 @@
   function seed() {
     var seeds = [
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-1', event_type: 'LMS_INACTIVITY', student_id: '20210001', days_inactive: 17 }],
-      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, score: 2.0, version: 1 }],
+      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-1', event_type: 'GRADE_SUBMITTED', student_id: '20210001', course_id: COURSE, exam_type: EXAM, score: 2.0, version: 1 }],
       ['/api/v1/stream/lms', { event_id: 'SEED-LMS-2', event_type: 'LMS_INACTIVITY', student_id: '20210045', days_inactive: 15 }],
-      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-3', event_type: 'GRADE_SUBMITTED', student_id: '20210112', course_id: 'IT4010', score: 2.0, version: 1 }]
+      ['/api/v1/stream/grades', { event_id: 'SEED-GRD-3', event_type: 'GRADE_SUBMITTED', student_id: '20210112', course_id: 'IT4010', exam_type: EXAM, score: 2.0, version: 1 }]
     ];
     return seeds.reduce(function (p, s) { return p.then(function () { return api('POST', s[0], s[1]); }); }, Promise.resolve());
   }

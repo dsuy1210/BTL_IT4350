@@ -91,14 +91,14 @@ Mẫu payload nằm ở `test_requests.http` (dùng được với tiện ích R
 **1. Luồng chính REQ-02: điểm 2.0 kích hoạt Fast Alert**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","score":2.0,"version":1}'
+  -d '{"event_id":"EVT-001","event_type":"GRADE_SUBMITTED","student_id":"20210001","course_id":"IT4350","exam_type":"MIDTERM","score":2.0,"version":1}'
 ```
 **2. REQ-03A: gửi lại đúng bản tin trên** → `"is_duplicate": true`, không sinh Alert thứ hai.
 
 **3. REQ-03B: giảng viên sửa điểm thành 8.0**
 ```bash
 curl -X POST http://localhost:8000/api/v1/stream/grades -H "Content-Type: application/json" \
-  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","score":8.0,"version":2}'
+  -d '{"event_id":"EVT-002","event_type":"GRADE_UPDATED","student_id":"20210001","course_id":"IT4350","exam_type":"MIDTERM","score":8.0,"version":2}'
 ```
 → `"alert_revoked": true`; Alert chuyển `REVOKED`; hồ sơ 360 có điểm 8.0.
 
@@ -126,11 +126,13 @@ TC-13      Đổi ngưỡng luật không cần triển khai lại, có hiệu  
 TC-14      Số đo vận hành và cảnh báo vận hành                PASS     0.00s
 TC-15      Redis chết: fail-open, lớp version vẫn chặn trùng  PASS     0.00s
 TC-16      Xử lý lại bản tin trong Dead Letter Queue sau khi  PASS     0.00s
+TC-17      Nhiều bài thi trong một môn: điểm cuối kỳ không bị PASS     0.00s
+TC-18      Bản tin đúng Hợp đồng chung DO-03 được nhận; Alert PASS     0.00s
 ==============================================================================
-TONG: 18/18 kich ban dat
+TONG: 20/20 kich ban dat
 ```
 
-Các kịch bản `TC-08..TC-16` kiểm chứng bộ hẹn giờ `BR-02`, quét bù, hết hạn khóa chống trùng 7 ngày, giới hạn 1 thư/giờ, quy tắc `RESOLVED`, bảng luật nạp lại 60 giây, số đo vận hành, Redis chết và xử lý lại DLQ bằng đồng hồ ảo.
+`TC-17` kiểm chứng mỗi bài thi có bộ đếm `version` riêng (điểm cuối kỳ không bị coi là bản sửa của điểm giữa kỳ); `TC-18` kiểm chứng bản tin đúng Hợp đồng chung `DO-03` (không cần `event_type`) được nhận và Alert có `trigger_reason` (`DO-06`). Các kịch bản `TC-08..TC-16` kiểm chứng bộ hẹn giờ `BR-02`, quét bù, hết hạn khóa chống trùng 7 ngày, giới hạn 1 thư/giờ, quy tắc `RESOLVED`, bảng luật nạp lại 60 giây, số đo vận hành, Redis chết và xử lý lại DLQ bằng đồng hồ ảo.
 
 Kịch bản đợt nhập điểm (TC-05): 5.000 bản tin gồm 4.750 sự kiện duy nhất và 250 bản trùng → chặn đủ 250, tạo đúng 380 Alert, không mất sự kiện.
 

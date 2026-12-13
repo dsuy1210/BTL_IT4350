@@ -75,7 +75,7 @@ BTL_IT4350/
 │   │   └── diagrams/                   # Sơ đồ BPMN 1, ArchiMate App, C4 Container
 │   ├── 03_tv3_realtime_alerting/       # Thư mục làm việc của Thành viên 3
 │   │   ├── README.md
-│   │   ├── 01_nfr_bpmn_exception.md    # NFR-01..09, BPMN 2 Luồng ngoại lệ, danh sách TC-01..16
+│   │   ├── 01_nfr_bpmn_exception.md    # NFR-01..09, BPMN 2 Luồng ngoại lệ, danh sách TC-01..18
 │   │   ├── 02_archimate_tech_infra.md  # ArchiMate Technology, Kafka topic, cơ chế Low-Latency
 │   │   ├── 03_adr_02_rule_engine.md    # ADR 02 (Polling vs Stream Rule Engine) & kiểm chứng
 │   │   ├── test_scenarios/             # Thư mục lưu kịch bản kiểm chứng ngoại lệ
@@ -89,7 +89,7 @@ BTL_IT4350/
 │   └── README.md
 ├── mock-api/                           # Prototype Mock API / Luồng ngoại lệ (TV3)
 │   ├── server.py                       # Mock API (Python thuần): SVC-02, SVC-03, SVC-04 + phục vụ /ui/
-│   ├── test_api.py                     # Chạy 18 kịch bản trong test_scenarios/
+│   ├── test_api.py                     # Chạy 20 kịch bản trong test_scenarios/
 │   ├── ui_bridge.js                    # Nối Mock UI của TV2 với Mock API
 │   ├── test_requests.http              # Request mẫu cho REST Client / Postman
 │   └── README.md
@@ -115,7 +115,7 @@ Không cần cài đặt bất cứ thư viện nào:
 Chỉ cần Python 3, không cần `pip install`:
 ```bash
 python mock-api/server.py          # khởi động Mock API ở cổng 8000
-python mock-api/test_api.py        # chạy 18 kịch bản kiểm chứng (tự khởi động server nếu chưa chạy)
+python mock-api/test_api.py        # chạy 20 kịch bản kiểm chứng (tự khởi động server nếu chưa chạy)
 ```
 Chi tiết: [mock-api/README.md](mock-api/README.md).
 
