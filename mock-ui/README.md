@@ -65,4 +65,4 @@ Tab **Hồ sơ Student 360** cũng nối API: điểm, số ngày không hoạt 
 5. **Nâng mức, không tạo bản ghi trùng:** "Lê Hoàng Cường vắng LMS 15 ngày" → Alert của Cường nâng `WARNING → CRITICAL` (BR-03).
 6. **Hồ sơ 360 (REQ-01):** bấm **Xem 360** ở một dòng cảnh báo để mở hồ sơ, đối chiếu 4 nguồn.
 7. **Cố vấn xử lý (FR-14):** bấm **Xử lý** → chọn hình thức can thiệp, ghi chú → **Đánh dấu RESOLVED**; dòng cảnh báo hiện người xử lý và thời điểm.
-8. **Phân quyền (FR-15):** ở tab Hồ sơ, tra cứu `20205562` → bị từ chối vì là sinh viên của cố vấn khác, nhật ký ghi lại. Đổi vai trò sang **Sinh viên** (chỉ thấy hồ sơ và cảnh báo của mình) và **Ban Giám hiệu** (chỉ thấy số liệu tổng hợp theo Viện).
+8. **Phân quyền (FR-15):** ở tab Hồ sơ, tra cứu `20205562` → bị từ chối vì là sinh viên của cố vấn khác, nhật ký ghi lại. Đổi vai trò sang **Sinh viên** (chỉ thấy hồ sơ và cảnh báo của mình; ô **"Đăng nhập với tư cách sinh viên"** hiện ra để chọn MSSV, mặc định `20210001`, sinh viên demo như Đỗ Khánh Linh `20210301` có trong danh sách sau khi đã chạy demo) và **Ban Giám hiệu** (chỉ thấy số liệu tổng hợp theo Viện).
