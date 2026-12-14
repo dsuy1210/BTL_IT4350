@@ -26,9 +26,10 @@
 
   // Phân quyền FR-15, khớp ROLES trong app.js của TV2: Sinh viên chỉ thấy Alert của mình,
   // Cố vấn chỉ thấy sinh viên được phân công, chỉ Cố vấn được xử lý (resolve) và dùng bảng điều khiển.
-  var STUDENT_SELF = '20210001';
   var OTHER_ADVISOR = { '20205562': true };   // sinh viên do cố vấn khác phụ trách
   function currentRole() { return (document.body && document.body.dataset.role) || 'advisor'; }
+  // MSSV đang đăng nhập ở vai trò Sinh viên (app.js đặt vào body.dataset.studentId, mặc định 20210001)
+  function studentSelf() { return (document.body && document.body.dataset.studentId) || '20210001'; }
 
   var connected = false, started = false, paused = false, es = null, refreshTimer = null, lastData = null;
   var lastSent = null, lastDemo = null, seq = 0, demoN = 0, burstRun = 0;
@@ -97,7 +98,7 @@
     lastData = data;
     var role = currentRole();
     var visible = data.alerts.filter(function (a) {
-      if (role === 'student') return a.student_id === STUDENT_SELF;
+      if (role === 'student') return a.student_id === studentSelf();
       if (role === 'advisor') return !OTHER_ADVISOR[a.student_id];
       return true;
     });
@@ -133,7 +134,10 @@
   function refresh() {
     return api('GET', '/api/v1/alerts').then(function (r) {
       renderAlerts(r.json);
-      document.dispatchEvent(new CustomEvent('mockapi:changed'));   // app.js vẽ lại tab Hồ sơ 360 theo API
+      // app.js vẽ lại tab Hồ sơ 360 theo API; kèm danh sách sinh viên có Alert để ô chọn sinh viên biết tới họ
+      var seen = {}, list = [];
+      r.json.alerts.forEach(function (a) { if (!seen[a.student_id]) { seen[a.student_id] = 1; list.push({ sid: a.student_id, name: nameOf(a.student_id) }); } });
+      document.dispatchEvent(new CustomEvent('mockapi:changed', { detail: { students: list } }));
     });
   }
   // Báo cho app.js sinh viên vừa dùng trong kịch bản demo, để tab Hồ sơ 360 mở đúng sinh viên đó
@@ -380,8 +384,10 @@
       (id === 'trigger' ? demoTrigger() : demoFix()).catch(function (err) { log('Lỗi: ' + err, 'bad'); });
     }, true);
     // Đổi vai trò: app.js cập nhật body.dataset.role trước, sau đó vẽ lại bảng Alert theo quyền mới
-    var roleSel = $('role-select');
-    if (roleSel) roleSel.addEventListener('change', function () { setTimeout(function () { if (connected && lastData) renderAlerts(lastData); }, 0); });
+    ['role-select', 'student-select'].forEach(function (id) {
+      var sel = $(id);
+      if (sel) sel.addEventListener('change', function () { setTimeout(function () { if (connected && lastData) renderAlerts(lastData); }, 0); });
+    });
     connect();
   }
 

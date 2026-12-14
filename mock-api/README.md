@@ -52,7 +52,7 @@ rồi mở trình duyệt tại **`http://localhost:8000/ui/`**. Server tự ph�
 | Bảng "Điều khiển Mock API" (mới) | Gửi bản tin trùng (`REQ-03A`), bản tin version cũ đến muộn, **sự kiện LMS** (vắng 15 ngày → BR-02 / BR-03; hoạt động trở lại → hạ mức hoặc thu hồi), tạm dừng / chạy lại engine, đợt 100 bản tin (10 trùng), đặt lại dữ liệu mẫu; nhật ký ghi lại phản hồi. Nút LMS áp cho sinh viên vừa demo, nếu chưa có thì cho `20210112` |
 | Tab Hồ sơ Student 360 | Điểm, số ngày không hoạt động LMS và Academic Alert đọc từ `GET /api/v1/students/{id}/profile` và `GET /api/v1/alerts`, tự cập nhật sau mỗi sự kiện; sau khi demo, tab tự mở hồ sơ của sinh viên vừa dùng. Tuyển sinh và việc làm vẫn là dữ liệu mẫu (nhánh batch chưa có mock) |
 | Chấm trạng thái góc dưới | Cho biết đã kết nối API hay chưa |
-| Phân quyền (FR-15) | Bảng Alert theo vai trò đang chọn: **Cố vấn** thấy sinh viên được phân công và có nút xử lý; **Sinh viên** chỉ thấy Alert của mình (`20210001`), không xử lý được; **Ban Giám hiệu** chỉ xem. Bảng "Điều khiển Mock API" chỉ hiện với Cố vấn. Phân quyền này nằm ở giao diện; API mock không xác thực người gọi |
+| Phân quyền (FR-15) | Bảng Alert theo vai trò đang chọn: **Cố vấn** thấy sinh viên được phân công và có nút xử lý; **Sinh viên** chỉ thấy Alert của mình (MSSV chọn ở ô "Đăng nhập với tư cách sinh viên", mặc định `20210001`), không xử lý được; **Ban Giám hiệu** chỉ xem. Bảng "Điều khiển Mock API" chỉ hiện với Cố vấn. Phân quyền này nằm ở giao diện; API mock không xác thực người gọi |
 
 Nếu server **không chạy**, `ui_bridge.js` không làm gì và giao diện của TV2 vẫn dùng như cũ. Tab **Dashboard** vẫn là dữ liệu tĩnh của TV2 (riêng ô "SV có nguy cơ" đếm theo Alert của API).
 

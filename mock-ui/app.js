@@ -490,7 +490,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setSourceMode('live', sid);
   }
   // ui_bridge.js báo dữ liệu API vừa đổi -> vẽ lại hồ sơ đang mở
-  document.addEventListener('mockapi:changed', () => {
+  document.addEventListener('mockapi:changed', e => {
+    // Sinh viên có Alert trên API nhưng chưa có trong dữ liệu mẫu (vd. demo từ lần mở trang trước): tạo hồ sơ mẫu
+    // để chọn được ở ô "Đăng nhập với tư cách sinh viên"
+    const list = (e.detail && e.detail.students) || [];
+    let added = false;
+    list.forEach(x => { if (!students[x.sid]) { ensureDemoStudent(x.sid, x.name); added = true; } });
+    if (added && role === 'student') fillStudentSelect();
     if (role !== 'board' && $('profile-content').style.display !== 'none') overlayLive(currentProfileId);
   });
   // ui_bridge.js báo sinh viên vừa dùng trong kịch bản demo -> tab Hồ sơ 360 mở sẵn sinh viên đó (vai trò Cố vấn)
@@ -663,24 +669,53 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ------------------------------------------------------------------ đổi vai trò (FR-15)
-  $('role-select').addEventListener('change', e => {
-    role = e.target.value;
+  // Vai trò Sinh viên: chọn đăng nhập với tư cách sinh viên nào (mặc định 20210001).
+  // Danh sách lấy từ chính Student 360, nên sinh viên demo (vd. Đỗ Khánh Linh 20210301) xuất hiện sau khi đã chạy demo.
+  function setStudentSelf(sid) {
+    const s = students[sid];
+    if (!s) return;
+    ROLES.student.self = sid;
+    ROLES.student.user = s.name;
+    ROLES.student.sub = `Sinh viên ${s.classMajor} (${sid})`;
+    document.body.dataset.studentId = sid;
+  }
+  function fillStudentSelect() {
+    const sel = $('student-select');
+    sel.innerHTML = Object.keys(students).sort()
+      .map(sid => `<option value="${sid}">${esc(students[sid].name)} (${sid})</option>`).join('');
+    sel.value = ROLES.student.self;
+  }
+
+  function applyRole() {
     const R = ROLES[role];
     $('user-name').innerText = R.user; $('user-sub').innerText = R.sub; $('user-avatar').innerText = R.avatar;
     document.querySelectorAll('.nav-item').forEach(n => { n.style.display = R.tabs.includes(n.getAttribute('data-tab')) ? '' : 'none'; });
     document.body.dataset.role = role;
-    if (role === 'student') { renderProfile(R.self); audit(R.self, true, 'xem hồ sơ của chính mình'); }
+    $('student-switch').style.display = role === 'student' ? '' : 'none';
+    if (role === 'student') { fillStudentSelect(); renderProfile(R.self); audit(R.self, true, 'xem hồ sơ của chính mình'); }
     renderAll();
     showTab(R.tabs[0]);
-    showToast(`ĐANG XEM VỚI VAI TRÒ: ${R.label.toUpperCase()}`,
+  }
+
+  $('role-select').addEventListener('change', e => {
+    role = e.target.value;
+    applyRole();
+    showToast(`ĐANG XEM VỚI VAI TRÒ: ${ROLES[role].label.toUpperCase()}`,
       role === 'advisor' ? 'Thấy toàn bộ sinh viên được phân công, có quyền xử lý cảnh báo.'
-        : role === 'student' ? 'Chỉ thấy hồ sơ và cảnh báo của chính mình (20210001).'
+        : role === 'student' ? `Chỉ thấy hồ sơ và cảnh báo của chính mình (${ROLES.student.self}).`
         : 'Chỉ thấy số liệu tổng hợp toàn trường, không xem được hồ sơ cá nhân.',
       'FR-15 · Phân quyền theo vai trò', 'info');
   });
 
+  $('student-select').addEventListener('change', e => {
+    setStudentSelf(e.target.value);
+    applyRole();
+    showToast('ĐÃ ĐỔI SINH VIÊN ĐĂNG NHẬP', `${ROLES.student.user} (${ROLES.student.self}): chỉ thấy hồ sơ và cảnh báo của chính mình.`, 'FR-15 · Phân quyền theo vai trò', 'info');
+  });
+
   // ------------------------------------------------------------------ khởi tạo
   document.body.dataset.role = role;
+  document.body.dataset.studentId = ROLES.student.self;
   renderProfile('20210001');
   renderAudit();
   renderAll();
