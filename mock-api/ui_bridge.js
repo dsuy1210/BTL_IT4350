@@ -24,7 +24,13 @@
   var COURSE = 'IT4350';
   var EXAM = 'MIDTERM';   // DO-03 exam_type: các kịch bản demo đều là điểm giữa kỳ; version đếm theo từng bài thi
 
-  var connected = false, started = false, paused = false, es = null, refreshTimer = null;
+  // Phân quyền FR-15, khớp ROLES trong app.js của TV2: Sinh viên chỉ thấy Alert của mình,
+  // Cố vấn chỉ thấy sinh viên được phân công, chỉ Cố vấn được xử lý (resolve) và dùng bảng điều khiển.
+  var STUDENT_SELF = '20210001';
+  var OTHER_ADVISOR = { '20205562': true };   // sinh viên do cố vấn khác phụ trách
+  function currentRole() { return (document.body && document.body.dataset.role) || 'advisor'; }
+
+  var connected = false, started = false, paused = false, es = null, refreshTimer = null, lastData = null;
   var lastSent = null, lastDemo = null, seq = 0, demoN = 0, burstRun = 0;
 
   function $(id) { return document.getElementById(id); }
@@ -50,7 +56,8 @@
       '#tv3-pill.on{background:#059669}#tv3-pill.off{background:#64748b}#tv3-pill.err{background:#dc2626}' +
       '#tv3-panel{margin-bottom:20px}#tv3-panel .tv3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}' +
       '#tv3-log{font:13px/1.5 ui-monospace,Consolas,monospace;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px 12px;max-height:190px;overflow:auto}' +
-      '#tv3-log div{white-space:pre-wrap}#tv3-log .ok{color:#6ee7b7}#tv3-log .warn{color:#fcd34d}#tv3-log .bad{color:#fca5a5}#tv3-log .info{color:#93c5fd}';
+      '#tv3-log div{white-space:pre-wrap}#tv3-log .ok{color:#6ee7b7}#tv3-log .warn{color:#fcd34d}#tv3-log .bad{color:#fca5a5}#tv3-log .info{color:#93c5fd}' +
+      'body[data-role="student"] #tv3-panel,body[data-role="board"] #tv3-panel{display:none}';
     document.head.appendChild(st);
   }
 
@@ -87,7 +94,15 @@
   function renderAlerts(data) {
     var tbody = $('alerts-tbody');
     if (!tbody) return;
-    var rows = data.alerts.slice().reverse().map(function (a) {
+    lastData = data;
+    var role = currentRole();
+    var visible = data.alerts.filter(function (a) {
+      if (role === 'student') return a.student_id === STUDENT_SELF;
+      if (role === 'advisor') return !OTHER_ADVISOR[a.student_id];
+      return true;
+    });
+    var count = function (st) { return visible.filter(function (a) { return a.status === st; }).length; };
+    var rows = visible.slice().reverse().map(function (a) {
       var badge = '<span class="badge badge-danger">ACTIVE</span>';
       var reason = esc(a.reason);
       if (a.status === 'REVOKED') {
@@ -98,21 +113,21 @@
         reason = 'ĐÃ XỬ LÝ: ' + reason;
       }
       var sevCls = a.severity === 'CRITICAL' ? 'badge-danger' : (a.severity === 'WARNING' ? 'badge-warning' : '');
-      var act = a.status === 'ACTIVE'
-        ? '<button class="btn btn-sm btn-primary tv3-resolve" data-id="' + esc(a.alert_id) + '">Xử Lý Cảnh Báo</button>'
-        : '<small class="text-muted">Đã xử lý / Thu hồi</small>';
+      var act = a.status !== 'ACTIVE' ? '<small class="text-muted">Đã xử lý / Thu hồi</small>'
+        : role === 'advisor' ? '<button class="btn btn-sm btn-primary tv3-resolve" data-id="' + esc(a.alert_id) + '">Xử Lý Cảnh Báo</button>'
+        : '<small class="text-muted">Cố vấn đang theo dõi</small>';
       return '<tr><td><code>' + esc(a.alert_id) + '</code></td><td><small>' + esc(a.created_at.replace('T', ' ').slice(0, 19)) + '</small></td>' +
         '<td><strong>' + esc(nameOf(a.student_id)) + '</strong> (<code>' + esc(a.student_id) + '</code>)</td>' +
         '<td><span class="badge ' + sevCls + '">' + esc(a.severity) + '</span></td><td>' + reason + '</td>' +
         '<td><strong class="text-success">' + fmtLatency(a.latency_seconds) + '</strong></td><td>' + badge + '</td><td>' + act + '</td></tr>';
     });
-    tbody.innerHTML = rows.join('');
+    tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="8"><small class="text-muted">Không có cảnh báo nào.</small></td></tr>';
     var set = function (id, v) { var el = $(id); if (el) el.innerText = v; };
-    set('alert-counter', data.alerts_active_count);
-    set('kpi-active-alerts', data.alerts_active_count);
-    set('active-badge-count', data.alerts_active_count);
-    set('revoked-badge-count', data.alerts_revoked_count);
-    set('resolved-badge-count', data.alerts_resolved_count);
+    set('alert-counter', count('ACTIVE'));
+    set('kpi-active-alerts', count('ACTIVE'));
+    set('active-badge-count', count('ACTIVE'));
+    set('revoked-badge-count', count('REVOKED'));
+    set('resolved-badge-count', count('RESOLVED'));
   }
 
   function refresh() {
@@ -354,14 +369,19 @@
       var act = e.target.closest('.tv3-resolve');
       if (act) {
         e.stopImmediatePropagation(); e.preventDefault();
+        if (currentRole() !== 'advisor') { log('Từ chối: chỉ Cố vấn học tập được xử lý cảnh báo (FR-15)', 'bad'); return; }
         api('POST', '/api/v1/alerts/' + act.getAttribute('data-id') + '/resolve').then(function () { log('Cố vấn xử lý xong ' + act.getAttribute('data-id') + ' -> RESOLVED', 'ok'); });
         return;
       }
       var id = e.target.closest('#btn-demo-trigger') ? 'trigger' : (e.target.closest('#btn-demo-revoke') ? 'revoke' : null);
       if (!id) return;
       e.stopImmediatePropagation(); e.preventDefault();
+      if (currentRole() !== 'advisor') return;   // nút giả lập chỉ dành cho vai trò Cố vấn (demo)
       (id === 'trigger' ? demoTrigger() : demoFix()).catch(function (err) { log('Lỗi: ' + err, 'bad'); });
     }, true);
+    // Đổi vai trò: app.js cập nhật body.dataset.role trước, sau đó vẽ lại bảng Alert theo quyền mới
+    var roleSel = $('role-select');
+    if (roleSel) roleSel.addEventListener('change', function () { setTimeout(function () { if (connected && lastData) renderAlerts(lastData); }, 0); });
     connect();
   }
 
